@@ -63,7 +63,9 @@ function variantTabs(
 export function narrow(
   source: string,
   variant: string,
-  variants: readonly Variant[]
+  variants: readonly Variant[],
+  /** The ids of the site's chat runtimes, where it has that choice (`DocsConfig.runtimes`). */
+  runtimes: readonly string[] = []
 ): string {
   const known = new Set(variants.map((entry) => entry.id))
   let out = source
@@ -93,10 +95,11 @@ export function narrow(
   })
   // The links to the other variants, under the title; with the chat runtime's switch beside them
   // when the page shows a chat demo on either runtime.
-  const runtimes = /\sruntimes="|::start:runtime\b/.test(out)
-    ? ' runtimes="ai-sdk,tanstack-ai"'
-    : ""
-  out = out.replace(/^(# .+)$/m, `$1\n\n<!-- ::frameworks${runtimes} -->`)
+  const switched =
+    runtimes.length > 0 && /\sruntimes="|::start:runtime\b/.test(out)
+      ? ` runtimes="${runtimes.join(",")}"`
+      : ""
+  out = out.replace(/^(# .+)$/m, `$1\n\n<!-- ::frameworks${switched} -->`)
   return out.replace(/\n{3,}/g, "\n\n")
 }
 

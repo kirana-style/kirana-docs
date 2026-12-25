@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       enabled: true,
       include: ["src/**"],
-      thresholds: { statements: 96, branches: 91, functions: 97, lines: 97 },
+      thresholds: { statements: 96, branches: 92, functions: 97, lines: 97 },
     },
   },
 })

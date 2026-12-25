@@ -89,11 +89,16 @@ describe("narrow", () => {
   })
 
   it("puts the chat runtime's switch beside the frameworks where the page shows a chat demo", () => {
-    const frameworks = (body: string) =>
+    const RUNTIMES = ["ai-sdk", "tanstack-ai"]
+    const frameworks = (body: string, runtimes = RUNTIMES) =>
       /<!-- ::frameworks.*-->/.exec(
-        narrow(`# Chat\n\n${body}\n`, "vue/ark", VARIANTS)
+        narrow(`# Chat\n\n${body}\n`, "vue/ark", VARIANTS, runtimes)
       )?.[0]
     expect(frameworks("Text.")).toBe("<!-- ::frameworks -->")
+    // A site with no such choice has no switch to draw.
+    expect(
+      frameworks('<!-- ::preview item="chat" runtimes="ai-sdk" -->', [])
+    ).toBe("<!-- ::frameworks -->")
     expect(
       frameworks('<!-- ::preview item="chat" runtimes="ai-sdk,tanstack-ai" -->')
     ).toBe('<!-- ::frameworks runtimes="ai-sdk,tanstack-ai" -->')
