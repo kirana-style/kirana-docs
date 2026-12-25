@@ -153,7 +153,8 @@ function Home() {
           made into something anyone can build their documentation on.
         </p>
         <p sx={styles.status}>
-          Nothing is released yet. The work happens in the open.
+          The engine is its first package. The frame and the command are being
+          built in the open.
         </p>
         <ul sx={styles.links}>
           {LINKS.map(({ href, label }) => (

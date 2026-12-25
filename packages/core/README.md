@@ -7,11 +7,15 @@ Built on [`@tanstack/markdown`](https://tanstack.com) (parsing, the docs extensi
 `@tanstack/highlight` (code colouring). It imports no UI framework, and what it writes is plain
 data.
 
-**Not released yet.** Its first version comes with the repository's first release. It is the
-engine of kirana.style with what ui.kirana.style added to its own copy (a page per variant, a
-smaller manifest, better twins and search). What those two sites had written into it is now what a
-site passes in: where the docs and the blog answer, the site's own commands and flags, and its chat
-runtimes.
+```bash
+npm install @kirana-docs/core
+```
+
+**Early.** It is the engine of kirana.style with what ui.kirana.style added to its own copy (a page
+per variant, a smaller manifest, better twins and search). What those two sites had written into it
+is what a site passes in: where the docs and the blog answer, the site's own commands and flags,
+and its chat runtimes. Before 1.0, a version that changes what the engine takes or writes is a
+minor one, and the changelog says what changed.
 
 Each module is an entry of its own, so a page in the browser loads the page lookup or the search
 and never the generator: `@kirana-docs/core/generate`, `/pages`, `/search`, `/types`, `/highlight`,

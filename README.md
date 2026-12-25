@@ -3,9 +3,9 @@
 A documentation framework for React, styled with [Kirana](https://kirana.style). Plain Markdown in,
 a site for people and agents out.
 
-**Nothing is released yet.** The engine that runs [kirana.style](https://kirana.style) is here as
-`packages/core`, moved unchanged. What [ui.kirana.style](https://ui.kirana.style) added to its own
-copy follows, then the frame, the command and the first release. The package names are held on
+**The engine is the first package; the rest is being built.** `@kirana-docs/core` is the engine
+that runs [kirana.style](https://kirana.style), with what [ui.kirana.style](https://ui.kirana.style)
+added to its own copy. The frame, the command and the scaffolder follow; their names are held on
 npm by placeholders that throw when they are imported.
 
 ## What it will be
