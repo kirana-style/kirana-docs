@@ -3,6 +3,7 @@ import { css } from "@kirana-style/core"
 
 import { KiranaMark, Wordmark } from "@/brand/brand.tsx"
 import { DESCRIPTION, SITE, SOURCE, TITLE } from "@/site.ts"
+import { ModeToggle } from "@/theme/mode.tsx"
 import { face, tone } from "@/theme/tokens.ts"
 
 const WIDE = "@media (width >= 48rem)"
@@ -95,8 +96,15 @@ const styles = {
     outlineColor: tone.blue,
     outlineOffset: "2px",
   }),
+  // The licence at one end and the theme at the other. On a narrow screen the theme is under it
+  // in every mode: side by side, a longer mode's name would move it down a line.
   footer: css({
-    paddingBlock: "1.5rem",
+    display: "flex",
+    flexDirection: { base: "column", [WIDE]: "row" },
+    alignItems: { base: "flex-start", [WIDE]: "center" },
+    justifyContent: "space-between",
+    columnGap: "1.5rem",
+    paddingBlock: "0.625rem",
     borderBlockStartWidth: "1px",
     borderBlockStartStyle: "solid",
     borderBlockStartColor: tone.line,
@@ -106,6 +114,12 @@ const styles = {
     letterSpacing: "0.04em",
     textTransform: "uppercase",
     color: tone.quiet,
+  }),
+  // As tall as the control beside it, so the two share a line's middle.
+  licence: css({
+    display: "flex",
+    alignItems: "center",
+    minHeight: "2.75rem",
   }),
 }
 
@@ -166,7 +180,10 @@ function Home() {
           ))}
         </ul>
       </main>
-      <footer sx={styles.footer}>MIT licence. The Kirana authors.</footer>
+      <footer sx={styles.footer}>
+        <p sx={styles.licence}>MIT licence. The Kirana authors.</p>
+        <ModeToggle />
+      </footer>
     </div>
   )
 }

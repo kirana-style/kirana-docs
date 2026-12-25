@@ -84,6 +84,11 @@ jobs:
       - name: Build
         run: vp run build
 
+      # The built site, served in the Worker's runtime and read by `fetch` and by Chromium: the
+      # colour mode's cookie, read on the server and in the browser.
+      - name: Built site
+        run: vp run test:built
+
       # The packages as they would be published, installed into an empty project: every export
       # loads, the generator runs on a small site, and the declarations type-check.
       - name: Packages

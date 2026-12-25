@@ -23,6 +23,7 @@
     "./preferences": "./src/preferences.ts",
     "./provider": "./src/provider.tsx",
     "./search": "./src/search.ts",
+    "./tanstack-start": "./src/tanstack-start.ts",
     "./theme": "./src/theme.tsx"
   },
   "dependencies": {
@@ -31,11 +32,18 @@
   },
   "peerDependencies": {
     "@kirana-style/core": ">=0.4.10 <0.5.0",
+    "@tanstack/react-start": "^1.170.3",
     "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-start": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@kirana-style/core": "catalog:",
     "@kirana-ui/react": "catalog:",
+    "@tanstack/react-start": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitest/browser-playwright": "catalog:",
