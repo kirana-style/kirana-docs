@@ -1,9 +1,10 @@
 /**
  * The content engine: parses a docs tree once and writes the page documents
  * (`pages/**.json`), the manifest (`content.gen.ts`), the search records
- * (`search.gen.ts`) and `highlight.css` into `generatedDir`, and `llms.txt`,
- * `llms-full.txt` and the `docs/*.md` twins into `publicDir`. `check: true`
- * writes nothing and fails when a committed file is stale.
+ * (`search.gen.ts`), each variant source's variants (`links.gen.ts`) and
+ * `highlight.css` into `generatedDir`, and `llms.txt`, `llms-full.txt` and the
+ * `docs/*.md` twins into `publicDir`. `check: true` writes nothing and fails
+ * when a committed file is stale.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join, relative } from "node:path"
@@ -14,12 +15,15 @@ import { parseFrontmatter } from "./frontmatter.ts"
 import { highlightCss } from "./highlight-css.ts"
 import { extensions } from "./markdown.ts"
 import { PACKAGE_MANAGERS, installLines } from "./package-managers.ts"
+import { narrow, variantHref } from "./variants.ts"
+import type { Variant } from "./variants.ts"
 import type {
   BlogMeta,
   NavItem,
   NavNode,
   PageHeading,
   PageMeta,
+  PageVariant,
   SearchRecord,
 } from "./types.ts"
 
@@ -59,6 +63,28 @@ export type DocsConfig = {
    * source of truth says instead of a copy of it. An unknown name fails the build.
    */
   facts?: Readonly<Record<string, string>>
+  /**
+   * The variants a page may be published in (`variants.ts`), the first the default. A page whose
+   * frontmatter lists `variants` becomes one page per variant at `<folder>/<variant>/<name>`.
+   */
+  variants?: readonly Variant[]
+  /**
+   * Checks a page's variants against the source of truth (the registry's markup): a message when
+   * they disagree, which fails the build.
+   */
+  checkVariants?: (
+    href: string,
+    variants: readonly string[]
+  ) => string | undefined
+  /**
+   * A variant's page once it is narrowed (`narrow`), changed for that variant: its shared samples in
+   * its own language. Throws to fail the build, saying what a writer should do.
+   */
+  rewrite?: (page: string, variant: string, href: string) => string
+  /**
+   * Of a page's variants, the one its shared URL leads to and the nav lists. Default: the first.
+   */
+  defaultVariant?: (variants: readonly string[]) => string | undefined
 }
 
 export async function generate(config: DocsConfig): Promise<void> {
@@ -105,13 +131,40 @@ export async function generate(config: DocsConfig): Promise<void> {
       // Code blocks keep their source out of the prose text.
       return ""
     }
+    // Inline code, highlighted at build time, reads as the code it shows: without it a sentence
+    // like "With `kirana-style ui`, …" lost its subject in a search snippet.
+    const source = (node as { properties?: { source?: unknown } }).properties
+      ?.source
+    if (value.type === "inlineComponent" && typeof source === "string")
+      return source
     if (typeof value.value === "string") return value.value
     const children = [...(value.children ?? []), ...(value.items ?? [])]
-    return children.map(text).join(" ")
+    // Inline runs carry their own spaces; blocks are joined by one.
+    const inline = [
+      "paragraph",
+      "heading",
+      "emphasis",
+      "strong",
+      "delete",
+      "link",
+      "tableCell",
+    ].includes(value.type ?? "")
+    return children.map(text).join(inline ? "" : " ")
   }
 
-  /** One search record per heading section, so a hit can link to the right anchor. */
-  function records(meta: PageMeta, document: MarkdownDocument): SearchRecord[] {
+  /** The pages the nav, the pager and `llms.txt` list: a variant source once, by its default. */
+  const listed = (pages: readonly Built[]) =>
+    pages.filter((page) => !page.meta.variant || page.meta.variant.default)
+
+  /**
+   * One search record per heading section, so a hit can link to the right anchor. The page's own
+   * record carries its description and its frontmatter's `keywords`, which only search reads.
+   */
+  function records(
+    meta: PageMeta,
+    document: MarkdownDocument,
+    keywords: readonly string[] = []
+  ): SearchRecord[] {
     const out: SearchRecord[] = []
     let heading: PageHeading | undefined
     let buffer: string[] = []
@@ -125,7 +178,10 @@ export async function generate(config: DocsConfig): Promise<void> {
         page: meta.title,
         section: meta.section,
         ...(heading ? { heading: heading.text } : {}),
-        text: `${heading ? "" : `${meta.description} `}${body}`.slice(0, 1200),
+        text: `${heading ? "" : `${[meta.description, ...keywords].join(" ")} `}${body}`.slice(
+          0,
+          1200
+        ),
       })
       buffer = []
     }
@@ -205,13 +261,98 @@ export async function generate(config: DocsConfig): Promise<void> {
     ) as Section[]
 
     const pages: Built[] = []
-    for (const file of await markdownFiles(join(contentDir, "docs"))) {
-      const where = relative(root, file)
-      const source = withFacts(
-        stripNotes(await readFile(file, "utf8")),
+    const variants = config.variants ?? []
+    const read = async (file: string) =>
+      withFacts(
+        runtimeBlocks(stripNotes(await readFile(file, "utf8"))),
         config.facts ?? {},
-        where
+        relative(root, file)
       )
+    /** A source's frontmatter, read before its body is narrowed. */
+    const frontOf = (source: string, where: string) =>
+      parseFrontmatter(/^---\n([\s\S]*?)\n---/.exec(source)?.[1] ?? "", where)
+    /** Where a variant's override would be: `<name>/<framework>-<base>.md` beside the source. */
+    const overrideOf = (file: string, variant: string) =>
+      join(file.replace(/\.md$/, ""), `${variant.replace("/", "-")}.md`)
+
+    const sources = await markdownFiles(join(contentDir, "docs"))
+    const overrides = new Set<string>()
+    for (const file of sources) {
+      const declared = frontOf(await read(file), relative(root, file)).variants
+      if (Array.isArray(declared))
+        for (const variant of declared) {
+          const override = overrideOf(file, String(variant))
+          if (sources.includes(override)) overrides.add(override)
+        }
+    }
+
+    // Told together, every page's: a writer mends them in one round.
+    const problems: string[] = []
+    for (const file of sources) {
+      if (overrides.has(file)) continue
+      const where = relative(root, file)
+      const source = await read(file)
+      const declared = frontOf(source, where).variants
+      if (!Array.isArray(declared)) {
+        addPage(file, where, source)
+        continue
+      }
+      const ids = declared.map(String)
+      for (const id of ids)
+        if (!variants.some((variant) => variant.id === id))
+          throw new Error(`${where}: unknown variant ${JSON.stringify(id)}`)
+      const problem = config.checkVariants?.(href(file), ids)
+      if (problem) throw new Error(`${where}: ${problem}`)
+      const of = href(file)
+      const siblings = ids.map((id) => ({
+        id,
+        label: variants.find((variant) => variant.id === id)!.label,
+        href: variantHref(of, id),
+      }))
+      const defaultId = config.defaultVariant?.(ids) ?? ids[0]
+      const rewritten = (page: string, id: string) => {
+        try {
+          return config.rewrite?.(page, id, of) ?? page
+        } catch (error) {
+          problems.push(`${where} for ${id}:\n${(error as Error).message}`)
+          return page
+        }
+      }
+      for (const id of ids) {
+        const known = variants.find((variant) => variant.id === id)!
+        const override = overrideOf(file, id)
+        // An override without frontmatter takes the source's.
+        const own = overrides.has(override) ? await read(override) : undefined
+        const page =
+          own === undefined
+            ? source
+            : own.startsWith("---\n")
+              ? own
+              : `${/^---\n[\s\S]*?\n---\n/.exec(source)?.[0] ?? ""}${own}`
+        addPage(
+          own === undefined ? file : override,
+          own === undefined ? where : relative(root, override),
+          rewritten(narrow(page, id, variants), id),
+          {
+            id,
+            label: known.label,
+            name: known.name,
+            of,
+            default: defaultId === id,
+            siblings,
+          }
+        )
+      }
+    }
+
+    if (problems.length > 0) throw new Error(problems.join("\n"))
+
+    function addPage(
+      file: string,
+      where: string,
+      source: string,
+      variant?: PageVariant
+    ) {
       // Samples may show `sx=`; prose may not, because nothing would compile it.
       const prose = source
         .replace(/```[\s\S]*?```/g, "")
@@ -244,25 +385,27 @@ export async function generate(config: DocsConfig): Promise<void> {
         )
       }
       const meta: PageMeta = {
-        href: href(file),
-        file: relative(root, file),
+        href: variant ? variantHref(variant.of, variant.id) : href(file),
         title: String(front.title),
         description: String(front.description),
         section,
         ...(parent ? { parent } : {}),
         order: typeof front.order === "number" ? front.order : 100,
         ...(front.status ? { status: front.status as PageMeta["status"] } : {}),
-        ...(Array.isArray(front.keywords) ? { keywords: front.keywords } : {}),
         ...(typeof front.kind === "string" ? { kind: front.kind } : {}),
-        headings: (document.headings ?? [])
-          .filter((heading) => heading.level >= 2 && heading.level <= 3)
-          .map((heading) => ({
-            id: heading.id,
-            text: heading.text,
-            level: heading.level,
-          })),
+        ...(front.new === true ? { new: true } : {}),
+        ...(variant ? { variant } : {}),
       }
-      pages.push({ meta, document, records: records(meta, document), source })
+      // Search finds a variant source once, at the URL its variants share.
+      const keywords = Array.isArray(front.keywords)
+        ? front.keywords.map(String)
+        : []
+      const found = !variant
+        ? records(meta, document, keywords)
+        : variant.default
+          ? records({ ...meta, href: variant.of }, document, keywords)
+          : []
+      pages.push({ meta, document, records: found, source })
     }
 
     // A sub-group sits where its first page sits, and its pages stay together, so
@@ -287,7 +430,9 @@ export async function generate(config: DocsConfig): Promise<void> {
         bySection ||
         rank(a.meta) - rank(b.meta) ||
         a.meta.order - b.meta.order ||
-        a.meta.href.localeCompare(b.meta.href)
+        (a.meta.variant?.of ?? a.meta.href).localeCompare(
+          b.meta.variant?.of ?? b.meta.href
+        )
       )
     })
     return { sections, pages }
@@ -300,10 +445,9 @@ export async function generate(config: DocsConfig): Promise<void> {
   ): string {
     const item = (page: Built) => ({
       title: page.meta.title,
-      href: page.meta.href,
-      description: page.meta.description,
-      ...(page.meta.keywords ? { keywords: page.meta.keywords } : {}),
+      href: page.meta.variant?.of ?? page.meta.href,
       ...(page.meta.kind ? { kind: page.meta.kind } : {}),
+      ...(page.meta.new ? { new: true } : {}),
     })
 
     // `pages` is already in reading order, so a branch is emitted the first time
@@ -312,7 +456,7 @@ export async function generate(config: DocsConfig): Promise<void> {
       .map((section) => {
         const nodes: NavNode[] = []
         const branches = new Map<string, { label: string; items: NavItem[] }>()
-        for (const page of pages.filter(
+        for (const page of listed(pages).filter(
           (p) => p.meta.section === section.slug
         )) {
           const parent = page.meta.parent
@@ -334,18 +478,115 @@ export async function generate(config: DocsConfig): Promise<void> {
       .filter((group) => group.items.length > 0)
 
     const json = (value: unknown) => JSON.stringify(value, null, 2)
+    const packed = pack(pages.map((page) => page.meta))
     return `// @generated by ${config.generatedBy}. Do not edit.
 import type { BlogMeta, NavGroup, PageMeta } from "${config.typesImport}"
 
-export const PAGES: readonly PageMeta[] = ${json(pages.map((page) => page.meta))}
+/** A variant's label and name, by its id. */
+const VARIANTS: Record<string, readonly [label: string, name: string]> = ${json(packed.variants)}
+
+/**
+ * The pages, packed: a page as it is, or a variant source once (what its pages share, then each
+ * page's variant, URL and what only it has). Written out, every variant page would repeat its
+ * source and list its siblings, which grows with the square of the variants.
+ */
+type Packed =
+  | PageMeta
+  | {
+      readonly of: string
+      readonly default: string
+      // Partial: what a variant's override changes in its frontmatter is in that page's entry,
+      // not here.
+      readonly shared: Partial<Omit<PageMeta, "href" | "variant">>
+      readonly pages: readonly (readonly [
+        id: string,
+        href: string,
+        own?: Partial<PageMeta>,
+      ])[]
+    }
+const PACKED: readonly Packed[] = ${json(packed.entries)}
+
+export const PAGES: readonly PageMeta[] = PACKED.flatMap((entry) => {
+  if (!("pages" in entry)) return [entry]
+  // One list for the whole group: every sibling reads the same array.
+  const siblings = entry.pages.map(([id, href]) => ({
+    id,
+    label: VARIANTS[id]![0],
+    href,
+  }))
+  // \`shared\` and \`own\` are one page's fields between them.
+  return entry.pages.map(([id, href, own]): PageMeta => ({
+    ...(entry.shared as Omit<PageMeta, "href" | "variant">),
+    ...own,
+    href,
+    variant: {
+      id,
+      label: VARIANTS[id]![0],
+      name: VARIANTS[id]![1],
+      of: entry.of,
+      default: id === entry.default,
+      siblings,
+    },
+  }))
+})
 
 export const NAV: readonly NavGroup[] = ${json(nav)}
 
-/** Reading order, for the previous/next pager. */
-export const ORDER: readonly string[] = ${json(pages.map((page) => page.meta.href))}
+/** Reading order, for the previous/next pager: a variant source once, at its shared URL. */
+export const ORDER: readonly string[] = ${json(listed(pages).map((page) => page.meta.variant?.of ?? page.meta.href))}
 
 export const POSTS: readonly BlogMeta[] = ${json(posts.map((post) => post.meta))}
 `
+  }
+
+  /**
+   * The pages as the manifest writes them: a variant source's pages (they follow one another) as
+   * one entry, holding once what they all say and, per page, its variant, URL and the rest.
+   */
+  function pack(metas: readonly PageMeta[]) {
+    const variants: Record<string, [string, string]> = {}
+    const entries: unknown[] = []
+    const same = (one: unknown, other: unknown) =>
+      JSON.stringify(one) === JSON.stringify(other)
+    for (let at = 0; at < metas.length;) {
+      const first = metas[at]!
+      if (!first.variant) {
+        entries.push(first)
+        at += 1
+        continue
+      }
+      let end = at
+      while (metas[end]?.variant?.of === first.variant.of) end += 1
+      const group = metas.slice(at, end)
+      const fields = (meta: PageMeta) =>
+        Object.entries(meta).filter(
+          ([key]) => key !== "href" && key !== "variant"
+        )
+      const shared = Object.fromEntries(
+        fields(first).filter(([key, value]) =>
+          group.every(
+            (meta) => key in meta && same(meta[key as keyof PageMeta], value)
+          )
+        )
+      )
+      entries.push({
+        of: first.variant.of,
+        default: group.find((meta) => meta.variant!.default)?.variant!.id ?? "",
+        shared,
+        pages: group.map((meta) => {
+          const variant = meta.variant!
+          variants[variant.id] = [variant.label, variant.name]
+          const own = Object.fromEntries(
+            fields(meta).filter(([key]) => !(key in shared))
+          )
+          return Object.keys(own).length > 0
+            ? [variant.id, meta.href, own]
+            : [variant.id, meta.href]
+        }),
+      })
+      at = end
+    }
+    return { variants, entries }
   }
 
   /** The search records apart from the manifest: they are most of its size, and only search reads them. */
@@ -358,6 +599,29 @@ export const SEARCH: readonly SearchRecord[] = ${JSON.stringify(
       null,
       2
     )}
+`
+  }
+
+  /**
+   * Each source published per variant, by the URL its variants share: their ids, the default
+   * first. Apart from the manifest, so a page outside the docs, whose links to a shared URL lead
+   * to the reader's variant, loads this alone.
+   */
+  function linksModule(pages: readonly Built[]): string {
+    const links: Record<string, string[]> = {}
+    for (const { meta } of pages) {
+      if (!meta.variant) continue
+      const ids = (links[meta.variant.of] ??= [])
+      if (meta.variant.default) ids.unshift(meta.variant.id)
+      else ids.push(meta.variant.id)
+    }
+    return `// @generated by ${config.generatedBy}. Do not edit.
+
+/**
+ * Each source published per variant, by the URL its variants share: their ids, the default first.
+ * A variant's page is at \`variantHref(url, id)\` (\`@kirana-docs/core/variants.ts\`).
+ */
+export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON.stringify(links, null, 2)}
 `
   }
 
@@ -410,6 +674,9 @@ export const SEARCH: readonly SearchRecord[] = ${JSON.stringify(
   if (await emit(join(generatedDir, "search.gen.ts"), searchModule(pages))) {
     stale.push(relative(root, join(generatedDir, "search.gen.ts")))
   }
+  if (await emit(join(generatedDir, "links.gen.ts"), linksModule(pages))) {
+    stale.push(relative(root, join(generatedDir, "links.gen.ts")))
+  }
   if (await emit(join(generatedDir, "highlight.css"), highlightCss())) {
     stale.push(relative(root, join(generatedDir, "highlight.css")))
   }
@@ -418,9 +685,20 @@ export const SEARCH: readonly SearchRecord[] = ${JSON.stringify(
   // markdown file per page, all from the same parse as the site itself.
   const SITE = config.site.url
   const body = (page: Built) =>
-    plainComponents(
-      plainInstall(page.source.replace(/^---\n[\s\S]*?\n---\n/, "").trim()),
-      config.plain ?? {}
+    plainLinks(
+      plainBlocks(
+        plainRuntimes(
+          plainComponents(
+            plainInstall(
+              withoutTitle(
+                page.source.replace(/^---\n[\s\S]*?\n---\n/, "").trim()
+              )
+            ),
+            config.plain ?? {}
+          )
+        )
+      ),
+      SITE
     )
   /** The markdown twin of a page, as `public/docs` serves it. */
   const markdownUrl = (page: Built) =>
@@ -432,7 +710,9 @@ export const SEARCH: readonly SearchRecord[] = ${JSON.stringify(
   const index = [
     ...config.site.llms,
     ...sections.flatMap((section) => {
-      const items = pages.filter((page) => page.meta.section === section.slug)
+      const items = listed(pages).filter(
+        (page) => page.meta.section === section.slug
+      )
       if (items.length === 0) return []
       return [
         `## ${section.label}`,
@@ -451,7 +731,7 @@ export const SEARCH: readonly SearchRecord[] = ${JSON.stringify(
     "",
     `Every page, in reading order. Generated from the same source as ${SITE}/docs.`,
     "",
-    ...pages.map((page) =>
+    ...listed(pages).map((page) =>
       [
         "---",
         "",
@@ -477,19 +757,37 @@ export const SEARCH: readonly SearchRecord[] = ${JSON.stringify(
       page.meta.href === "/docs"
         ? "index"
         : page.meta.href.replace(/^\/docs\//, "")
+    const variant = page.meta.variant
     const header = [
       `# ${page.meta.title}`,
       `Source: ${SITE}${page.meta.href}`,
+      ...(variant
+        ? [
+            `For: ${variant.name}`,
+            `Also for: ${variant.siblings
+              .filter((sibling) => sibling.id !== variant.id)
+              .map((sibling) => `[${sibling.label}](${SITE}${sibling.href}.md)`)
+              .join(", ")}`,
+          ]
+        : []),
       "",
     ].join("\n")
-    twins.add(join(publicDir, "docs", `${slug}.md`))
-    if (
-      await emit(
-        join(publicDir, "docs", `${slug}.md`),
-        `${header}\n${body(page)}\n`
-      )
-    ) {
-      stale.push(relative(root, join(publicDir, "docs", `${slug}.md`)))
+    // The URL a page's variants share has a twin too, the default variant's, as its page answers
+    // with the default variant: a link to the shared URL (`/docs/components/button`) reads it.
+    const slugs = [
+      slug,
+      ...(variant?.default ? [variant.of.replace(/^\/docs\//, "")] : []),
+    ]
+    for (const each of slugs) {
+      twins.add(join(publicDir, "docs", `${each}.md`))
+      if (
+        await emit(
+          join(publicDir, "docs", `${each}.md`),
+          `${header}\n${body(page)}\n`
+        )
+      ) {
+        stale.push(relative(root, join(publicDir, "docs", `${each}.md`)))
+      }
     }
   }
 
@@ -546,7 +844,73 @@ export function withFacts(
  * `<!-- ::name … -->` components are kept.
  */
 export function stripNotes(markdown: string): string {
-  return markdown.replace(/^[ \t]*<!--(?!\s*::)[^\n]*?-->[ \t]*\n/gm, "")
+  // A fence is matched first and kept: a comment inside a sample is the sample's.
+  return markdown.replace(
+    /^(`{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$|^[ \t]*<!--(?!\s*::)[^\n]*?-->[ \t]*\n/gm,
+    (found, fence?: string) => (fence ? found : "")
+  )
+}
+
+/**
+ * The page's own `# Title`, which the twin's header already writes, so a model reads it once.
+ */
+export function withoutTitle(markdown: string): string {
+  return markdown.replace(/^# [^\n]*\n+/, "")
+}
+
+/**
+ * `<!-- ::start:runtime tanstack-ai -->` … `<!-- ::end:runtime -->`: what a page says for one chat
+ * runtime (`ai-sdk`, `tanstack-ai`), shown when the reader has chosen it (the frame's runtime
+ * switch). The short form names the runtime; it becomes the block's `name` attribute here, which
+ * is how a block's markers take their arguments.
+ */
+export function runtimeBlocks(markdown: string): string {
+  return markdown.replace(
+    /<!--\s*::start:runtime\s+([\w-]+)\s*-->/g,
+    '<!-- ::start:runtime name="$1" -->'
+  )
+}
+
+/** Each runtime's name, as a twin heads its block. */
+const RUNTIME_NAMES: Record<string, string> = {
+  "ai-sdk": "the AI SDK",
+  "tanstack-ai": "TanStack AI",
+}
+
+/** A twin keeps every runtime's block, each headed by the runtime it is for. */
+export function plainRuntimes(markdown: string): string {
+  return markdown.replace(
+    /^[ \t]*<!--\s*::start:runtime\s+name="([\w-]+)"\s*-->[ \t]*$/gm,
+    (_match, name: string) => `With ${RUNTIME_NAMES[name] ?? name}:`
+  )
+}
+
+/**
+ * A block's markers (`<!-- ::start:tabs -->`, `<!-- ::end:tabs -->`) say how the site lays the
+ * block out; the headings inside it already read in order, so the twin drops the markers.
+ */
+export function plainBlocks(markdown: string): string {
+  return markdown.replace(
+    /^[ \t]*<!--\s*::(?:start|end):[\w-]+\s*-->[ \t]*\n?/gm,
+    ""
+  )
+}
+
+/**
+ * A twin is read away from the site: its links are made absolute, and a link to a docs page
+ * points at that page's twin (`/docs/cli#add` becomes `<site>/docs/cli.md#add`).
+ */
+export function plainLinks(markdown: string, site: string): string {
+  return markdown.replace(/\]\((\/[^)\s]*)\)/g, (_match, target: string) => {
+    const [path = "", hash] = target.split("#", 2)
+    const twin =
+      path === "/docs" || path === "/docs/"
+        ? "/docs/index.md"
+        : path.startsWith("/docs/") && !/\.\w+$/.test(path)
+          ? `${path.replace(/\/$/, "")}.md`
+          : path
+    return `](${site}${twin}${hash === undefined ? "" : `#${hash}`})`
+  })
 }
 
 /**

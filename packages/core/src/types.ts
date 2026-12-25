@@ -4,8 +4,6 @@
 export type PageMeta = {
   /** Route path, `/docs/styling/conditions`. */
   readonly href: string
-  /** Source file relative to the app, for "Edit this page". */
-  readonly file: string
   readonly title: string
   readonly description: string
   /** The sidebar group this page belongs to. */
@@ -16,7 +14,6 @@ export type PageMeta = {
   readonly order: number
   /** Stated on the page when it is not the finished story. */
   readonly status?: "planned" | "partial"
-  readonly keywords?: readonly string[]
   /**
    * What a reference page documents, shown as a badge in the sidebar:
    * `api`, `config`, `cli`, `diagnostics`; free text, shown as written.
@@ -26,20 +23,19 @@ export type PageMeta = {
   readonly new?: boolean
   /**
    * The variant this page documents, when its source is published once per variant (a component
-   * per framework and base): which one, the neutral URL every variant shares, and its siblings.
-   * The docs frame reads it; this site's generator publishes no variants, so it is never set here.
+   * per framework and base, `variants.ts`): which one, the neutral URL every variant shares (the
+   * one the nav, search and pager use), and the page's siblings, for the links between them.
    */
   readonly variant?: PageVariant
-  readonly headings: readonly PageHeading[]
 }
 
 export type PageVariant = {
   readonly id: string
   readonly label: string
   readonly name: string
-  /** The URL the variants share; it redirects to the default. */
+  /** The URL the variants share, `/docs/components/button`; it redirects to the default. */
   readonly of: string
-  /** The first variant the source lists: the one the nav and search stand for. */
+  /** The first variant the source lists: the one the nav, search and `llms.txt` stand for. */
   readonly default: boolean
   readonly siblings: readonly {
     readonly id: string
@@ -54,11 +50,10 @@ export type PageHeading = {
   readonly level: number
 }
 
+/** A page as the nav lists it; its description is its page's (`PAGES`), not repeated here. */
 export type NavItem = {
   readonly title: string
   readonly href: string
-  readonly description?: string
-  readonly keywords?: readonly string[]
   readonly kind?: string
   readonly new?: boolean
 }
