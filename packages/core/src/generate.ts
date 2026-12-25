@@ -8,10 +8,16 @@
  */
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join, relative } from "node:path"
+import type { StandardSchemaV1 } from "@standard-schema/spec"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import type { MarkdownDocument } from "@tanstack/markdown"
 
-import { parseFrontmatter } from "./frontmatter.ts"
+import {
+  BLOG_FIELDS,
+  DOCS_FIELDS,
+  ownData,
+  readFrontmatter,
+} from "./frontmatter.ts"
 import { highlightCss } from "./highlight-css.ts"
 import type { HighlightOptions } from "./highlight.ts"
 import { createExtensions } from "./markdown.ts"
@@ -69,6 +75,16 @@ export type DocsConfig = {
    * block. A block for a runtime not listed here fails the build.
    */
   runtimes?: readonly Runtime[]
+  /**
+   * A site's own frontmatter fields, beside the engine's (`frontmatter.ts`): for each collection,
+   * a schema of any library that follows Standard Schema (Zod, Valibot, ArkType). It is given the
+   * keys the engine has no field for, and what it returns is the page's `data` in the manifest.
+   * Without one, such a key fails the build, so a misspelt `order` is never ignored.
+   */
+  frontmatter?: {
+    docs?: StandardSchemaV1
+    blog?: StandardSchemaV1
+  }
   /** Verify instead of write. */
   check?: boolean
   /**
@@ -262,28 +278,30 @@ export async function generate(config: DocsConfig): Promise<void> {
         where
       )
       const document = parseMarkdown(source, { extensions })
-      const front = parseFrontmatter(document.frontmatter ?? "", where)
-      for (const key of ["title", "summary", "date", "author"] as const) {
-        if (typeof front[key] !== "string") {
-          throw new Error(`${where}: blog frontmatter needs a ${key}`)
-        }
-      }
+      const { values: front, own } = readFrontmatter(
+        document.frontmatter ?? "",
+        where,
+        BLOG_FIELDS
+      )
+      const data = await ownData(
+        own,
+        BLOG_FIELDS,
+        config.frontmatter?.blog,
+        where,
+        "frontmatter.blog"
+      )
       const words = source.split(/\s+/).length
       posts.push({
         meta: {
           href: `${blog}/${relative(dir, file).replace(/\.md$/, "")}`,
           file: where,
-          title: String(front.title),
-          summary: String(front.summary),
-          date: String(front.date),
-          author: String(front.author),
-          tags: Array.isArray(front.tags) ? front.tags : [],
-          ...(typeof front.cover === "string"
-            ? {
-                cover: front.cover,
-                coverAlt:
-                  typeof front.coverAlt === "string" ? front.coverAlt : "",
-              }
+          title: front.title,
+          summary: front.summary,
+          date: front.date,
+          author: front.author,
+          tags: front.tags ?? [],
+          ...(front.cover
+            ? { cover: front.cover, coverAlt: front.coverAlt ?? "" }
             : {}),
           readingMinutes: Math.max(1, Math.round(words / 220)),
           headings: (document.headings ?? [])
@@ -293,6 +311,7 @@ export async function generate(config: DocsConfig): Promise<void> {
               text: heading.text,
               level: heading.level,
             })),
+          ...(data ? { data } : {}),
         },
         document,
       })
@@ -319,7 +338,13 @@ export async function generate(config: DocsConfig): Promise<void> {
     }
     /** A source's frontmatter, read before its body is narrowed. */
     const frontOf = (source: string, where: string) =>
-      parseFrontmatter(/^---\n([\s\S]*?)\n---/.exec(source)?.[1] ?? "", where)
+      readFrontmatter(
+        /^---\n([\s\S]*?)\n---/.exec(source)?.[1] ?? "",
+        where,
+        DOCS_FIELDS,
+        // An override may have no frontmatter of its own.
+        { partial: true }
+      ).values
     /** Where a variant's override would be: `<name>/<framework>-<base>.md` beside the source. */
     const overrideOf = (file: string, variant: string) =>
       join(file.replace(/\.md$/, ""), `${variant.replace("/", "-")}.md`)
@@ -343,7 +368,7 @@ export async function generate(config: DocsConfig): Promise<void> {
       const source = await read(file)
       const declared = frontOf(source, where).variants
       if (!Array.isArray(declared)) {
-        addPage(file, where, source)
+        await addPage(file, where, source)
         continue
       }
       const ids = declared.map(String)
@@ -378,7 +403,7 @@ export async function generate(config: DocsConfig): Promise<void> {
             : own.startsWith("---\n")
               ? own
               : `${/^---\n[\s\S]*?\n---\n/.exec(source)?.[0] ?? ""}${own}`
-        addPage(
+        await addPage(
           own === undefined ? file : override,
           own === undefined ? where : relative(root, override),
           rewritten(narrow(page, id, variants, runtimeIds), id),
@@ -396,7 +421,7 @@ export async function generate(config: DocsConfig): Promise<void> {
 
     if (problems.length > 0) throw new Error(problems.join("\n"))
 
-    function addPage(
+    async function addPage(
       file: string,
       where: string,
       source: string,
@@ -413,20 +438,26 @@ export async function generate(config: DocsConfig): Promise<void> {
         )
       }
       const document = parseMarkdown(source, { extensions })
-      const front = parseFrontmatter(document.frontmatter ?? "", where)
-      for (const key of ["title", "description", "section"] as const) {
-        if (typeof front[key] !== "string")
-          throw new Error(`${where}: frontmatter needs a ${key}`)
-      }
-      const section = String(front.section)
+      const { values: front, own } = readFrontmatter(
+        document.frontmatter ?? "",
+        where,
+        DOCS_FIELDS
+      )
+      const data = await ownData(
+        own,
+        DOCS_FIELDS,
+        config.frontmatter?.docs,
+        where,
+        "frontmatter.docs"
+      )
+      const section = front.section
       const known = sections.find((entry) => entry.slug === section)
       if (!known) {
         throw new Error(
           `${where}: unknown section ${JSON.stringify(section)}; add it to sections.json`
         )
       }
-      const parent =
-        front.parent === undefined ? undefined : String(front.parent)
+      const parent = front.parent
       if (parent && !known.groups?.some((group) => group.slug === parent)) {
         throw new Error(
           `${where}: unknown parent ${JSON.stringify(parent)} for section ` +
@@ -435,20 +466,19 @@ export async function generate(config: DocsConfig): Promise<void> {
       }
       const meta: PageMeta = {
         href: variant ? variantHref(variant.of, variant.id) : href(file),
-        title: String(front.title),
-        description: String(front.description),
+        title: front.title,
+        description: front.description,
         section,
         ...(parent ? { parent } : {}),
-        order: typeof front.order === "number" ? front.order : 100,
+        order: front.order ?? 100,
         ...(front.status ? { status: front.status as PageMeta["status"] } : {}),
-        ...(typeof front.kind === "string" ? { kind: front.kind } : {}),
-        ...(front.new === true ? { new: true } : {}),
+        ...(front.kind ? { kind: front.kind } : {}),
+        ...(front.new ? { new: true } : {}),
         ...(variant ? { variant } : {}),
+        ...(data ? { data } : {}),
       }
       // Search finds a variant source once, at the URL its variants share.
-      const keywords = Array.isArray(front.keywords)
-        ? front.keywords.map(String)
-        : []
+      const keywords = front.keywords ?? []
       const found = !variant
         ? records(meta, document, keywords)
         : variant.default

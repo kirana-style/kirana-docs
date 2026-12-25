@@ -1,9 +1,10 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import type { StandardSchemaV1 } from "@standard-schema/spec"
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { parseFrontmatter } from "../src/frontmatter.ts"
+import { ownData, readFrontmatter } from "../src/frontmatter.ts"
 import {
   generate,
   plainBlocks,
@@ -22,38 +23,239 @@ import { search } from "../src/search.ts"
 import { flattenNav, isBranch } from "../src/types.ts"
 import type { NavGroup, PageMeta, SearchRecord } from "../src/types.ts"
 
-describe("parseFrontmatter", () => {
-  it("reads scalars, inline lists and dashed lists", () => {
-    const front = parseFrontmatter(
-      [
+describe("readFrontmatter", () => {
+  const FIELDS = {
+    title: { type: "text", required: true },
+    order: { type: "number" },
+    draft: { type: "boolean" },
+    status: { type: "text", oneOf: ["planned", "partial"] },
+    tags: { type: "list" },
+    keywords: { type: "list" },
+  } as const
+  const read = (lines: string[], partial = false) =>
+    readFrontmatter(lines.join("\n"), "page.md", FIELDS, { partial })
+
+  it("reads text, numbers, booleans, inline lists and dashed lists", () => {
+    expect(
+      read([
         "title: Hello",
-        'quoted: "a: b"',
         "order: 3",
         "draft: true",
+        "status: planned",
         "tags: [one, two]",
         "keywords:",
         "- alpha",
         "- beta",
-      ].join("\n"),
-      "page.md"
-    )
-    expect(front).toMatchObject({
+      ]).values
+    ).toEqual({
       title: "Hello",
-      quoted: "a: b",
       order: 3,
       draft: true,
+      status: "planned",
       tags: ["one", "two"],
       keywords: ["alpha", "beta"],
     })
   })
 
-  it("throws on a line it does not understand, naming the line", () => {
-    expect(() => parseFrontmatter("title Hello", "page.md")).toThrow(
-      /page\.md:1/
+  it("reads all of YAML: quotes, comments, a list over several lines, a folded line", () => {
+    expect(
+      read([
+        "# a note for writers",
+        'title: "Styles: how they merge"',
+        "tags: [",
+        "  one,",
+        "  two,",
+        "]",
+        "keywords: # what search finds it by",
+        "  - 'a: b'",
+      ]).values
+    ).toEqual({
+      title: "Styles: how they merge",
+      tags: ["one", "two"],
+      keywords: ["a: b"],
+    })
+    expect(read(["title: >-", "  one line", "  of two"]).values.title).toBe(
+      "one line of two"
     )
-    expect(() => parseFrontmatter("- stray", "page.md")).toThrow(
-      /without a key/
+  })
+
+  it("keeps a word a word: a number, null or a date in text stays as written", () => {
+    expect(
+      read(["title: 404", "keywords: [null, 1, 1.0, true, 2026-09-01]"]).values
+    ).toEqual({
+      title: "404",
+      keywords: ["null", "1", "1.0", "true", "2026-09-01"],
+    })
+  })
+
+  it("takes a key with nothing after it as not set, and as an empty list", () => {
+    expect(read(["title: x", "order:", "tags:"]).values).toEqual({
+      title: "x",
+      tags: [],
+    })
+  })
+
+  it("says what to write for a value that YAML reads another way", () => {
+    expect(() => read(["title: Styles: how they merge"])).toThrow(
+      'page.md:2: a value with ": " in it is written in quotes: title: "Styles: how they merge"'
     )
+    expect(() => read(["title: x", "keywords: [a, @layer]"])).toThrow(
+      'page.md:3: a value that starts with @ is written in quotes, as "@…"'
+    )
+    expect(() => read(["title: x", "title: y"])).toThrow(
+      "page.md:3: title is set twice"
+    )
+    expect(() => read(["title: 'x"])).toThrow(/page\.md:2: Missing closing/)
+    expect(() => read(["- stray"])).toThrow(
+      "page.md: frontmatter is `key: value` lines"
+    )
+  })
+
+  it("refuses a value of another kind, with the kind it takes", () => {
+    expect(() => read(["title: x", 'order: "3"'])).toThrow(
+      'page.md:3: order is "3", which is text; it takes a number, as in order: 3'
+    )
+    expect(() => read(["title: x", "draft: yes"])).toThrow(
+      'page.md:3: draft is "yes"; it takes true or false'
+    )
+    expect(() => read(["title: x", "status: done"])).toThrow(
+      'page.md:3: status is "done"; it is one of planned, partial'
+    )
+    expect(() => read(["title: x", "tags: one"])).toThrow(
+      "page.md:3: tags is text; it takes a list of words, as in tags: [one, two]"
+    )
+    expect(() => read(["title: x", "tags: [[a]]"])).toThrow(
+      "page.md:3: tags is a list; it takes a list of words"
+    )
+    expect(() => read(["title: [a]"])).toThrow(
+      "page.md:2: title is a list; it takes text"
+    )
+    expect(() => read(["title: x", "order: {a: 1}"])).toThrow(
+      "page.md:3: order is a group of keys; it takes a number"
+    )
+    expect(() => read(["title: x", "draft: [a]"])).toThrow(
+      "page.md:3: draft is a list; it takes true or false"
+    )
+    expect(() => read(["title: x", "order: true"])).toThrow(
+      'order is "true", which is true or false; it takes a number'
+    )
+    expect(() => read(["title: x", "order: [1]"])).toThrow("it takes a number")
+  })
+
+  it("needs the fields a page must have, unless it is asked for a part", () => {
+    expect(() => read(["order: 1"])).toThrow(
+      "page.md: frontmatter needs a title"
+    )
+    expect(() => read([""])).toThrow("page.md: frontmatter needs a title")
+    expect(read(["order: 1"], true).values).toEqual({ order: 1 })
+    expect(read([""], true).values).toEqual({})
+  })
+
+  it("hands back the keys it has no field for, each with its line", () => {
+    expect(
+      read(["title: x", "icon: star", "meta:", "  a: 1", "empty:"]).own
+    ).toEqual({
+      values: { icon: "star", meta: { a: 1 }, empty: null },
+      lines: { icon: 3, meta: 4, empty: 6 },
+    })
+  })
+})
+
+describe("a site's own frontmatter", () => {
+  const FIELDS = { title: { type: "text" }, order: { type: "number" } } as const
+  const own = (values: Record<string, unknown>) => ({
+    values,
+    lines: Object.fromEntries(
+      Object.keys(values).map((key, index) => [key, index + 2])
+    ),
+  })
+  /** A schema as any library that follows Standard Schema gives one: `icon` is text. */
+  const schema = {
+    "~standard": {
+      version: 1 as const,
+      vendor: "test",
+      validate: (value: unknown) => {
+        const { icon, ...rest } = value as Record<string, unknown>
+        const issues = [
+          ...(typeof icon === "string"
+            ? []
+            : [{ message: "takes text", path: ["icon"] }]),
+          ...Object.keys(rest).map((key) => ({
+            message: "is not a field",
+            path: [{ key }],
+          })),
+        ]
+        return issues.length > 0 ? { issues } : { value: { icon } }
+      },
+    },
+  }
+
+  it("refuses a key no field answers to, with the one it may have meant", async () => {
+    await expect(
+      ownData(
+        own({ oder: 3, colour: "red" }),
+        FIELDS,
+        undefined,
+        "page.md",
+        "frontmatter.docs"
+      )
+    ).rejects.toThrow(
+      'page.md:2: unknown key "oder"; did you mean order?\n' +
+        'page.md:3: unknown key "colour"\n' +
+        "A field of the site's own is declared in the configuration's frontmatter.docs."
+    )
+    await expect(
+      ownData(own({}), FIELDS, undefined, "page.md", "frontmatter.docs")
+    ).resolves.toBeUndefined()
+  })
+
+  it("gives the site's schema the keys, and takes what it returns as the page's data", async () => {
+    await expect(
+      ownData(
+        own({ icon: "star" }),
+        FIELDS,
+        schema,
+        "page.md",
+        "frontmatter.docs"
+      )
+    ).resolves.toEqual({ icon: "star" })
+    await expect(
+      ownData(
+        own({ icon: 3, extra: 1 }),
+        FIELDS,
+        schema,
+        "page.md",
+        "frontmatter.docs"
+      )
+    ).rejects.toThrow(
+      "page.md:2: icon: takes text\npage.md:3: extra: is not a field"
+    )
+    // A schema may answer later, say nothing of where, and return nothing.
+    const late = (result: StandardSchemaV1.Result<unknown>) => ({
+      "~standard": {
+        version: 1 as const,
+        vendor: "test",
+        validate: async () => result,
+      },
+    })
+    await expect(
+      ownData(
+        own({}),
+        FIELDS,
+        late({ value: {} }),
+        "page.md",
+        "frontmatter.docs"
+      )
+    ).resolves.toBeUndefined()
+    await expect(
+      ownData(
+        own({}),
+        FIELDS,
+        late({ issues: [{ message: "needs an icon" }] }),
+        "page.md",
+        "frontmatter.docs"
+      )
+    ).rejects.toThrow("page.md: needs an icon")
   })
 })
 
@@ -812,6 +1014,71 @@ describe("generate", () => {
         "utf8"
       )
     ).toContain('<!-- ::frameworks runtimes="ai-sdk,tanstack-ai" -->')
+  })
+
+  it("fails on a page's frontmatter with the file, the line and what to write", async () => {
+    const page = join(root, "content/docs/start/bad.md")
+    const write = (frontmatter: string) =>
+      writeFile(page, `---\n${frontmatter}\n---\n\nText.\n`)
+    await write("title: Styles: how they merge\ndescription: x\nsection: start")
+    await expect(generate(config())).rejects.toThrow(
+      'content/docs/start/bad.md:2: a value with ": " in it is written in quotes: title: "Styles: how they merge"'
+    )
+    await write("title: Bad\ndescription: x\nsection: start\noder: 3")
+    await expect(generate(config())).rejects.toThrow(
+      'content/docs/start/bad.md:5: unknown key "oder"; did you mean order?'
+    )
+    await write('title: Bad\ndescription: x\nsection: start\norder: "3"')
+    await expect(generate(config())).rejects.toThrow(
+      'content/docs/start/bad.md:5: order is "3", which is text; it takes a number'
+    )
+    await rm(page)
+    await writeFile(
+      join(root, "content/blog/bad.md"),
+      "---\ntitle: Bad\nsummary: x\ndate: 2026-09-04\n---\n\nText.\n"
+    )
+    await expect(generate(config())).rejects.toThrow(
+      "content/blog/bad.md: frontmatter needs an author"
+    )
+  })
+
+  it("carries a site's own fields into the manifest, through the site's schema", async () => {
+    /** As a schema library gives one: `icon` is text, and nothing else is a field. */
+    const icon = {
+      "~standard": {
+        version: 1 as const,
+        vendor: "test",
+        validate: (value: unknown) => {
+          const { icon: given, ...rest } = value as Record<string, unknown>
+          const other = Object.keys(rest)[0]
+          return other
+            ? { issues: [{ message: "is not a field", path: [other] }] }
+            : { value: typeof given === "string" ? { icon: given } : {} }
+        },
+      },
+    }
+    await writeFile(
+      join(root, "content/docs/start/cli.md"),
+      "---\ntitle: CLI\ndescription: x\nsection: start\norder: 4\nicon: terminal\n---\n\nText.\n"
+    )
+    await writeFile(
+      join(root, "content/blog/hello.md"),
+      "---\ntitle: Hello\nsummary: First.\ndate: 2026-09-01\nauthor: Someone\nicon: wave\n---\n\nText.\n"
+    )
+    await generate({ ...config(), frontmatter: { docs: icon, blog: icon } })
+    const manifest = (await generated("content.gen.ts")).replace(/\s+/g, "")
+    expect(manifest).toContain('"order":4,"data":{"icon":"terminal"}}')
+    expect(manifest).toContain('"data":{"icon":"wave"}}')
+    // A page with none of the site's fields has no `data`.
+    expect(manifest).toContain('"order":2,"kind":"cli"}')
+    // What the schema refuses fails the build, at the key's line.
+    await writeFile(
+      join(root, "content/docs/start/cli.md"),
+      "---\ntitle: CLI\ndescription: x\nsection: start\ncolour: red\n---\n\nText.\n"
+    )
+    await expect(
+      generate({ ...config(), frontmatter: { docs: icon } })
+    ).rejects.toThrow("content/docs/start/cli.md:5: colour: is not a field")
   })
 
   it("check mode passes when fresh and fails when a file is stale", async () => {

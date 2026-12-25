@@ -71,6 +71,7 @@ What a site tells the engine about itself. Each has a default, so a site sets on
 | `highlight.commands`               | none           | the site's own commands: inline code that starts with one reads as a command line                                  |
 | `highlight.flags`                  | none           | the flags of those commands: a `--name` alone is then a flag, where it would read as a CSS custom property         |
 | `runtimes`                         | none           | the chat runtimes a reader chooses between, each with an id and a name; a block for one not listed fails the build |
+| `frontmatter.docs`, `.blog`        | none           | a schema for the site's own frontmatter fields, whose result is each page's `data`                                 |
 | `facts`                            | none           | the values prose names as `{{fact:name}}`                                                                          |
 | `plain`                            | none           | the plain Markdown of the site's own components, for the twins                                                     |
 | `variants`, `defaultVariant`       | none, first    | the variants a page may be published in, and the one a shared URL leads to                                         |
@@ -146,10 +147,40 @@ Only on the Vue page.
 
 ## Frontmatter
 
-Docs pages: `title`, `description`, `section` (required); `parent` (a group of the section), `order`,
-`status` (`planned` | `partial`), `kind` (`api` | `config` | `cli` | `diagnostics`, a badge in the
-sidebar), `keywords`. Blog posts: `title`, `summary`, `date`, `author`, `tags`, and optionally `cover`
-(an image URL) with `coverAlt`.
+YAML between a page's two `---` lines, read against the fields its collection has.
+
+| Collection | Must have                            | May have                                                                                                             |
+| ---------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Docs       | `title`, `description`, `section`    | `parent` (a group of the section), `order`, `status` (`planned` or `partial`), `kind`, `new`, `keywords`, `variants` |
+| Blog       | `title`, `summary`, `date`, `author` | `tags`, `cover` (an image URL) with `coverAlt`                                                                       |
+
+A mistake fails the build with the file, the line and what to write instead:
+
+```console
+content/docs/start/install.md:3: a value with ": " in it is written in quotes: description: "Install it: one command."
+content/docs/start/install.md:5: order is "3", which is text; it takes a number, as in order: 3
+content/docs/start/install.md:6: unknown key "oder"; did you mean order?
+```
+
+A word stays a word: in a list of keywords, `1.0`, `null` and `2026-09-01` are kept as written.
+
+A site's own fields go through a schema of its own, for each collection, from any library that
+follows [Standard Schema](https://standardschema.dev) (Zod, Valibot, ArkType). It is given the keys
+the engine has no field for, and what it returns is the page's `data` in the manifest:
+
+```ts
+import * as v from "valibot"
+
+await generate({
+  // …
+  frontmatter: {
+    docs: v.strictObject({ icon: v.optional(v.string()) }),
+  },
+})
+```
+
+Without a schema, a key the engine does not know fails the build, so a misspelt `order` is never
+ignored.
 
 ## Markdown
 

@@ -18,8 +18,10 @@
     "./*": "./src/*"
   },
   "dependencies": {
+    "@standard-schema/spec": "catalog:",
     "@tanstack/highlight": "catalog:",
-    "@tanstack/markdown": "catalog:"
+    "@tanstack/markdown": "catalog:",
+    "yaml": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
