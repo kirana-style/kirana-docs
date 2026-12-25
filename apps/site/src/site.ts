@@ -3,7 +3,7 @@ export const SITE = "https://docs.kirana.style"
 
 export const TITLE = "Kirana Docs: a documentation framework for React"
 export const DESCRIPTION =
-  "A documentation framework for React, styled with Kirana: plain Markdown in, a site for people and agents out. Nothing is released yet."
+  "A documentation framework for React, styled with Kirana: plain Markdown in, a site for people and agents out. The engine is its first package."
 
 /** Where the work happens. */
 export const SOURCE = "https://github.com/kirana-style/kirana-docs"
