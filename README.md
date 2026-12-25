@@ -3,10 +3,10 @@
 A documentation framework for React, styled with [Kirana](https://kirana.style). Plain Markdown in,
 a site for people and agents out.
 
-**Nothing is released yet.** This repository holds the workspace, its checks and a one-page site.
-The engine that runs [kirana.style](https://kirana.style) and
-[ui.kirana.style](https://ui.kirana.style) moves here next. The package names are held on npm by
-placeholders that throw when they are imported.
+**Nothing is released yet.** The engine that runs [kirana.style](https://kirana.style) is here as
+`packages/core`, moved unchanged. What [ui.kirana.style](https://ui.kirana.style) added to its own
+copy follows, then the frame, the command and the first release. The package names are held on
+npm by placeholders that throw when they are imported.
 
 ## What it will be
 
@@ -29,10 +29,10 @@ Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a 
 
 ## The repository
 
-| Path        | What                                                        |
-| ----------- | ----------------------------------------------------------- |
-| `apps/site` | the product's own site, the Cloudflare Worker `docs`        |
-| `packages`  | the packages, from the first one that has something to hold |
+| Path            | What                                                         |
+| --------------- | ------------------------------------------------------------ |
+| `packages/core` | `@kirana-docs/core`, the engine: no UI framework, plain data |
+| `apps/site`     | the product's own site, the Cloudflare Worker `docs`         |
 
 ## Working here
 
@@ -41,7 +41,7 @@ The toolchain is [Vite+](https://viteplus.dev) (`vp`), with Bun as the package m
 ```bash
 vp install          # first, and after bun.lock changes; installs the git hooks
 vp check            # format, lint with the Kirana rules, types
-vp run test         # the unit tests
+vp run test         # the unit tests, the engine's with its coverage floor
 vp run build        # the site
 vp run prepush      # all of the above: what the pre-push hook and CI run
 ```

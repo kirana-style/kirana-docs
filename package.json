@@ -38,22 +38,27 @@
       "@kirana-style/core": "0.4.10",
       "@kirana-style/eslint-plugin": "0.4.10",
       "@kirana-style/vite": "0.4.10",
+      "@tanstack/highlight": "^1.2.12",
+      "@tanstack/markdown": "^1.2.4",
       "@tanstack/react-router": "^1.172.1",
       "@tanstack/react-start": "^1.170.3",
       "@types/node": "^26.6.12",
       "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "@vitejs/plugin-react": "^6.4.0",
+      "@vitest/coverage-v8": "5.1.2",
       "cf": "^1.4.0",
       "kirana-style": "0.4.10",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
       "tsrs": "7.1.0",
       "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
-      "vite-plus": "1.12.0"
+      "vite-plus": "1.12.0",
+      "vitest": "5.1.2"
     }
   },
   "overrides": {
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

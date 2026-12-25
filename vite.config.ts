@@ -40,10 +40,20 @@ export default defineConfig({
           output: ["apps/site/.cloudflare/output/**", "apps/site/dist/**"],
         },
       },
-      // What runs without a browser: the site's addresses and headers held to each other.
-      test: {
+      // What runs without a browser. The engine's tests, with its coverage floor
+      // (packages/core/vitest.config.ts), and the site's addresses and headers held to each other.
+      "test:core": {
+        command: "bun run --cwd packages/core test",
+        cache: { input: SOURCES, output: [] },
+      },
+      "test:site": {
         command: "bun run --cwd apps/site test",
         cache: { input: SOURCES, output: [] },
+      },
+      test: {
+        command: "echo Tests passed.",
+        dependsOn: ["test:core", "test:site"],
+        cache: false,
       },
       prepush: {
         command: "echo All checks passed.",
