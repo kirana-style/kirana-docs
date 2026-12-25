@@ -6,13 +6,18 @@ import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test"
 import { parseFrontmatter } from "../src/frontmatter.ts"
 import {
   generate,
+  plainBlocks,
   plainComponents,
   plainInstall,
+  plainLinks,
+  plainRuntimes,
+  runtimeBlocks,
   stripNotes,
+  withoutTitle,
 } from "../src/generate.ts"
 import type { DocsConfig } from "../src/generate.ts"
 import { installLines } from "../src/package-managers.ts"
-import { createPages } from "../src/pages.ts"
+import { createDocuments, createPages, pageHeadings } from "../src/pages.ts"
 import { search } from "../src/search.ts"
 import { flattenNav, isBranch } from "../src/types.ts"
 import type { NavGroup, PageMeta, SearchRecord } from "../src/types.ts"
@@ -87,6 +92,23 @@ describe("search", () => {
     expect(hit?.snippet).toContain("anchor")
   })
 
+  it("puts the page before its own sections on a title match", () => {
+    const page = (heading?: string, text = "") =>
+      ({
+        id: heading ?? "page",
+        href: "/docs/dialog",
+        page: "Dialog",
+        section: "components",
+        heading,
+        text,
+      }) as SearchRecord
+    const hits = search(
+      [page("Notes per base", "a dialog on each base"), page()],
+      "dialog"
+    )
+    expect(hits[0]?.record.heading).toBeUndefined()
+  })
+
   it("ignores empty and one-letter queries, and respects the limit", () => {
     expect(search(records, " a ")).toEqual([])
     expect(search(records, "is", 1)).toHaveLength(1)
@@ -100,10 +122,10 @@ describe("nav helpers", () => {
         slug: "start",
         label: "Start",
         items: [
-          { title: "One", href: "/docs/one", description: "" },
+          { title: "One", href: "/docs/one" },
           {
             label: "More",
-            items: [{ title: "Two", href: "/docs/two", description: "" }],
+            items: [{ title: "Two", href: "/docs/two" }],
           },
         ],
       },
@@ -120,8 +142,8 @@ describe("createPages", () => {
     { href: "/docs/b", title: "B" },
   ] as PageMeta[]
   const document = { type: "root", children: [] } as never
-  const index = createPages({
-    pages,
+  const index = createPages({ pages })
+  const loadDocument = createDocuments({
     documents: { "./pages/index.json": async () => ({ default: document }) },
     prefix: "./pages/",
   })
@@ -133,8 +155,8 @@ describe("createPages", () => {
   })
 
   it("loads a document lazily and fails loudly for a missing one", async () => {
-    await expect(index.loadDocument("/docs")).resolves.toBe(document)
-    await expect(index.loadDocument("/docs/a")).rejects.toThrow(/no generated/)
+    await expect(loadDocument("/docs")).resolves.toBe(document)
+    await expect(loadDocument("/docs/a")).rejects.toThrow(/no generated/)
   })
 
   it("walks neighbours in reading order", () => {
@@ -144,6 +166,63 @@ describe("createPages", () => {
       next: { title: "B" },
     })
     expect(index.neighbours("/docs/missing")).toEqual({})
+    expect(index.neighbours("/docs/b")).toEqual({ previous: pages[1] })
+  })
+})
+
+describe("createPages, with a page per variant", () => {
+  const variant = (id: string, isDefault: boolean) => ({
+    id,
+    label: id,
+    name: id,
+    of: "/docs/button",
+    default: isDefault,
+    siblings: [],
+  })
+  const pages = [
+    { href: "/docs", title: "Home" },
+    {
+      href: "/docs/react/base/button",
+      title: "Button",
+      variant: variant("react/base", true),
+    },
+    {
+      href: "/docs/vue/ark/button",
+      title: "Button",
+      variant: variant("vue/ark", false),
+    },
+    { href: "/docs/last", title: "Last" },
+  ] as PageMeta[]
+  const index = createPages({ pages })
+
+  it("finds where a shared URL leads", () => {
+    expect(index.defaultVariant("/docs/button")?.href).toBe(
+      "/docs/react/base/button"
+    )
+    expect(index.defaultVariant("/docs/last")).toBeUndefined()
+  })
+
+  it("gives a variant its source's neighbours, each source once at its shared URL", () => {
+    expect(index.neighbours("/docs/vue/ark/button")).toMatchObject({
+      previous: { title: "Home" },
+      next: { title: "Last" },
+    })
+    expect(index.neighbours("/docs").next?.href).toBe("/docs/button")
+    expect(index.neighbours("/docs/last").previous?.href).toBe("/docs/button")
+  })
+})
+
+describe("pageHeadings", () => {
+  it("lists a document's second and third level headings", () => {
+    const heading = (level: number) => ({
+      id: `h${level}`,
+      text: `Level ${level}`,
+      level,
+    })
+    expect(
+      pageHeadings({ headings: [1, 2, 3, 4].map(heading) } as never)
+    ).toEqual([heading(2), heading(3)])
+    expect(pageHeadings({} as never)).toEqual([])
   })
 })
 
@@ -155,6 +234,13 @@ describe("stripNotes", () => {
       )
     ).toBe('a\n```tsx\n<!-- ::install dev="x" -->\n')
   })
+
+  it("keeps a comment inside a sample", () => {
+    const sample = "```html\n<App>\n  <!-- Your app -->\n</App>\n```\n"
+    expect(stripNotes(`<!-- a note -->\n${sample}<!-- another -->\nb\n`)).toBe(
+      `${sample}b\n`
+    )
+  })
 })
 
 describe("plainComponents", () => {
@@ -164,6 +250,48 @@ describe("plainComponents", () => {
         list: (attributes) => `- ${attributes.size}`,
       })
     ).toBe("a - 2 b <!-- ::other -->")
+  })
+})
+
+describe("the twins' plain markdown", () => {
+  it("drops the page's own title, which the twin's header writes", () => {
+    expect(withoutTitle("# Button\n\nText")).toBe("Text")
+    expect(withoutTitle("Text\n# Later")).toBe("Text\n# Later")
+  })
+
+  it("drops a block's markers and keeps what is inside", () => {
+    expect(
+      plainBlocks(
+        "<!-- ::start:tabs -->\n\n### Base UI\n\ncode\n\n<!-- ::end:tabs -->\n"
+      )
+    ).toBe("\n### Base UI\n\ncode\n\n")
+  })
+
+  it("makes links absolute, a docs page's pointing at its twin", () => {
+    const site = "https://ui.example"
+    expect(
+      plainLinks(
+        "[a](/docs/cli#add) [b](/docs) [c](/r/button.json) [d](https://x.y/z)",
+        site
+      )
+    ).toBe(
+      "[a](https://ui.example/docs/cli.md#add) [b](https://ui.example/docs/index.md) " +
+        "[c](https://ui.example/r/button.json) [d](https://x.y/z)"
+    )
+  })
+})
+
+describe("a block for one chat runtime", () => {
+  it("takes its runtime as a name, and the twin heads it with that runtime", () => {
+    const page = runtimeBlocks(
+      "<!-- ::start:runtime tanstack-ai -->\nIts own hook.\n<!-- ::end:runtime -->"
+    )
+    expect(page).toContain('<!-- ::start:runtime name="tanstack-ai" -->')
+    expect(plainRuntimes(page)).toContain("With TanStack AI:\nIts own hook.")
+    // A runtime the engine has no name for is headed by its id.
+    expect(
+      plainRuntimes('<!-- ::start:runtime name="another" -->\nText.')
+    ).toBe("With another:\nText.")
   })
 })
 
@@ -227,6 +355,25 @@ describe("installLines", () => {
     ])
   })
 
+  it("runs the project's scripts and several commands, one line each", () => {
+    const request = {
+      exec: "kirana-style check; vitest run",
+      script: "lint build",
+    }
+    expect(installLines("npm", request)).toEqual([
+      "npx kirana-style check",
+      "npx vitest run",
+      "npm run lint",
+      "npm run build",
+    ])
+    expect(installLines("pnpm", request).slice(2)).toEqual([
+      "pnpm lint",
+      "pnpm build",
+    ])
+    expect(installLines("deno", { script: "dev" })).toEqual(["deno task dev"])
+    expect(installLines("vp", { script: "dev" })).toEqual(["vp run dev"])
+  })
+
   it("gives Deno each package as an npm: specifier", () => {
     expect(installLines("deno", { packages: "x y", dev: "z" })).toEqual([
       "deno add npm:x npm:y",
@@ -244,6 +391,22 @@ describe("installLines", () => {
         exec: "t check",
       })
     ).toEqual(["vp add x", "vp add -D z", "vpx t init", "vp exec t check"])
+  })
+
+  it("names a create- package as each manager scaffolds with it", () => {
+    const create = "vite-plus vite:monorepo --directory my-app"
+    expect(installLines("npm", { create })).toEqual([
+      "npm create vite-plus@latest -- vite:monorepo --directory my-app",
+    ])
+    expect(installLines("pnpm", { create })).toEqual([
+      "pnpm create vite-plus vite:monorepo --directory my-app",
+    ])
+    expect(installLines("bun", { create })).toEqual([
+      "bun create vite-plus vite:monorepo --directory my-app",
+    ])
+    expect(installLines("deno", { create })).toEqual([
+      "deno run -A npm:create-vite-plus vite:monorepo --directory my-app",
+    ])
   })
 })
 
@@ -284,6 +447,7 @@ describe("generate", () => {
         "section: start",
         "order: 2",
         "kind: cli",
+        "keywords: [setup, monorepo]",
         "---",
         "",
         "# Install",
@@ -346,12 +510,20 @@ describe("generate", () => {
     expect(manifest).toContain('"coverAlt": ""')
     expect(manifest).toContain('"coverAlt": "A picture"')
     expect(manifest).not.toContain("SEARCH")
+    // What only search reads stays out of the manifest every page loads.
+    expect(manifest).not.toContain("monorepo")
+    expect(manifest).not.toContain('"file": "content/docs')
+    // The nav lists a page by its title; its description is its page's alone.
+    expect(manifest.slice(manifest.indexOf("export const NAV"))).not.toContain(
+      "Get it."
+    )
     const records = await readFile(
       join(root, "src/generated/search.gen.ts"),
       "utf8"
     )
     expect(records).toContain("export const SEARCH")
     expect(records).toContain('"/docs/start/install"')
+    expect(records).toContain('"text": "Get it. setup monorepo ')
     const llms = await readFile(join(root, "public/llms.txt"), "utf8")
     expect(llms).toContain(
       "[Install](https://example.test/docs/start/install.md)"
@@ -374,6 +546,169 @@ describe("generate", () => {
     expect(install).toContain("md-callout")
     expect(install.match(/md-code/g)?.length).toBeGreaterThanOrEqual(3)
     await readFile(join(root, "src/generated/pages/blog/hello.json"), "utf8")
+  })
+
+  it("lists each variant source's variants for links, the default first", async () => {
+    await writeFile(
+      join(root, "content/docs/start/button.md"),
+      "---\ntitle: Button\ndescription: Press it.\nsection: start\norder: 3\nvariants: [react/base, vue/ark]\n---\n\n# Button\n\nText.\n"
+    )
+    await generate({
+      ...config(),
+      variants: [
+        { id: "react/base", label: "Base UI", name: "React with Base UI" },
+        { id: "vue/ark", label: "Vue", name: "Vue" },
+      ],
+      defaultVariant: () => "vue/ark",
+    })
+    const links = await readFile(
+      join(root, "src/generated/links.gen.ts"),
+      "utf8"
+    )
+    expect(links).toContain("export const VARIANT_LINKS")
+    expect(links.replace(/\s+/g, "")).toContain(
+      '"/docs/start/button":["vue/ark","react/base"]'
+    )
+    expect(links).not.toContain("/docs/start/install")
+    // The pages the links lead to are where `variantHref` says.
+    await readFile(
+      join(root, "src/generated/pages/start/vue/ark/button.json"),
+      "utf8"
+    )
+  })
+
+  const VARIANTS = [
+    { id: "react/base", label: "Base UI", name: "React with Base UI" },
+    { id: "vue/ark", label: "Vue", name: "Vue" },
+  ]
+  /** A source published per variant, in the fixture's one section. */
+  const source = (name: string, body: string, more = "") =>
+    writeFile(
+      join(root, `content/docs/start/${name.toLowerCase()}.md`),
+      `---\ntitle: ${name}\ndescription: About ${name}.\nsection: start\norder: 3\n${more}variants: [react/base, vue/ark]\n---\n\n# ${name}\n\n${body}\n`
+    )
+  const generated = (path: string) =>
+    readFile(join(root, "src/generated", path), "utf8")
+
+  it("publishes a variant's override in place of its narrowed source", async () => {
+    await source("Button", "Text for both.", "new: true\n")
+    await mkdir(join(root, "content/docs/start/button"))
+    // Without frontmatter an override takes the source's; with it, its own.
+    await writeFile(
+      join(root, "content/docs/start/button/vue-ark.md"),
+      "# Button\n\nVue's own page.\n"
+    )
+    await writeFile(
+      join(root, "content/docs/start/button/react-base.md"),
+      "---\ntitle: Button\ndescription: React's own.\nsection: start\norder: 3\n---\n\n# Button\n\nReact's own page.\n"
+    )
+    await generate({ ...config(), variants: VARIANTS })
+    expect(await generated("pages/start/vue/ark/button.json")).toContain(
+      "Vue's own page."
+    )
+    expect(await generated("pages/start/react/base/button.json")).toContain(
+      "React's own page."
+    )
+    // An override is one variant's page, never a page of its own.
+    await expect(generated("pages/start/button/vue-ark.json")).rejects.toThrow()
+    // The manifest writes once what the variants share, and per page what only it has.
+    const manifest = (await generated("content.gen.ts")).replace(/\s+/g, "")
+    expect(manifest).toContain(
+      '"shared":{"title":"Button","section":"start","order":3}'
+    )
+    expect(manifest).toContain(
+      '["react/base","/docs/start/react/base/button",{"description":"React\'sown."}]'
+    )
+    expect(manifest).toContain(
+      '["vue/ark","/docs/start/vue/ark/button",{"description":"AboutButton.","new":true}]'
+    )
+    const twin = await readFile(
+      join(root, "public/docs/start/vue/ark/button.md"),
+      "utf8"
+    )
+    expect(twin).toContain("For: Vue")
+    expect(twin).toContain(
+      "Also for: [Base UI](https://example.test/docs/start/react/base/button.md)"
+    )
+    expect(twin).toContain("Vue's own page.")
+  })
+
+  it("lists variant sources that share an order by their shared URLs, and marks a new page", async () => {
+    await source("Button", "Text.", "new: true\n")
+    await source("Alert", "Text.")
+    // Two plain pages in one place fall back to their URLs too.
+    for (const name of ["zebra", "apple"])
+      await writeFile(
+        join(root, `content/docs/start/${name}.md`),
+        `---\ntitle: ${name}\ndescription: x\nsection: start\norder: 9\n---\n`
+      )
+    await generate({ ...config(), variants: VARIANTS })
+    const manifest = (await generated("content.gen.ts")).replace(/\s+/g, "")
+    expect(manifest).toContain(
+      'ORDER:readonlystring[]=["/docs","/docs/start/install","/docs/start/alert","/docs/start/button","/docs/start/apple","/docs/start/zebra"]'
+    )
+    expect(manifest).toContain(
+      '{"title":"Button","href":"/docs/start/button","new":true}'
+    )
+    expect(manifest).toContain('"order":3,"new":true}')
+  })
+
+  it("refuses a variant the site does not have, and what the site's own check refuses", async () => {
+    await source("Button", "Text.")
+    await expect(
+      generate({ ...config(), variants: [VARIANTS[0]!] })
+    ).rejects.toThrow('content/docs/start/button.md: unknown variant "vue/ark"')
+    const seen: string[] = []
+    await expect(
+      generate({
+        ...config(),
+        variants: VARIANTS,
+        checkVariants: (href, ids) => {
+          seen.push(`${href}: ${ids.join(" ")}`)
+          return "the registry has no Vue button"
+        },
+      })
+    ).rejects.toThrow(
+      "content/docs/start/button.md: the registry has no Vue button"
+    )
+    expect(seen).toEqual(["/docs/start/button: react/base vue/ark"])
+  })
+
+  it("changes a variant's page for that variant, and tells every refusal together", async () => {
+    await source("Button", "A sample.")
+    await source("Alert", "A sample.")
+    await generate({
+      ...config(),
+      variants: VARIANTS,
+      rewrite: (page, id) => page.replace("A sample.", `A sample for ${id}.`),
+    })
+    expect(await generated("pages/start/vue/ark/button.json")).toContain(
+      "A sample for vue/ark."
+    )
+    await expect(
+      generate({
+        ...config(),
+        variants: VARIANTS,
+        rewrite: (page, id, href) => {
+          if (id === "vue/ark") throw new Error(`no Vue sample at ${href}`)
+          return page
+        },
+      })
+    ).rejects.toThrow(
+      "content/docs/start/alert.md for vue/ark:\nno Vue sample at /docs/start/alert\n" +
+        "content/docs/start/button.md for vue/ark:\nno Vue sample at /docs/start/button"
+    )
+  })
+
+  it("reads inline code as its source in the search text", async () => {
+    await writeFile(
+      join(root, "content/docs/start/cli.md"),
+      "---\ntitle: CLI\ndescription: The command.\nsection: start\norder: 4\n---\n\n# CLI\n\nWith `kirana-style ui`, add one.\n"
+    )
+    await generate(config())
+    expect(await generated("search.gen.ts")).toContain(
+      '"text": "With kirana-style ui, add one."'
+    )
   })
 
   it("check mode passes when fresh and fails when a file is stale", async () => {
