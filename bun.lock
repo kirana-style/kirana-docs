@@ -41,7 +41,7 @@
     },
     "packages/core": {
       "name": "@kirana-docs/core",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@standard-schema/spec": "catalog:",
         "@tanstack/highlight": "catalog:",
