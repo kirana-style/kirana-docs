@@ -7,3 +7,6 @@ export const DESCRIPTION =
 
 /** Where the work happens. */
 export const SOURCE = "https://github.com/kirana-style/kirana-docs"
+
+/** The cookie a reader's colour mode is kept in: one name on every Kirana site. */
+export const THEME_COOKIE = "kirana-theme"

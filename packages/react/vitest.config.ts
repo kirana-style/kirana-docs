@@ -10,6 +10,10 @@ export default defineConfig({
     coverage: {
       enabled: true,
       include: ["src/**"],
+      // TanStack Start's entry is one function its compiler splits into a server half and a
+      // browser half. Neither project here is built by that compiler, so neither can run it as
+      // an app does: the product's site tests it as built (apps/site/test/built).
+      exclude: ["src/tanstack-start.ts"],
       thresholds: {
         statements: 100,
         branches: 100,

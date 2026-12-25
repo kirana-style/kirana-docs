@@ -37,18 +37,19 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 
 ## The hooks
 
-| Entry            | Hook                                              | Gives                                                                                                         |
-| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/headings`      | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end |
-| `/search`        | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
-| `/search`        | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                 |
-| `/preferences`   | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
-| `/page-markdown` | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, and `copy`, which never copies an answer that is not the twin            |
-| `/navigation`    | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds |
-| `/navigation`    | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |
-| `/navigation`    | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                     |
-| `/theme`         | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                |
-| `/theme`         | `modeScript`, `ThemeColorMeta`, `readThemeCookie` | the saved mode on `<html>` before the first paint, and the browser chrome's colour per scheme                 |
+| Entry             | Hook                                              | Gives                                                                                                         |
+| ----------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `/headings`       | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end |
+| `/search`         | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
+| `/search`         | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                 |
+| `/preferences`    | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
+| `/page-markdown`  | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, and `copy`, which never copies an answer that is not the twin            |
+| `/navigation`     | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds |
+| `/navigation`     | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |
+| `/navigation`     | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                     |
+| `/theme`          | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                |
+| `/theme`          | `modeScript`, `ThemeColorMeta`, `readThemeCookie` | the saved mode on `<html>` before the first paint, and the browser chrome's colour per scheme                 |
+| `/tanstack-start` | `readThemeMode(cookie)`                           | the saved mode, read from the request on the server and from the page in the browser                          |
 
 Search holds state and no keys. A frame gives `current` and `setCurrent` to its command menu
 (Kirana Primitives' `Command`, whose input part moves the highlight and opens a hit) and calls
@@ -102,6 +103,42 @@ import { DocsDocument } from "@kirana-docs/react/document"
 />
 ```
 
+## TanStack Start
+
+`/tanstack-start` is the one entry that imports a router's framework. It reads the colour mode a
+reader saved: from the request on the server, so a page rendered there is written in that mode,
+and from `document.cookie` in the browser. The root route asks for it before the document renders
+and hands the answer to `ThemeProvider`:
+
+```tsx
+import { readThemeMode } from "@kirana-docs/react/tanstack-start"
+import { ThemeProvider, modeScript } from "@kirana-docs/react/theme"
+
+const COOKIE = "theme"
+
+export const Route = createRootRoute({
+  beforeLoad: () => ({ mode: readThemeMode(COOKIE) }),
+  shellComponent: Shell,
+})
+
+function Shell({ children }: { children: ReactNode }) {
+  const { mode } = Route.useRouteContext()
+  return (
+    <ThemeProvider defaultMode={mode} cookie={COOKIE}>
+      <Document>{children}</Document>
+    </ThemeProvider>
+  )
+}
+```
+
+`Document` renders `<html data-mode={mode}>` in the mode's classes, with `modeScript` in its
+`<head>`. A page written at build time is in the system mode, since no request is there to read:
+the script puts the saved mode on it before the first paint.
+
+`@tanstack/react-start` is an optional peer dependency. Naming it is what makes TanStack Start
+compile this package when it is installed, so the browser gets the half that reads
+`document.cookie` and never the half that reads a request.
+
 ## Tests
 
 In two places, since a docs site is rendered on a server before a browser has it. In Chromium,
@@ -112,3 +149,7 @@ no page at all, where everything has to render. Every line is covered:
 vp -C packages/react exec playwright install chromium   # once
 vp run test:react
 ```
+
+The TanStack Start entry is the exception: only an app TanStack Start has built runs its two
+halves where they belong. The product's own site is that app, and its tests read the built site
+in the Worker's runtime and in Chromium (`vp run test:built`).

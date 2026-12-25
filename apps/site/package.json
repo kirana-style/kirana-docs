@@ -7,7 +7,8 @@
     "dev": "vp dev --port 3005",
     "build": "vp build",
     "preview": "vp preview --port 8788",
-    "test": "vp test run",
+    "test": "vp test run --project unit",
+    "test:built": "vp test run --project built",
     "deploy": "cf deploy --prebuilt",
     "cf-typegen": "cf workers types"
   },
@@ -15,6 +16,7 @@
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/jetbrains-mono": "catalog:",
     "@fontsource-variable/oxanium": "catalog:",
+    "@kirana-docs/react": "workspace:*",
     "@kirana-style/core": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
@@ -29,6 +31,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "cf": "catalog:",
+    "playwright": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

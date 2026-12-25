@@ -44,6 +44,7 @@ vp install          # first, and after bun.lock changes; installs the git hooks
 vp check            # format, lint with the Kirana rules, types
 vp run test         # the engine's and the site's tests; the behaviour package's in Chromium and on a server
 vp run build        # the site
+vp run test:built   # the built site, served in the Worker's runtime and read by Chromium
 vp run pack         # the packages as npm would get them, used from an empty project
 vp run rehearse     # the release, tried against a registry of its own
 vp run prepush      # all of the above: what is run before a change is handed over, and in CI
@@ -51,7 +52,7 @@ vp run prepush      # all of the above: what is run before a change is handed ov
 
 The pre-push hook runs the quick part (`vp run check && vp run test`).
 
-The behaviour package's tests need the browser Playwright drives, once:
+The behaviour package's tests and the built site's need the browser Playwright drives, once:
 `vp -C packages/react exec playwright install chromium`.
 
 The site in development: `bun run --cwd apps/site dev`.

@@ -39,5 +39,20 @@ export default defineConfig({
     // rewrites `light-dark()` into switches nothing sets, and colours vanish in production only.
     cssTarget: ["chrome123", "safari17.5", "firefox120"],
   },
-  test: { include: ["test/**/*.test.ts"] },
+  test: {
+    projects: [
+      // Plain modules: the site's addresses and headers held to each other.
+      { extends: true, test: { name: "unit", include: ["test/*.test.ts"] } },
+      // The site as it is built, served by `vp preview` and read by `fetch` and by Chromium
+      // (test/built). It needs `vp run build` first, and the browser Playwright drives.
+      {
+        extends: true,
+        test: {
+          name: "built",
+          include: ["test/built/*.test.ts"],
+          testTimeout: 30_000,
+        },
+      },
+    ],
+  },
 })

@@ -64,6 +64,15 @@ export default defineConfig({
         dependsOn: ["test:core", "test:react", "test:site"],
         cache: false,
       },
+      // The site as it is built, served by `vp preview` in the Worker's runtime and read by
+      // `fetch` and by Chromium (apps/site/test/built): the colour mode's cookie read on the
+      // server and in the browser, which only an app TanStack Start has built can show. It needs
+      // the same browser as `test:react`.
+      "test:built": {
+        command: "bun run --cwd apps/site test:built",
+        dependsOn: ["build"],
+        cache: { input: SOURCES, output: [] },
+      },
       // The packages as they would be published (dist-packages/), then used from an empty
       // project: installed, every export loaded, the generator run, the declarations type-checked.
       pack: {
@@ -82,7 +91,7 @@ export default defineConfig({
       // npm, and the rehearsal waits out a cache's age several times.
       prepush: {
         command: "echo All checks passed.",
-        dependsOn: ["check", "test", "build", "rehearse"],
+        dependsOn: ["check", "test", "build", "test:built", "rehearse"],
         cache: false,
       },
     },
