@@ -29,10 +29,11 @@ Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a 
 
 ## The repository
 
-| Path            | What                                                         |
-| --------------- | ------------------------------------------------------------ |
-| `packages/core` | `@kirana-docs/core`, the engine: no UI framework, plain data |
-| `apps/site`     | the product's own site, the Cloudflare Worker `docs`         |
+| Path             | What                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core`  | `@kirana-docs/core`, the engine: no UI framework, plain data                                                                |
+| `packages/react` | `@kirana-docs/react`, the behaviour: the docs provider and the hooks a frame is drawn on, with no styles. Not published yet |
+| `apps/site`      | the product's own site, the Cloudflare Worker `docs`                                                                        |
 
 ## Working here
 
@@ -41,7 +42,7 @@ The toolchain is [Vite+](https://viteplus.dev) (`vp`), with Bun as the package m
 ```bash
 vp install          # first, and after bun.lock changes; installs the git hooks
 vp check            # format, lint with the Kirana rules, types
-vp run test         # the unit tests, the engine's with its coverage floor
+vp run test         # the engine's and the site's tests, and the behaviour package's in Chromium
 vp run build        # the site
 vp run pack         # the packages as npm would get them, used from an empty project
 vp run rehearse     # the release, tried against a registry of its own
@@ -49,6 +50,9 @@ vp run prepush      # all of the above: what is run before a change is handed ov
 ```
 
 The pre-push hook runs the quick part (`vp run check && vp run test`).
+
+The behaviour package's tests need the browser Playwright drives, once:
+`vp -C packages/react exec playwright install chromium`.
 
 The site in development: `bun run --cwd apps/site dev`.
 
