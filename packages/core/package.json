@@ -1,6 +1,6 @@
 {
   "name": "@kirana-docs/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "The engine of Kirana Docs: Markdown to parsed documents, navigation, the search index, llms.txt, a Markdown twin of every page, the sitemap and feeds. No UI framework.",
   "license": "MIT",
