@@ -1,0 +1,59 @@
+{
+  "name": "kirana-docs-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Kirana Docs: a documentation framework for React, styled with Kirana",
+  "license": "MIT",
+  "author": "The Kirana authors",
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "@kirana-style/eslint-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "kirana-style": "catalog:",
+    "tsrs": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "lightningcss"
+  ],
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "@cloudflare/vite-plugin": "^2.2.3",
+      "@fontsource-variable/geist": "^5.3.1",
+      "@fontsource-variable/jetbrains-mono": "^5.3.1",
+      "@fontsource-variable/oxanium": "^5.3.1",
+      "@kirana-style/core": "0.4.10",
+      "@kirana-style/eslint-plugin": "0.4.10",
+      "@kirana-style/vite": "0.4.10",
+      "@tanstack/react-router": "^1.172.1",
+      "@tanstack/react-start": "^1.170.3",
+      "@types/node": "^26.6.12",
+      "@types/react": "^19.3.4",
+      "@types/react-dom": "^19.3.0",
+      "@vitejs/plugin-react": "^6.4.0",
+      "cf": "^1.4.0",
+      "kirana-style": "0.4.10",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "tsrs": "7.1.0",
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+      "vite-plus": "1.12.0"
+    }
+  },
+  "overrides": {
+    "vite": "catalog:"
+  }
+}

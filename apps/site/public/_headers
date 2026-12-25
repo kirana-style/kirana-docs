@@ -1,0 +1,19 @@
+# No type is guessed, another site is told no more than where a reader came from, only the family's
+# own sites may frame a page, and no page asks for a camera, a microphone or a place. What the
+# Worker answers itself has the same from src/headers.ts.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self' https://kirana.style https://*.kirana.style https://*.kirana-style.workers.dev
+
+# The Worker's workers.dev addresses, a pull request's preview among them: the same site, which is
+# to be looked for at its own domain.
+https://:worker.kirana-style.workers.dev/*
+  X-Robots-Tag: noindex
+
+# The build names every file here after its content, so a name never serves two things and a
+# browser may keep it for a year. The pages and the icons keep their names across deploys, and are
+# asked for again on every visit.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

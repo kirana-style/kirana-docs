@@ -1,0 +1,216 @@
+import { defineConfig } from "vite-plus"
+
+/**
+ * The sources a task reads, named rather than traced: tracing a task's file access makes starting
+ * a native binary fail with EBUSY (the type checker under `vp check`), as Kirana's repository
+ * found.
+ */
+const SOURCES = [
+  "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,md,css,yml,yaml,html}",
+  "!**/node_modules/**",
+  "!**/dist/**",
+  "!**/.tanstack/**",
+  "!**/.wrangler/**",
+  "!**/.cloudflare/**",
+  "!.agents/**",
+  "!.claude/**",
+  // What the site serves as it is, whatever its kind: the headers and the icons.
+  "apps/site/public/**",
+  "bun.lock",
+]
+
+// The workspace's own configuration: the tasks, the formatter and the linter. Each app keeps its
+// plugins and its build in a vite.config.ts of its own (apps/site/vite.config.ts).
+export default defineConfig({
+  // The tasks: `vp run <name>`. `vp run prepush` is what the pre-push hook runs; CI runs the same.
+  run: {
+    tasks: {
+      // Format, lint with the Kirana rules, and types. A warning fails it, as in CI.
+      check: {
+        command: "vp check --deny-warnings",
+        cache: { input: SOURCES, output: [] },
+      },
+      // The site: the `docs` Worker and its static files, the Build Output that
+      // `cf deploy --prebuilt` uploads, into apps/site/.cloudflare/output. A Kirana compiler
+      // error fails it.
+      build: {
+        command: "bun run --cwd apps/site build",
+        cache: {
+          input: SOURCES,
+          output: ["apps/site/.cloudflare/output/**", "apps/site/dist/**"],
+        },
+      },
+      // What runs without a browser: the site's addresses and headers held to each other.
+      test: {
+        command: "bun run --cwd apps/site test",
+        cache: { input: SOURCES, output: [] },
+      },
+      prepush: {
+        command: "echo All checks passed.",
+        dependsOn: ["check", "test", "build"],
+        cache: false,
+      },
+    },
+  },
+  staged: {
+    "*": "vp check --fix",
+  },
+  fmt: {
+    endOfLine: "lf",
+    semi: false,
+    singleQuote: false,
+    tabWidth: 2,
+    trailingComma: "es5",
+    printWidth: 80,
+    sortPackageJson: false,
+    ignorePatterns: [
+      "**/dist/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/.output/**",
+      "**/.nitro/**",
+      "**/.tanstack/**",
+      "**/.vinxi/**",
+      "**/.wrangler/**",
+      "**/.cloudflare/**",
+      "**/routeTree.gen.ts",
+      "bun.lock",
+      ".agents/**",
+      ".claude/**",
+      // Written by release-please, in its own hand.
+      "CHANGELOG.md",
+    ],
+  },
+  lint: {
+    plugins: ["import", "typescript", "unicorn", "react", "oxc"],
+    jsPlugins: [
+      { name: "kirana", specifier: "@kirana-style/eslint-plugin" },
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+    ],
+    categories: {
+      correctness: "error",
+    },
+    env: {
+      builtin: true,
+      es2020: true,
+      browser: true,
+    },
+    ignorePatterns: [
+      "**/dist/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/.output/**",
+      "**/.nitro/**",
+      "**/.tanstack/**",
+      "**/.vinxi/**",
+      "**/.wrangler/**",
+      "**/.cloudflare/**",
+      "**/routeTree.gen.ts",
+      "**/vite.config.*.timestamp-*.*",
+    ],
+    rules: {
+      // Type-aware rules that only find deliberate patterns, turned off for the reasons the Kirana
+      // repository gives: `String(value)` on bridged values and on `cx()`, which the compiler
+      // replaces with a class string, and `useSyncExternalStore(store.subscribe, …)` members.
+      "typescript/unbound-method": "off",
+      "typescript/no-base-to-string": "off",
+      "typescript/restrict-template-expressions": "off",
+      "typescript/no-implied-eval": "off",
+      "kirana/diagnostics": "error",
+      "kirana/sx-last": "error",
+      "kirana/no-conflicting-props": "error",
+      "kirana/override-keeps-conditions": "error",
+      "kirana/no-classname-on-sx": "error",
+      "kirana/no-unused": "error",
+      "for-direction": "error",
+      "no-async-promise-executor": "error",
+      "no-case-declarations": "error",
+      "no-class-assign": "error",
+      "no-compare-neg-zero": "error",
+      "no-cond-assign": "error",
+      "no-constant-binary-expression": "error",
+      "no-constant-condition": "error",
+      "no-control-regex": "error",
+      "no-debugger": "error",
+      "no-delete-var": "error",
+      "no-dupe-else-if": "error",
+      "no-duplicate-case": "error",
+      "no-empty-character-class": "error",
+      "no-empty-pattern": "error",
+      "no-empty-static-block": "error",
+      "no-ex-assign": "error",
+      "no-extra-boolean-cast": "error",
+      "no-fallthrough": "error",
+      "no-global-assign": "error",
+      "no-invalid-regexp": "error",
+      "no-irregular-whitespace": "error",
+      "no-loss-of-precision": "error",
+      "no-misleading-character-class": "error",
+      "no-nonoctal-decimal-escape": "error",
+      "no-regex-spaces": "error",
+      "no-self-assign": "error",
+      "no-shadow": "error",
+      "no-shadow-restricted-names": "error",
+      "no-sparse-arrays": "error",
+      "no-unsafe-finally": "error",
+      "no-unsafe-optional-chaining": "error",
+      "no-unused-labels": "error",
+      "no-unused-private-class-members": "error",
+      "no-useless-backreference": "error",
+      "no-useless-catch": "error",
+      "no-useless-escape": "error",
+      "no-var": "error",
+      "no-with": "error",
+      "prefer-const": "error",
+      "require-yield": "error",
+      "use-isnan": "error",
+      "valid-typeof": "error",
+      "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+      "import/first": "error",
+      "import/newline-after-import": "error",
+      "import/no-commonjs": "error",
+      "import/no-duplicates": "error",
+      "unicorn/prefer-node-protocol": "error",
+      // Files are kebab-case. TanStack Router's route names (`__root`, `docs.$`) are its own syntax.
+      "unicorn/filename-case": [
+        "error",
+        { case: "kebabCase", ignore: ["^(?:__root|.+\\.\\$)\\.tsx?$"] },
+      ],
+      "typescript/ban-ts-comment": [
+        "error",
+        {
+          "ts-expect-error": false,
+          "ts-ignore": "allow-with-description",
+        },
+      ],
+      "typescript/consistent-type-imports": [
+        "error",
+        {
+          prefer: "type-imports",
+        },
+      ],
+      "typescript/method-signature-style": ["error", "property"],
+      "typescript/no-duplicate-enum-values": "error",
+      "typescript/no-extra-non-null-assertion": "error",
+      "typescript/no-inferrable-types": [
+        "error",
+        {
+          ignoreParameters: true,
+        },
+      ],
+      "typescript/no-misused-new": "error",
+      "typescript/no-namespace": "error",
+      "typescript/no-non-null-asserted-optional-chain": "error",
+      "typescript/no-unsafe-function-type": "error",
+      "typescript/no-wrapper-object-types": "error",
+      "typescript/prefer-as-const": "error",
+      "typescript/prefer-for-of": "error",
+      "typescript/triple-slash-reference": "error",
+      "vite-plus/prefer-vite-plus-imports": "error",
+    },
+    options: {
+      typeAware: true,
+      typeCheck: true,
+    },
+  },
+})

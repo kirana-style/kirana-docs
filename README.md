@@ -1,0 +1,57 @@
+# Kirana Docs
+
+A documentation framework for React, styled with [Kirana](https://kirana.style). Plain Markdown in,
+a site for people and agents out.
+
+**Nothing is released yet.** This repository holds the workspace, its checks and a one-page site.
+The engine that runs [kirana.style](https://kirana.style) and
+[ui.kirana.style](https://ui.kirana.style) moves here next. The package names are held on npm by
+placeholders that throw when they are imported.
+
+## What it will be
+
+Three layers, each with one owner:
+
+| Layer     | Ships as                             | Holds                                                                    |
+| --------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| Engine    | `@kirana-docs/core`, from npm        | content, navigation, search, the Markdown twin of every page, the checks |
+| Behaviour | `@kirana-docs/react`, from npm       | providers, hooks and the document renderer, with no styles               |
+| Frame     | source in your site, from a registry | the layout and the Markdown components, drawn with your own components   |
+
+Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a site.
+
+- **The engine is a package, the interface is yours.** The layout is installed into your site as
+  source with `kirana-style ui add`, and `kirana-style ui update` keeps it in step.
+- **Markdown is data, not code.** A page is plain Markdown with directives in comments, parsed at
+  build time. It reads correctly on GitHub and in any editor.
+- **The build fails when the docs stop being true.** A number in prose comes from data, a
+  command's output from a real run, and a link from a page that exists.
+
+## The repository
+
+| Path        | What                                                        |
+| ----------- | ----------------------------------------------------------- |
+| `apps/site` | the product's own site, the Cloudflare Worker `docs`        |
+| `packages`  | the packages, from the first one that has something to hold |
+
+## Working here
+
+The toolchain is [Vite+](https://viteplus.dev) (`vp`), with Bun as the package manager.
+
+```bash
+vp install          # first, and after bun.lock changes; installs the git hooks
+vp check            # format, lint with the Kirana rules, types
+vp run test         # the unit tests
+vp run build        # the site
+vp run prepush      # all of the above: what the pre-push hook and CI run
+```
+
+The site in development: `bun run --cwd apps/site dev`.
+
+Every change is a pull request, squash-merged. Its title is a
+[Conventional Commit](https://www.conventionalcommits.org) in lower case, since it becomes the
+changelog's line.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

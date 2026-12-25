@@ -1,0 +1,18 @@
+/*
+ * The little a page of type needs before its own styles. In a layer named before Kirana's
+ * stylesheet is read, so every style the page sets wins over it.
+ */
+@layer reset {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  p,
+  ul {
+    margin: 0;
+  }
+}

@@ -1,0 +1,44 @@
+# At most three pull requests a week: the actions, what is minor or a patch, and what is major.
+# What moves by hand is left out, with why. No release waits a week: only npm's is a day old before
+# it is proposed (`cooldown`), as in Kirana's repository, where Yarn and Deno refuse a version for its
+# first 24 hours. Security updates do not wait for any of this.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 1
+    commit-message:
+      prefix: deps
+    ignore:
+      # The family's own packages move the day they are released, by hand, each family at one
+      # version.
+      - dependency-name: "@kirana-style/*"
+      - dependency-name: "kirana-style"
+      - dependency-name: "@kirana-ui/*"
+      # Vite+ fixes the versions of what it bundles: the `vite` alias to its core and the type
+      # checker move with `vite-plus`, through its own upgrade (`vp migrate`), never one by one.
+      - dependency-name: "vite-plus"
+      - dependency-name: "vite"
+      - dependency-name: "tsrs"
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      major:
+        update-types: [major]

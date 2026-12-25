@@ -1,0 +1,7 @@
+/* The brand's faces, served from this origin. */
+/* The one sans: headlines, text and interface. */
+@import "@fontsource-variable/geist/index.css";
+/* The name beside the mark, "kirana docs", and nothing else. */
+@import "@fontsource-variable/oxanium/index.css";
+/* Code, figures and small capital labels. */
+@import "@fontsource-variable/jetbrains-mono/index.css";
