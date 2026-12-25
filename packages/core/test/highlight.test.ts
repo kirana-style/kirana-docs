@@ -2,6 +2,7 @@ import { parseMarkdown } from "@tanstack/markdown/parser"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  createInline,
   enrich,
   highlightInline,
   highlightSource,
@@ -9,7 +10,13 @@ import {
   inlineLang,
   splitHints,
 } from "../src/highlight.ts"
-import { extensions } from "../src/markdown.ts"
+import { createExtensions, extensions } from "../src/markdown.ts"
+
+/** A site that documents a command line of its own, as Kirana's sites do. */
+const SITE = {
+  commands: ["kirana-style", "kirana"],
+  flags: ["dry-run", "--install"],
+}
 
 /** The text of every token span of a kind, in order. */
 const tokens = (html: string, kind: string) =>
@@ -63,9 +70,10 @@ describe("highlighting names the grammar leaves plain", () => {
 })
 
 describe("inline code", () => {
+  const site = createInline(SITE)
+
   it("guesses the language from the text", () => {
-    expect(inlineLang("kirana-style init")).toBe("shell")
-    expect(inlineLang("--dry-run")).toBe("shell")
+    expect(inlineLang("npm install")).toBe("shell")
     expect(inlineLang("package.json")).toBe("plaintext")
     expect(inlineLang("@kirana-style/preset-scales")).toBe("plaintext")
     expect(inlineLang("@layer kirana")).toBe("css")
@@ -79,10 +87,25 @@ describe("inline code", () => {
     expect(inlineLang("Card")).toBe("tsx")
   })
 
-  it("colours each kind of span", () => {
-    expect(highlightInline("--install")).toBe(
+  it("reads a site's own commands and flags as a command line, once the site names them", () => {
+    expect(site.inlineLang("kirana-style init")).toBe("shell")
+    expect(site.inlineLang("--dry-run")).toBe("shell")
+    expect(site.highlightInline("--install")).toBe(
       '<span class="th-token th-attr">--install</span>'
     )
+    expect(tokens(site.highlightInline("kirana-style lsp"), "command")).toEqual(
+      ["kirana-style"]
+    )
+    // Unnamed, a command is words like any others, and a flag reads as a custom property.
+    expect(inlineLang("kirana-style init")).toBe("utility")
+    expect(inlineLang("--dry-run")).toBe("css-value")
+    // A name is taken as written, never as a pattern.
+    expect(createInline({ commands: ["a.b"] }).inlineLang("axb run")).toBe(
+      "utility"
+    )
+  })
+
+  it("colours each kind of span", () => {
     expect(highlightInline("kirana.config.json")).toBe("kirana.config.json")
     expect(
       tokens(highlightInline("calc(<value> * -1.5rem)"), "function")
@@ -101,9 +124,7 @@ describe("inline code", () => {
     expect(tokens(utility, "number")).toEqual(["4", "600", "/50"])
     expect(tokens(utility, "variable")).toEqual(["(--x)"])
     expect(tokens(utility, "string")).toEqual(["[3px]"])
-    expect(tokens(highlightInline("kirana-style lsp"), "command")).toEqual([
-      "kirana-style",
-    ])
+    expect(tokens(highlightInline("npm run build"), "command")).toEqual(["npm"])
   })
 })
 
@@ -162,7 +183,7 @@ describe("terminal sessions", () => {
     expect(lines.at(-1)).toBe("plain &lt;text&gt;")
   })
 
-  it("colours a diagnostic report by its severity, its frame muted (D-116)", () => {
+  it("colours a diagnostic report by its severity, its frame muted", () => {
     const html = highlightTerminal(
       [
         "  ⚠ KRN1703 sx-on-external-component: not read",
@@ -175,14 +196,17 @@ describe("terminal sessions", () => {
         "  help: spread the compiled props",
         "  × KRN1401 relation-without-anchor: never applied (a.tsx)",
         "  ☞ KRN1601 dynamic-bridged: bridged",
+        // Any tool's report in this style, whatever it names before the colon.
+        "  × eslint(no-unused-vars)<T>: 'a' is never read",
       ].join("\n")
     )
     expect(tokens(html, "type")).toEqual(["⚠", "                 ──────────"])
-    expect(tokens(html, "deleted")).toEqual(["×"])
+    expect(tokens(html, "deleted")).toEqual(["×", "×"])
     expect(tokens(html, "strong")).toEqual([
       "KRN1703 sx-on-external-component",
       "KRN1401 relation-without-anchor",
       "KRN1601 dynamic-bridged",
+      "eslint(no-unused-vars)&lt;T&gt;",
     ])
     expect(tokens(html, "comment")).toEqual([
       "    ╭─[src/menu.tsx:14:21]",
@@ -219,6 +243,15 @@ describe("editor blocks", () => {
 
 describe("the markdown pipeline", () => {
   const parse = (source: string) => parseMarkdown(source, { extensions })
+
+  it("highlights inline code with the site's own commands, where the site names them", () => {
+    const html = (using: typeof extensions) =>
+      JSON.stringify(
+        parseMarkdown("Run `kirana-style init`.", { extensions: using })
+      )
+    expect(html(createExtensions(SITE))).toContain("th-command")
+    expect(html(extensions)).not.toContain("th-command")
+  })
 
   it("highlights inline code in paragraphs, emphasis, links and tables, not in headings", () => {
     const document = parse(

@@ -123,9 +123,33 @@ export function enrich(html: string, lang: string): string {
 const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 
-/** Commands an inline span starts with that make it a shell line. */
-const COMMANDS =
-  /^(kirana-style|kirana|npx|npm|pnpm|yarn|bun|bunx|node|cargo|git|deno|cd)(\s|$)/
+/** Commands an inline span starts with that make it a shell line, whatever a site documents. */
+const COMMON_COMMANDS = [
+  "npx",
+  "npm",
+  "pnpm",
+  "yarn",
+  "bun",
+  "bunx",
+  "node",
+  "cargo",
+  "git",
+  "deno",
+  "cd",
+]
+
+/** What a site tells the highlighter about its own command line. */
+export type HighlightOptions = {
+  /** The site's own commands: inline code that starts with one reads as a shell line. */
+  commands?: readonly string[]
+  /**
+   * The flags of those commands, with or without their dashes: a `--name` alone is then a flag,
+   * where it would read as a CSS custom property.
+   */
+  flags?: readonly string[]
+}
+
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
 /** CSS functions an inline value starts with: `calc(…)`, `var(--x)`, `light-dark(…)`. */
 const CSS_VALUE =
@@ -134,10 +158,6 @@ const CSS_VALUE =
 /** Text outside `[…]` brackets, where a utility's arbitrary value lives. */
 const outsideBrackets = (value: string) =>
   value.replace(/\[[^\]]*\]|\(--[\w-]+\)/g, "")
-
-/** The flags of Kirana's commands, which a `--name` alone means rather than a custom property. */
-const FLAGS =
-  /^--(dry-run|yes|install|preset|json|html|out|minify|format|stats|write|report|webpack|force|config-json)$/
 
 /**
  * Whether a span is Tailwind utilities (`p-4`, `hover:bg-blue-600/50`,
@@ -155,32 +175,6 @@ function isUtility(value: string): boolean {
         /^-?[@a-z0-9][\w\-/:.%@]*$|^-?\[\]:?$|^:?$/.test(word) &&
         !/[A-Z]/.test(word)
     )
-}
-
-/**
- * The language of an inline code span, from its text: a command line, a file or
- * package name, CSS (an at-rule, a custom property, a function value), Tailwind
- * utilities, or else a TypeScript expression.
- */
-export function inlineLang(value: string): string {
-  if (COMMANDS.test(value) || FLAGS.test(value)) return "shell"
-  if (
-    /^[\w.-]+\.(json|tsx?|jsx?|mjs|cjs|mts|cts|css|md|ya?ml|toml|lock|node|wasm|vue|svelte|astro)$/.test(
-      value
-    ) ||
-    /^@[a-z][\w-]*\/[\w./-]+$/.test(value)
-  )
-    return "plaintext"
-  if (
-    /^@(layer|media|container|supports|property|keyframes|import)\b|^\.[a-z][\w-]*\s*\{/.test(
-      value
-    )
-  )
-    return "css"
-  if (CSS_VALUE.test(value) || /^--[a-z][\w-]*(\(|$)/.test(value))
-    return "css-value"
-  if (isUtility(value)) return "utility"
-  return "tsx"
 }
 
 /** A CSS value: functions, custom properties, numbers with units, `<placeholders>`. */
@@ -213,15 +207,60 @@ function utility(value: string): string {
   )
 }
 
-/** An inline code span's markup, highlighted in the language its text looks like. */
-export function highlightInline(value: string): string {
-  const lang = inlineLang(value)
-  if (lang === "css-value") return cssValue(value)
-  if (lang === "utility") return utility(value)
-  if (lang === "plaintext") return escape(value)
-  if (FLAGS.test(value)) return span("attr", value)
-  return highlightSource(value, lang)
+/**
+ * Inline code for one site: the language of a span from its text, and its markup. The site's own
+ * commands and flags are named here, since nothing in a span's text tells `acme deploy` from two
+ * words.
+ */
+export function createInline(options: HighlightOptions = {}) {
+  const commands = new RegExp(
+    `^(${[...(options.commands ?? []), ...COMMON_COMMANDS].map(literal).join("|")})(\\s|$)`
+  )
+  const flags = new Set(
+    (options.flags ?? []).map((flag) => `--${flag.replace(/^--/, "")}`)
+  )
+
+  /**
+   * The language of an inline code span, from its text: a command line, a file or
+   * package name, CSS (an at-rule, a custom property, a function value), Tailwind
+   * utilities, or else a TypeScript expression.
+   */
+  function inlineLang(value: string): string {
+    if (commands.test(value) || flags.has(value)) return "shell"
+    if (
+      /^[\w.-]+\.(json|tsx?|jsx?|mjs|cjs|mts|cts|css|md|ya?ml|toml|lock|node|wasm|vue|svelte|astro)$/.test(
+        value
+      ) ||
+      /^@[a-z][\w-]*\/[\w./-]+$/.test(value)
+    )
+      return "plaintext"
+    if (
+      /^@(layer|media|container|supports|property|keyframes|import)\b|^\.[a-z][\w-]*\s*\{/.test(
+        value
+      )
+    )
+      return "css"
+    if (CSS_VALUE.test(value) || /^--[a-z][\w-]*(\(|$)/.test(value))
+      return "css-value"
+    if (isUtility(value)) return "utility"
+    return "tsx"
+  }
+
+  /** An inline code span's markup, highlighted in the language its text looks like. */
+  function highlightInline(value: string): string {
+    const lang = inlineLang(value)
+    if (lang === "css-value") return cssValue(value)
+    if (lang === "utility") return utility(value)
+    if (lang === "plaintext") return escape(value)
+    if (flags.has(value)) return span("attr", value)
+    return highlightSource(value, lang)
+  }
+
+  return { inlineLang, highlightInline }
 }
+
+/** Inline code with no site's commands or flags named. */
+export const { inlineLang, highlightInline } = createInline()
 
 /**
  * A terminal session: `$ ` lines are commands, highlighted as shell after a prompt;
@@ -246,12 +285,12 @@ export function highlightTerminal(source: string, commands = false): string {
       }
       if (line.startsWith("$ ")) return command(line.slice(2))
       const text = escape(line)
-      // Kirana's report (D-116): the severity's mark, the code and name, then the frame, its
-      // source lines and the underline.
-      const report = /^(\s*)(×|⚠|☞) (KRN\d+ [\w-]+):/.exec(line)
+      // A report as Rust's tools print one: the severity's mark and what it names (a code, a
+      // rule), then the frame, its source lines and the underline.
+      const report = /^(\s*)(×|⚠|☞) ([^:]+):/.exec(line)
       if (report) {
         mark = { "×": "deleted", "⚠": "type", "☞": "comment" }[report[2]!]!
-        return `${report[1]}${span(mark, report[2]!)} ${span("strong", report[3]!)}${escape(line.slice(report[0].length - 1))}`
+        return `${report[1]}${span(mark, report[2]!)} ${span("strong", escape(report[3]!))}${escape(line.slice(report[0].length - 1))}`
       }
       if (/^\s*(╭─\[|╰─)/.test(line)) return span("comment", text)
       const frame = /^(\s*\d* )([│·])(.*)$/.exec(line)

@@ -9,9 +9,9 @@ data.
 
 **Not released yet.** The package is private in this workspace until the release that first
 publishes it. It is the engine of kirana.style with what ui.kirana.style added to its own copy
-(a page per variant, a smaller manifest, better twins and search). It still writes its pages under
-`/docs` and `/blog`, knows Kirana's own commands when it colours a terminal, and names the two
-chat runtimes ui.kirana.style documents. Those become settings a site passes in.
+(a page per variant, a smaller manifest, better twins and search). What those two sites had
+written into it is now what a site passes in: where the docs and the blog answer, the site's own
+commands and flags, and its chat runtimes.
 
 ## What it produces
 
@@ -59,6 +59,38 @@ await generate({
 ```
 
 With `check: true` nothing is written: the call fails and names the files that are out of date.
+
+## Settings
+
+What a site tells the engine about itself. Each has a default, so a site sets only what differs.
+
+| Setting                            | Default        | What it is                                                                                                         |
+| ---------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `basePath`                         | `/docs`        | the URL the docs answer under; the twins are written beside the site's static files at the same path               |
+| `blogPath`                         | `/blog`        | the URL the blog answers under                                                                                     |
+| `highlight.commands`               | none           | the site's own commands: inline code that starts with one reads as a command line                                  |
+| `highlight.flags`                  | none           | the flags of those commands: a `--name` alone is then a flag, where it would read as a CSS custom property         |
+| `runtimes`                         | none           | the chat runtimes a reader chooses between, each with an id and a name; a block for one not listed fails the build |
+| `facts`                            | none           | the values prose names as `{{fact:name}}`                                                                          |
+| `plain`                            | none           | the plain Markdown of the site's own components, for the twins                                                     |
+| `variants`, `defaultVariant`       | none, first    | the variants a page may be published in, and the one a shared URL leads to                                         |
+| `contentDir`, `generatedDir`       | under the root | where the content is read and the generated modules are written                                                    |
+| `generatedBy`, `regenerateCommand` | required       | what the generated files name in their header, and what a stale check tells the writer to run                      |
+
+`basePath` and `blogPath` each name a path of their own: `/`, a relative path or one ending in a
+slash is refused, with the reason.
+
+```ts
+await generate({
+  // …
+  basePath: "/guide",
+  highlight: { commands: ["acme"], flags: ["dry-run", "json"] },
+})
+```
+
+Code that highlights outside the generator (a component that colours code in the browser, a
+script) makes the same highlighter with `createInline(options)` (`highlight.ts`), or the Markdown
+extensions with `createExtensions(options)` (`markdown.ts`).
 
 At runtime, page lookup and the documents are apart, so the list of documents (an entry per page)
 stays out of the first chunk:

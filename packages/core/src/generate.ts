@@ -13,7 +13,8 @@ import type { MarkdownDocument } from "@tanstack/markdown"
 
 import { parseFrontmatter } from "./frontmatter.ts"
 import { highlightCss } from "./highlight-css.ts"
-import { extensions } from "./markdown.ts"
+import type { HighlightOptions } from "./highlight.ts"
+import { createExtensions } from "./markdown.ts"
 import { PACKAGE_MANAGERS, installLines } from "./package-managers.ts"
 import { narrow, variantHref } from "./variants.ts"
 import type { Variant } from "./variants.ts"
@@ -50,6 +51,24 @@ export type DocsConfig = {
     /** The `# title` of `llms-full.txt`. */
     fullTitle: string
   }
+  /**
+   * The URL the docs answer under: `/docs/cli` is `<contentDir>/docs/cli.md`. Default `/docs`.
+   * A path of its own, so not `/`.
+   */
+  basePath?: string
+  /** The URL the blog answers under. Default `/blog`. */
+  blogPath?: string
+  /**
+   * The site's own commands and their flags (`highlight.ts`), so inline code that names one reads
+   * as a command line.
+   */
+  highlight?: HighlightOptions
+  /**
+   * The chat runtimes a reader chooses between, where the site documents the same code on several
+   * (`<!-- ::start:runtime <id> -->` blocks): each one's id, and its name as a twin heads its
+   * block. A block for a runtime not listed here fails the build.
+   */
+  runtimes?: readonly Runtime[]
   /** Verify instead of write. */
   check?: boolean
   /**
@@ -87,8 +106,34 @@ export type DocsConfig = {
   defaultVariant?: (variants: readonly string[]) => string | undefined
 }
 
+/** One chat runtime a page can say something for. */
+export type Runtime = {
+  /** As a block names it: `tanstack-ai`. */
+  id: string
+  /** As a sentence names it: `TanStack AI`. */
+  name: string
+}
+
+/** A URL a part of the site answers under: `/docs`. Never the root, which every part would share. */
+function pathOf(value: string | undefined, fallback: string, name: string) {
+  const path = value ?? fallback
+  if (!/^\/[^/]/.test(path) || path.endsWith("/"))
+    throw new Error(
+      `${name} is ${JSON.stringify(path)}: it starts with "/", names a folder and ends without one, as ${JSON.stringify(fallback)} does`
+    )
+  return path
+}
+
 export async function generate(config: DocsConfig): Promise<void> {
   const root = config.root
+  const base = pathOf(config.basePath, "/docs", "basePath")
+  const blog = pathOf(config.blogPath, "/blog", "blogPath")
+  const extensions = createExtensions(config.highlight)
+  const runtimes = config.runtimes ?? []
+  const runtimeIds = runtimes.map((runtime) => runtime.id)
+  /** A page's place under the base, as its document and its twin are filed: `index` for the base. */
+  const slugOf = (path: string) =>
+    path === base ? "index" : path.slice(base.length + 1)
   const contentDir = config.contentDir ?? join(root, "content")
   const generatedDir = config.generatedDir ?? join(root, "src/generated")
   const publicDir = config.publicDir ?? join(root, "public")
@@ -116,7 +161,7 @@ export async function generate(config: DocsConfig): Promise<void> {
 
   function href(file: string): string {
     const path = relative(join(contentDir, "docs"), file).replace(/\.md$/, "")
-    return path === "index" ? "/docs" : `/docs/${path.replace(/\/index$/, "")}`
+    return path === "index" ? base : `${base}/${path.replace(/\/index$/, "")}`
   }
 
   function text(node: unknown): string {
@@ -226,7 +271,7 @@ export async function generate(config: DocsConfig): Promise<void> {
       const words = source.split(/\s+/).length
       posts.push({
         meta: {
-          href: `/blog/${relative(dir, file).replace(/\.md$/, "")}`,
+          href: `${blog}/${relative(dir, file).replace(/\.md$/, "")}`,
           file: where,
           title: String(front.title),
           summary: String(front.summary),
@@ -262,12 +307,16 @@ export async function generate(config: DocsConfig): Promise<void> {
 
     const pages: Built[] = []
     const variants = config.variants ?? []
-    const read = async (file: string) =>
-      withFacts(
-        runtimeBlocks(stripNotes(await readFile(file, "utf8"))),
-        config.facts ?? {},
-        relative(root, file)
-      )
+    const read = async (file: string) => {
+      const where = relative(root, file)
+      const source = runtimeBlocks(stripNotes(await readFile(file, "utf8")))
+      for (const [, id] of source.matchAll(RUNTIME_BLOCK))
+        if (!runtimeIds.includes(id!))
+          throw new Error(
+            `${where}: unknown runtime ${JSON.stringify(id)}; name it in the configuration's runtimes`
+          )
+      return withFacts(source, config.facts ?? {}, where)
+    }
     /** A source's frontmatter, read before its body is narrowed. */
     const frontOf = (source: string, where: string) =>
       parseFrontmatter(/^---\n([\s\S]*?)\n---/.exec(source)?.[1] ?? "", where)
@@ -332,7 +381,7 @@ export async function generate(config: DocsConfig): Promise<void> {
         addPage(
           own === undefined ? file : override,
           own === undefined ? where : relative(root, override),
-          rewritten(narrow(page, id, variants), id),
+          rewritten(narrow(page, id, variants, runtimeIds), id),
           {
             id,
             label: known.label,
@@ -626,8 +675,7 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
   }
 
   function pageFile(path: string): string {
-    const slug = path === "/docs" ? "index" : path.replace(/^\/docs\//, "")
-    return join(generatedDir, "pages", `${slug}.json`)
+    return join(generatedDir, "pages", `${slugOf(path)}.json`)
   }
 
   async function emit(path: string, content: string): Promise<boolean> {
@@ -677,7 +725,12 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
   if (await emit(join(generatedDir, "links.gen.ts"), linksModule(pages))) {
     stale.push(relative(root, join(generatedDir, "links.gen.ts")))
   }
-  if (await emit(join(generatedDir, "highlight.css"), highlightCss())) {
+  if (
+    await emit(
+      join(generatedDir, "highlight.css"),
+      highlightCss(config.generatedBy, config.regenerateCommand)
+    )
+  ) {
     stale.push(relative(root, join(generatedDir, "highlight.css")))
   }
 
@@ -695,17 +748,18 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
               )
             ),
             config.plain ?? {}
-          )
+          ),
+          runtimes
         )
       ),
-      SITE
+      SITE,
+      base
     )
-  /** The markdown twin of a page, as `public/docs` serves it. */
+  /** The markdown twin of a page, as the site's static files serve it. */
   const markdownUrl = (page: Built) =>
-    `${SITE}${page.meta.href === "/docs" ? "/docs/index" : page.meta.href}.md"`.slice(
-      0,
-      -1
-    )
+    `${SITE}${base}/${slugOf(page.meta.href)}.md`
+  /** Where the twins are written: the base, under the site's static files. */
+  const twinsDir = join(publicDir, base.slice(1))
 
   const index = [
     ...config.site.llms,
@@ -729,7 +783,7 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
   const full = [
     `# ${config.site.fullTitle}`,
     "",
-    `Every page, in reading order. Generated from the same source as ${SITE}/docs.`,
+    `Every page, in reading order. Generated from the same source as ${SITE}${base}.`,
     "",
     ...listed(pages).map((page) =>
       [
@@ -753,10 +807,7 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
     stale.push(relative(root, join(publicDir, "llms-full.txt")))
   const twins = new Set<string>()
   for (const page of pages) {
-    const slug =
-      page.meta.href === "/docs"
-        ? "index"
-        : page.meta.href.replace(/^\/docs\//, "")
+    const slug = slugOf(page.meta.href)
     const variant = page.meta.variant
     const header = [
       `# ${page.meta.title}`,
@@ -774,29 +825,20 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
     ].join("\n")
     // The URL a page's variants share has a twin too, the default variant's, as its page answers
     // with the default variant: a link to the shared URL (`/docs/components/button`) reads it.
-    const slugs = [
-      slug,
-      ...(variant?.default ? [variant.of.replace(/^\/docs\//, "")] : []),
-    ]
+    const slugs = [slug, ...(variant?.default ? [slugOf(variant.of)] : [])]
     for (const each of slugs) {
-      twins.add(join(publicDir, "docs", `${each}.md`))
+      twins.add(join(twinsDir, `${each}.md`))
       if (
-        await emit(
-          join(publicDir, "docs", `${each}.md`),
-          `${header}\n${body(page)}\n`
-        )
+        await emit(join(twinsDir, `${each}.md`), `${header}\n${body(page)}\n`)
       ) {
-        stale.push(relative(root, join(publicDir, "docs", `${each}.md`)))
+        stale.push(relative(root, join(twinsDir, `${each}.md`)))
       }
     }
   }
 
   // A page that was deleted or moved must not leave its document, or its markdown twin, behind.
   const written = new Set([...files.keys(), ...twins])
-  for (const directory of [
-    join(generatedDir, "pages"),
-    join(publicDir, "docs"),
-  ]) {
+  for (const directory of [join(generatedDir, "pages"), twinsDir]) {
     const existing = await readdir(directory, {
       withFileTypes: true,
       recursive: true,
@@ -859,9 +901,9 @@ export function withoutTitle(markdown: string): string {
 }
 
 /**
- * `<!-- ::start:runtime tanstack-ai -->` … `<!-- ::end:runtime -->`: what a page says for one chat
- * runtime (`ai-sdk`, `tanstack-ai`), shown when the reader has chosen it (the frame's runtime
- * switch). The short form names the runtime; it becomes the block's `name` attribute here, which
+ * `<!-- ::start:runtime tanstack-ai -->` … `<!-- ::end:runtime -->`: what a page says for one of
+ * the site's chat runtimes (`DocsConfig.runtimes`), shown when the reader has chosen it (the
+ * frame's runtime switch). The short form names the runtime; it becomes the block's `name` attribute here, which
  * is how a block's markers take their arguments.
  */
 export function runtimeBlocks(markdown: string): string {
@@ -871,17 +913,22 @@ export function runtimeBlocks(markdown: string): string {
   )
 }
 
-/** Each runtime's name, as a twin heads its block. */
-const RUNTIME_NAMES: Record<string, string> = {
-  "ai-sdk": "the AI SDK",
-  "tanstack-ai": "TanStack AI",
-}
+/** A runtime's block, opened: its id is the block's `name`. */
+const RUNTIME_BLOCK =
+  /^[ \t]*<!--\s*::start:runtime\s+name="([\w-]+)"\s*-->[ \t]*$/gm
 
-/** A twin keeps every runtime's block, each headed by the runtime it is for. */
-export function plainRuntimes(markdown: string): string {
+/**
+ * A twin keeps every runtime's block, each headed by the runtime it is for, by the name the site
+ * gives it.
+ */
+export function plainRuntimes(
+  markdown: string,
+  runtimes: readonly Runtime[]
+): string {
   return markdown.replace(
-    /^[ \t]*<!--\s*::start:runtime\s+name="([\w-]+)"\s*-->[ \t]*$/gm,
-    (_match, name: string) => `With ${RUNTIME_NAMES[name] ?? name}:`
+    RUNTIME_BLOCK,
+    (_match, id: string) =>
+      `With ${runtimes.find((runtime) => runtime.id === id)?.name ?? id}:`
   )
 }
 
@@ -900,13 +947,18 @@ export function plainBlocks(markdown: string): string {
  * A twin is read away from the site: its links are made absolute, and a link to a docs page
  * points at that page's twin (`/docs/cli#add` becomes `<site>/docs/cli.md#add`).
  */
-export function plainLinks(markdown: string, site: string): string {
+export function plainLinks(
+  markdown: string,
+  site: string,
+  /** The URL the docs answer under. */
+  base = "/docs"
+): string {
   return markdown.replace(/\]\((\/[^)\s]*)\)/g, (_match, target: string) => {
     const [path = "", hash] = target.split("#", 2)
     const twin =
-      path === "/docs" || path === "/docs/"
-        ? "/docs/index.md"
-        : path.startsWith("/docs/") && !/\.\w+$/.test(path)
+      path === base || path === `${base}/`
+        ? `${base}/index.md`
+        : path.startsWith(`${base}/`) && !/\.\w+$/.test(path)
           ? `${path.replace(/\/$/, "")}.md`
           : path
     return `](${site}${twin}${hash === undefined ? "" : `#${hash}`})`
