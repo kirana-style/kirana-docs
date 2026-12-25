@@ -27,6 +27,11 @@ export type PageMeta = {
    * one the nav, search and pager use), and the page's siblings, for the links between them.
    */
   readonly variant?: PageVariant
+  /**
+   * The page's own fields, as the site's schema for its collection returned them (`frontmatter` in
+   * the configuration). A site types it by its own `PageMeta`, which the manifest imports.
+   */
+  readonly data?: Readonly<Record<string, unknown>>
 }
 
 export type PageVariant = {
@@ -109,4 +114,6 @@ export type BlogMeta = {
   readonly coverAlt?: string
   readonly readingMinutes: number
   readonly headings: readonly PageHeading[]
+  /** The post's own fields, as the site's schema for the blog returned them. */
+  readonly data?: Readonly<Record<string, unknown>>
 }
