@@ -47,8 +47,9 @@ export default defineConfig({
         command: "bun run --cwd packages/core test",
         cache: { input: SOURCES, output: [] },
       },
-      // The behaviour package in Chromium, every line of it covered (packages/react/vitest.config.ts):
-      // its hooks read scroll positions, storage, the clipboard and keys. It needs the browser
+      // The behaviour package in Chromium and on a server, every line of it covered
+      // (packages/react/vitest.config.ts): its hooks read scroll positions, storage, cookies, the
+      // clipboard and keys, and a docs site is rendered on a server first. It needs the browser
       // Playwright drives: `vp -C packages/react exec playwright install chromium`, once.
       "test:react": {
         command: "bun run --cwd packages/react test",

@@ -37,13 +37,18 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 
 ## The hooks
 
-| Entry            | Hook                                  | Gives                                                                                                         |
-| ---------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/headings`      | `useActiveHeading(headings, offset?)` | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end |
-| `/search`        | `useSearch(open)`                     | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
-| `/search`        | `useSearchHotkey(toggle, enabled?)`   | ⌘K and Ctrl+K                                                                                                 |
-| `/preferences`   | `usePreference(preference)`           | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
-| `/page-markdown` | `usePageMarkdown(href)`               | a page's Markdown twin: its address, and `copy`, which never copies an answer that is not the twin            |
+| Entry            | Hook                                              | Gives                                                                                                         |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `/headings`      | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end |
+| `/search`        | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
+| `/search`        | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                 |
+| `/preferences`   | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
+| `/page-markdown` | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, and `copy`, which never copies an answer that is not the twin            |
+| `/navigation`    | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds |
+| `/navigation`    | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |
+| `/navigation`    | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                     |
+| `/theme`         | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                |
+| `/theme`         | `modeScript`, `ThemeColorMeta`, `readThemeCookie` | the saved mode on `<html>` before the first paint, and the browser chrome's colour per scheme                 |
 
 Search holds state and no keys. A frame gives `current` and `setCurrent` to its command menu
 (Kirana Primitives' `Command`, whose input part moves the highlight and opens a hit) and calls
@@ -79,10 +84,29 @@ const search = useSearch(open)
 </Command.Root>
 ```
 
+## The document
+
+`DocsDocument` draws a page's parsed document with the frame's own components, and the site's
+directives where the Markdown names them. A directive is a component that takes its attributes
+as props, and its content as children for a block; one that is not registered says so on the
+page. `usePage()` gives the page to what is drawn inside it.
+
+```tsx
+import { DocsDocument } from "@kirana-docs/react/document"
+
+;<DocsDocument
+  document={document} // the page's generated document
+  components={components} // what each Markdown tag renders as
+  directives={{ badge: Badge, steps: Steps }} // <!-- ::badge label="New" -->
+  page={meta}
+/>
+```
+
 ## Tests
 
-Every test runs in Chromium, since the hooks read scroll positions, storage, the clipboard and
-keys, and every line is covered:
+In two places, since a docs site is rendered on a server before a browser has it. In Chromium,
+where the hooks read scroll positions, storage, cookies, the clipboard and keys; and in Node with
+no page at all, where everything has to render. Every line is covered:
 
 ```bash
 vp -C packages/react exec playwright install chromium   # once

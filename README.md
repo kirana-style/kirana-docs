@@ -42,7 +42,7 @@ The toolchain is [Vite+](https://viteplus.dev) (`vp`), with Bun as the package m
 ```bash
 vp install          # first, and after bun.lock changes; installs the git hooks
 vp check            # format, lint with the Kirana rules, types
-vp run test         # the engine's and the site's tests, and the behaviour package's in Chromium
+vp run test         # the engine's and the site's tests; the behaviour package's in Chromium and on a server
 vp run build        # the site
 vp run pack         # the packages as npm would get them, used from an empty project
 vp run rehearse     # the release, tried against a registry of its own

@@ -16,14 +16,18 @@
     "test": "vp test run"
   },
   "exports": {
+    "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
+    "./navigation": "./src/navigation.ts",
     "./page-markdown": "./src/page-markdown.ts",
     "./preferences": "./src/preferences.ts",
     "./provider": "./src/provider.tsx",
-    "./search": "./src/search.ts"
+    "./search": "./src/search.ts",
+    "./theme": "./src/theme.tsx"
   },
   "dependencies": {
-    "@kirana-docs/core": "workspace:*"
+    "@kirana-docs/core": "workspace:*",
+    "@tanstack/markdown": "catalog:"
   },
   "peerDependencies": {
     "@kirana-style/core": ">=0.4.10 <0.5.0",
