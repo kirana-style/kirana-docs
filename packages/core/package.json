@@ -11,11 +11,25 @@
     "directory": "packages/core"
   },
   "type": "module",
+  "sideEffects": false,
   "scripts": {
     "test": "vp test run"
   },
   "exports": {
-    "./*": "./src/*"
+    "./changelog": "./src/changelog.ts",
+    "./feed": "./src/feed.ts",
+    "./frontmatter": "./src/frontmatter.ts",
+    "./generate": "./src/generate.ts",
+    "./highlight": "./src/highlight.ts",
+    "./highlight-css": "./src/highlight-css.ts",
+    "./markdown": "./src/markdown.ts",
+    "./package-managers": "./src/package-managers.ts",
+    "./pages": "./src/pages.ts",
+    "./search": "./src/search.ts",
+    "./sitemap": "./src/sitemap.ts",
+    "./stale-build": "./src/stale-build.ts",
+    "./types": "./src/types.ts",
+    "./variants": "./src/variants.ts"
   },
   "dependencies": {
     "@standard-schema/spec": "catalog:",

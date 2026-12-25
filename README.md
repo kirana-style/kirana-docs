@@ -43,14 +43,26 @@ vp install          # first, and after bun.lock changes; installs the git hooks
 vp check            # format, lint with the Kirana rules, types
 vp run test         # the unit tests, the engine's with its coverage floor
 vp run build        # the site
-vp run prepush      # all of the above: what the pre-push hook and CI run
+vp run pack         # the packages as npm would get them, used from an empty project
+vp run rehearse     # the release, tried against a registry of its own
+vp run prepush      # all of the above: what is run before a change is handed over, and in CI
 ```
+
+The pre-push hook runs the quick part (`vp run check && vp run test`).
 
 The site in development: `bun run --cwd apps/site dev`.
 
 Every change is a pull request, squash-merged. Its title is a
 [Conventional Commit](https://www.conventionalcommits.org) in lower case, since it becomes the
 changelog's line.
+
+## Releases
+
+Every package has one version. On each push to `main`, release-please keeps a pull request open
+with the next version and the changelog, read from the pull request titles since the last release.
+Merging it tags the release; the workflow then packs the packages, waits for an approval, publishes
+them to npm by trusted publishing (no token is stored) and installs the release from the registry
+to check it.
 
 ## Licence
 
