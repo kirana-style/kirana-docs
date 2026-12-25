@@ -1,0 +1,17 @@
+{
+  // The packed packages' settings (`scripts/pack.ts`): the compiler settings of the packages' own
+  // tsconfig, for their sources alone. The script names each package's files itself.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "declaration": true
+  }
+}

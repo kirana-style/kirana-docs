@@ -12,6 +12,7 @@ const SOURCES = [
   "!**/.tanstack/**",
   "!**/.wrangler/**",
   "!**/.cloudflare/**",
+  "!dist-packages/**",
   "!.agents/**",
   "!.claude/**",
   // What the site serves as it is, whatever its kind: the headers and the icons.
@@ -55,9 +56,25 @@ export default defineConfig({
         dependsOn: ["test:core", "test:site"],
         cache: false,
       },
+      // The packages as they would be published (dist-packages/), then used from an empty
+      // project: installed, every export loaded, the generator run, the declarations type-checked.
+      pack: {
+        command: "bun scripts/pack.ts && bun scripts/consume.ts",
+        cache: false,
+      },
+      // The release path, tried against a registry of its own: `scripts/publish.ts` with a
+      // refused package, lost and half-stored uploads, a release continued, then installed.
+      rehearse: {
+        command: "bun scripts/rehearse.ts",
+        dependsOn: ["pack"],
+        cache: false,
+      },
+      // The whole gate: what is run before a change is handed over, and what CI runs. The
+      // pre-push hook runs the quick part alone (.vite-hooks/pre-push): packing installs from
+      // npm, and the rehearsal waits out a cache's age several times.
       prepush: {
         command: "echo All checks passed.",
-        dependsOn: ["check", "test", "build"],
+        dependsOn: ["check", "test", "build", "rehearse"],
         cache: false,
       },
     },
@@ -83,12 +100,14 @@ export default defineConfig({
       "**/.vinxi/**",
       "**/.wrangler/**",
       "**/.cloudflare/**",
+      "dist-packages/**",
       "**/routeTree.gen.ts",
       "bun.lock",
       ".agents/**",
       ".claude/**",
       // Written by release-please, in its own hand.
       "CHANGELOG.md",
+      ".release-please-manifest.json",
     ],
   },
   lint: {
@@ -115,6 +134,7 @@ export default defineConfig({
       "**/.vinxi/**",
       "**/.wrangler/**",
       "**/.cloudflare/**",
+      "dist-packages/**",
       "**/routeTree.gen.ts",
       "**/vite.config.*.timestamp-*.*",
     ],

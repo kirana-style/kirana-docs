@@ -1,1 +1,5 @@
-vp run prepush
+# The quick checks only: format, lint, types and the unit tests. Git holds its connection to the
+# remote open while this runs, and the full gate (`vp run prepush`: the site's build, the packages
+# installed from npm into an empty project, the release rehearsed) outlasts a short one and needs
+# the network. CI runs all of it on every pull request.
+vp run check && vp run test

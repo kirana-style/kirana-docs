@@ -1,8 +1,9 @@
 name: ci
 
-# What a pull request must keep true: format, lint with the Kirana rules, types, the unit tests, and
-# a build of the site with 0 compiler errors. Kirana comes from npm as a prebuilt platform package,
-# so no job needs Rust.
+# What a pull request must keep true: format, lint with the Kirana rules, types, the unit tests, a
+# build of the site with 0 compiler errors, the packages as a project would install them, and the
+# release path rehearsed. Kirana comes from npm as a prebuilt platform package, so no job needs
+# Rust.
 
 on:
   push:
@@ -50,6 +51,15 @@ jobs:
       # The site: the `docs` Worker and its static files, every page written at build time.
       - name: Build
         run: vp run build
+
+      # The packages as they would be published, installed into an empty project: every export
+      # loads, the generator runs on a small site, and the declarations type-check.
+      - name: Packages
+        run: vp run pack
+
+      # The release path against a registry of its own: nothing here reaches npm.
+      - name: Release rehearsal
+        run: vp run rehearse
 
   # The one check branch protection requires from this workflow, so adding or renaming a job never
   # changes the ruleset. It always runs, and passes when every job passed or was skipped.

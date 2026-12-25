@@ -1,10 +1,10 @@
 {
-  "include": ["vite.config.ts"],
+  "include": ["vite.config.ts", "scripts"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
     "lib": ["ES2023"],
-    "types": ["node"],
+    "types": ["node", "bun"],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
