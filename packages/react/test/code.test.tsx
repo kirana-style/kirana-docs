@@ -1,7 +1,14 @@
 import { expect, it, vi } from "vite-plus/test"
 import { page, userEvent } from "vite-plus/test/browser"
 
-import { commandsOf, lineCount, longestLine, useCopy } from "../src/code.ts"
+import {
+  commandsOf,
+  hintsByLine,
+  lineCount,
+  longestLine,
+  markupLines,
+  useCopy,
+} from "../src/code.ts"
 import { mount } from "./mount.tsx"
 
 function Copy({ text, copiedFor }: { text: string; copiedFor?: number }) {
@@ -94,4 +101,74 @@ it("measures the longest line of several blocks", () => {
   expect(longestLine("ab\nabcd", "abc")).toBe(4)
   expect(longestLine("ab", "abcde\nx")).toBe(5)
   expect(longestLine()).toBe(0)
+})
+
+it("cuts coloured markup into whole lines, a token over two lines closed and opened again", () => {
+  expect(markupLines("one")).toEqual(["one"])
+  expect(markupLines("")).toEqual([""])
+  expect(markupLines('<span class="k">const</span> a\n\nb')).toEqual([
+    '<span class="k">const</span> a',
+    "",
+    "b",
+  ])
+  // A comment over two lines, inside a line the engine marked out.
+  expect(
+    markupLines(
+      '<span class="l"><span class="c">/* one\n   two */</span> x</span>\n<span class="k">y</span>'
+    )
+  ).toEqual([
+    '<span class="l"><span class="c">/* one</span></span>',
+    '<span class="l"><span class="c">   two */</span> x</span>',
+    '<span class="k">y</span>',
+  ])
+  // Every line is whole: as many spans closed as opened.
+  for (const line of markupLines('<span class="c">a\nb\nc</span>\nd'))
+    expect(line.split("<span").length).toBe(line.split("</span>").length)
+})
+
+it("reads a block's hints by line, as a list or as the engine's JSON", () => {
+  const hints = [
+    { line: 0, text: "flex · gap 8" },
+    { line: 2, text: " color red " },
+  ]
+  const byLine = ["flex · gap 8", undefined, "color red"]
+  expect(hintsByLine(hints, 3)).toEqual(byLine)
+  expect(hintsByLine(JSON.stringify(hints), 3)).toEqual(byLine)
+  // One entry for each line, whatever the hints.
+  expect(hintsByLine(undefined, 2)).toEqual([undefined, undefined])
+  expect(hintsByLine("[]", 1)).toEqual([undefined])
+})
+
+it("leaves out what is no hint of the block, and joins a line's several", () => {
+  // Not JSON, and JSON that is no list.
+  expect(hintsByLine("{not json", 1)).toEqual([undefined])
+  expect(hintsByLine('{"line":0,"text":"x"}', 1)).toEqual([undefined])
+  expect(hintsByLine("null", 1)).toEqual([undefined])
+  // A line past the end, before the start or between two; no text; another shape.
+  expect(
+    hintsByLine(
+      JSON.stringify([
+        { line: 2, text: "past the end" },
+        { line: -1, text: "before the start" },
+        { line: 0.5, text: "between lines" },
+        { line: 0, text: "   " },
+        { line: 0 },
+        { line: "0", text: "a line that is text" },
+        "a word",
+        null,
+        { line: 1, text: "kept" },
+      ]),
+      2
+    )
+  ).toEqual([undefined, "kept"])
+  // Several for one line, in their order.
+  expect(
+    hintsByLine(
+      [
+        { line: 0, text: "flex" },
+        { line: 0, text: "gap 8" },
+      ],
+      1
+    )
+  ).toEqual(["flex · gap 8"])
 })
