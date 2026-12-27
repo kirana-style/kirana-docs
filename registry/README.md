@@ -42,12 +42,19 @@ item is written in it as a site will have it.
   with the line's direction (`":dir(rtl)"`).
 - **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
 - **What a finger presses is 44 px either way**, whatever its drawn size.
-- **The same markup for every React base** an item lists (`kirana`, `base`, `aria`, `uisdk`),
-  unless it calls a primitive itself.
+- **An item lists the React bases it installs and type-checks on** (`kirana`, `base`, `aria`,
+  `uisdk`), with the same file for each. Kirana UI's components are not the same on every base:
+  React Aria's button takes no `title`, and its menu has another shape. An item drawn with such a
+  part leaves that base out until it has markup for it; `vp run test:installed` says which.
+- **An icon the placeholder knows.** In this folder the placeholder draws only the icons Kirana
+  UI's own items use (`src/lib/kirana/icons/data.ts`): another one is drawn in a site and not in
+  the tests here, so pick from that list.
 - **A change to an item's files raises its `version`** in `registry.json`: a site's
   `kirana-style ui update` refuses files that changed under the version it installed.
   `versions.json` records each item's version beside a hash of its files, the tests hold the built
   registry to it, and `bun run --cwd registry record` writes it again once the version is raised.
+  A new item is recorded when it is ready: one recorded and then changed before it is merged has
+  its entry taken out of `versions.json` by hand, since nothing installed it.
 
 The docs packages an item imports are this folder's `peerDependencies`: the least release an
 installed item runs on, which the release raises with the packages' own version.
@@ -57,4 +64,5 @@ installed item runs on, which the release raises with the packages' own version.
 ```bash
 vp run registry        # build and validate, into apps/site/public/r
 vp run test:registry   # the items in Chromium, every line of the frame's files covered
+vp run test:installed  # every item added to a new project on each base, checked and type-checked
 ```

@@ -3,10 +3,12 @@
  * the design system's reset after it, its styles on `<html>`), and a place to mount on, cleared
  * between tests.
  */
+import { useEffect } from "react"
 import type { ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { DocsProvider } from "@kirana-docs/react/provider"
 import type { LinkComponent } from "@kirana-docs/react/provider"
+import { ThemeProvider, useTheme } from "@kirana-docs/react/theme"
 import { props as styleProps } from "@kirana-style/core"
 import { afterEach } from "vite-plus/test"
 
@@ -23,6 +25,8 @@ afterEach(() => {
   document.body.replaceChildren()
   document.documentElement.style.colorScheme = ""
   document.documentElement.removeAttribute("dir")
+  delete document.documentElement.dataset.mode
+  localStorage.clear()
   window.scrollTo(0, 0)
 })
 
@@ -89,11 +93,27 @@ export function Docs({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * How long an element's transitions take for a reader who asked for less motion: read from the
- * stylesheet's own rules, since a test cannot change what the reader's system says.
- */
-export function reducedDurations(element: Element): string[] {
+/** The mode on `<html>`, where a site's root route writes it and the design system reads it. */
+function Mode() {
+  const { mode } = useTheme()
+  useEffect(() => {
+    document.documentElement.dataset.mode = mode
+  }, [mode])
+  return null
+}
+
+/** A site with a colour mode: the provider, and `<html data-mode>` kept to it. */
+export function Site({ children }: { children: ReactNode }) {
+  return (
+    <ThemeProvider>
+      <Mode />
+      {children}
+    </ThemeProvider>
+  )
+}
+
+/** The stylesheet's rules that reach an element inside a media query, as it declares them. */
+function underMedia(element: Element, query: string): CSSStyleDeclaration[] {
   const rules = (list: CSSRuleList): CSSRule[] =>
     [...list].flatMap((rule) => [
       rule,
@@ -103,15 +123,34 @@ export function reducedDurations(element: Element): string[] {
     .flatMap((sheet) => rules(sheet.cssRules))
     .filter(
       (rule): rule is CSSMediaRule =>
-        rule instanceof CSSMediaRule &&
-        rule.conditionText.includes("prefers-reduced-motion: reduce")
+        rule instanceof CSSMediaRule && rule.conditionText.includes(query)
     )
     .flatMap((media) => rules(media.cssRules))
     .filter(
       (rule): rule is CSSStyleRule =>
-        rule instanceof CSSStyleRule &&
-        element.matches(rule.selectorText) &&
-        rule.style.transitionDuration !== ""
+        rule instanceof CSSStyleRule && element.matches(rule.selectorText)
     )
-    .map((rule) => rule.style.transitionDuration)
+    .map((rule) => rule.style)
+}
+
+/**
+ * How long an element's transitions take for a reader who asked for less motion: read from the
+ * stylesheet's own rules, since a test cannot change what the reader's system says.
+ */
+export function reducedDurations(element: Element): string[] {
+  return underMedia(element, "prefers-reduced-motion: reduce")
+    .map((style) => style.transitionDuration)
+    .filter(Boolean)
+}
+
+/** The least size an element takes on a touch screen, read the same way. */
+export function touchSize(element: Element): {
+  width: string[]
+  height: string[]
+} {
+  const styles = underMedia(element, "pointer: coarse")
+  return {
+    width: styles.map((style) => style.minWidth).filter(Boolean),
+    height: styles.map((style) => style.minHeight).filter(Boolean),
+  }
 }

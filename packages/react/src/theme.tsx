@@ -135,6 +135,36 @@ export function useTheme(): ThemeContextValue {
   return context
 }
 
+/** Whether a key press belongs to something the reader is typing in. */
+function typing(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  )
+}
+
+/**
+ * A key that steps the colour mode, `D` unless another is named: not while the reader types, holds
+ * a modifier or keeps the key down. For one control on a page; a second one passes `false`.
+ */
+export function useThemeHotkey(enabled = true, key = "d") {
+  const { cycleMode } = useTheme()
+  useEffect(() => {
+    if (!enabled) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== key.toLowerCase() || event.repeat) return
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+        return
+      if (typing(event.target)) return
+      event.preventDefault()
+      cycleMode()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [enabled, key, cycleMode])
+}
+
 /**
  * A script for `<head>` that puts the saved mode on `<html>` before the first paint. A
  * prerendered page is written in the system mode, and the provider applies the saved one only

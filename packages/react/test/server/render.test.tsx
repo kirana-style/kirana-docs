@@ -15,7 +15,7 @@ import { usePageMarkdown } from "../../src/page-markdown.ts"
 import { usePreference, widePreference } from "../../src/preferences.ts"
 import { DocsProvider } from "../../src/provider.tsx"
 import { useSearch, useSearchHotkey } from "../../src/search.ts"
-import { ThemeProvider, useTheme } from "../../src/theme.tsx"
+import { ThemeProvider, useTheme, useThemeHotkey } from "../../src/theme.tsx"
 import { config } from "../fixtures.tsx"
 
 const docs = (node: ReactNode) =>
@@ -28,6 +28,8 @@ it("has no page to read here", () => {
 
 it("renders the colour mode the server was given", () => {
   function Mode() {
+    // A key is listened for in the browser alone.
+    useThemeHotkey()
     return <output>{useTheme().mode}</output>
   }
   expect(

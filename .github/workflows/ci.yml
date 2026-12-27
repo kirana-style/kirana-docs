@@ -91,6 +91,11 @@ jobs:
       - name: Built site
         run: vp run test:built
 
+      # The registry's items installed as a site installs them, on every React base they list:
+      # a new Kirana UI project each, then Kirana's check and the type checker.
+      - name: Registry, installed
+        run: vp run test:installed
+
       # The packages as they would be published, installed into an empty project: every export
       # loads, the generator runs on a small site, and the declarations type-check.
       - name: Packages

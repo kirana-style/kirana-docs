@@ -10,5 +10,17 @@
   "pager": {
     "version": "0.1.0",
     "files": "sha256-rlaCQvG2t/2p1mjhkZtV2uVKF1MhYbXAkaRk7qWnt5Y="
+  },
+  "theme-toggle": {
+    "version": "0.1.0",
+    "files": "sha256-BMQx5hYdQUCIr+ZTMlYaPiwH1dCfqNfflDC1NqV3PwY="
+  },
+  "theme-menu": {
+    "version": "0.1.0",
+    "files": "sha256-YB0IgLwGeinMsa64sum6mfOo1rVUiS8xeA0TsXYGOPI="
+  },
+  "width-toggle": {
+    "version": "0.1.0",
+    "files": "sha256-fLKW5+DvERFKyhuS3g9xYGQ5qumbHGaFoIBzOwh3AYI="
   }
 }

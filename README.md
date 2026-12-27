@@ -47,6 +47,7 @@ vp run test         # the engine's and the site's tests; the behaviour package's
 vp run registry     # the registry, built and validated into apps/site/public/r
 vp run build        # the registry, then the site
 vp run test:built   # the built site, served in the Worker's runtime and read by Chromium
+vp run test:installed # the registry's items in a new project on each React base
 vp run pack         # the packages as npm would get them, used from an empty project
 vp run rehearse     # the release, tried against a registry of its own
 vp run prepush      # all of the above: what is run before a change is handed over, and in CI

@@ -50,6 +50,7 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | `/navigation`     | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |
 | `/navigation`     | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                     |
 | `/theme`          | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                |
+| `/theme`          | `useThemeHotkey(enabled?, key?)`                  | `D` steps the mode, unless the reader is typing, holds a modifier or keeps the key down                       |
 | `/theme`          | `modeScript`, `ThemeColorMeta`, `readThemeCookie` | the saved mode on `<html>` before the first paint, and the browser chrome's colour per scheme                 |
 | `/tanstack-start` | `readThemeMode(cookie)`                           | the saved mode, read from the request on the server and from the page in the browser                          |
 
