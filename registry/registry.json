@@ -76,6 +76,71 @@
           }
         }
       }
+    },
+    {
+      "name": "theme-toggle",
+      "type": "component",
+      "title": "Theme toggle",
+      "description": "The colour mode as one button that steps through System, Light and Dark and names the mode it is in.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/theme-toggle.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/theme-toggle.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/theme-toggle.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/theme-toggle.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/theme-toggle.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "theme-menu",
+      "type": "component",
+      "title": "Theme menu",
+      "description": "The colour mode as an icon button, the sun or the moon the page shows, that opens Light, Dark and System.",
+      "version": "0.1.0",
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/theme-menu.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/theme-menu.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/theme-menu.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "width-toggle",
+      "type": "component",
+      "title": "Width toggle",
+      "description": "Whether a docs page fills the column: a button that stays pressed while it does.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/width-toggle.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/width-toggle.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/width-toggle.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/width-toggle.tsx"]
+          }
+        }
+      }
     }
   ]
 }

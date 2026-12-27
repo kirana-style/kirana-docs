@@ -91,6 +91,15 @@ export default defineConfig({
         dependsOn: ["build"],
         cache: { input: SOURCES, output: [] },
       },
+      // The registry's items as a site gets them: a new Kirana UI project on each React base,
+      // every item added from the built registry, then Kirana's check and the type checker
+      // (scripts/installed.ts). Kirana UI's components differ from base to base, which only this
+      // sees. It reads Kirana UI's registry and npm.
+      "test:installed": {
+        command: "bun scripts/installed.ts",
+        dependsOn: ["registry"],
+        cache: false,
+      },
       // The packages as they would be published (dist-packages/), then used from an empty
       // project: installed, every export loaded, the generator run, the declarations type-checked.
       pack: {
@@ -109,7 +118,14 @@ export default defineConfig({
       // npm, and the rehearsal waits out a cache's age several times.
       prepush: {
         command: "echo All checks passed.",
-        dependsOn: ["check", "test", "build", "test:built", "rehearse"],
+        dependsOn: [
+          "check",
+          "test",
+          "build",
+          "test:built",
+          "test:installed",
+          "rehearse",
+        ],
         cache: false,
       },
     },

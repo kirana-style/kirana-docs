@@ -34,6 +34,9 @@ export default defineConfig({
             "react",
             "react/jsx-dev-runtime",
             "react-dom/client",
+            "@kirana-ui/react/button",
+            "@kirana-ui/react/menu",
+            "lucide",
           ],
         },
         test: {

@@ -10,6 +10,7 @@ import {
   modeScript,
   readThemeCookie,
   useTheme,
+  useThemeHotkey,
 } from "../src/theme.tsx"
 import { mount } from "./mount.tsx"
 
@@ -199,6 +200,87 @@ it("keeps the choice in its cookie in a browser without channels between tabs", 
     vi.unstubAllGlobals()
     clean()
   }
+})
+
+function Keyed({ enabled, hotkey }: { enabled?: boolean; hotkey?: string }) {
+  useThemeHotkey(enabled, hotkey)
+  return (
+    <>
+      <output>{useTheme().mode}</output>
+      <input aria-label="Name" />
+      <textarea aria-label="Note" />
+      <select aria-label="Choice">
+        <option>One</option>
+      </select>
+      <p contentEditable suppressContentEditableWarning>
+        Written here
+      </p>
+    </>
+  )
+}
+
+it("steps the mode with D, from anywhere a reader is not typing", async () => {
+  clean()
+  mount(
+    <ThemeProvider>
+      <Keyed />
+    </ThemeProvider>
+  )
+  await expect.poll(shown).toBe("system")
+
+  await userEvent.keyboard("d")
+  await expect.poll(shown).toBe("light")
+  // The key as it is typed with Caps Lock on.
+  await userEvent.keyboard("D")
+  await expect.poll(shown).toBe("dark")
+
+  // A shortcut of the browser's or the system's is left to it, and so is a held key.
+  for (const modifier of ["Control", "Meta", "Alt", "Shift"])
+    await userEvent.keyboard(`{${modifier}>}d{/${modifier}}`)
+  window.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "d", repeat: true, bubbles: true })
+  )
+  await userEvent.keyboard("x")
+  expect(shown()).toBe("dark")
+
+  // A reader's own letter, wherever they write.
+  for (const field of ["input", "textarea", "select", "[contenteditable]"]) {
+    document.querySelector<HTMLElement>(field)!.focus()
+    await userEvent.keyboard("d")
+  }
+  expect(shown()).toBe("dark")
+  expect(document.querySelector("input")!.value).toBe("d")
+
+  ;(document.activeElement as HTMLElement).blur()
+  await userEvent.keyboard("d")
+  await expect.poll(shown).toBe("system")
+})
+
+it("listens for another key when one is named, and for none when a second control has it", async () => {
+  clean()
+  const { render, unmount } = mount(
+    <ThemeProvider>
+      <Keyed hotkey="t" />
+    </ThemeProvider>
+  )
+  await expect.poll(shown).toBe("system")
+  await userEvent.keyboard("d")
+  expect(shown()).toBe("system")
+  await userEvent.keyboard("t")
+  await expect.poll(shown).toBe("light")
+
+  render(
+    <ThemeProvider>
+      <Keyed enabled={false} />
+    </ThemeProvider>
+  )
+  await userEvent.keyboard("d")
+  await userEvent.keyboard("t")
+  expect(shown()).toBe("light")
+
+  // Nothing listens once it is gone.
+  unmount()
+  await userEvent.keyboard("d")
 })
 
 it("says what is missing outside the provider", () => {
