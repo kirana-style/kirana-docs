@@ -65,3 +65,67 @@ export function longestLine(...sources: string[]): number {
     )
   )
 }
+
+/**
+ * Highlighted markup cut into its lines, each one whole: a token that runs on (a comment over two
+ * lines) is closed at a line's end and opened again at the start of the next. Cut at the newline
+ * alone, a line would hold an unclosed `<span>` that a browser closes its own way, and the page
+ * would hydrate differently from what the server wrote.
+ */
+export function markupLines(html: string): string[] {
+  const lines: string[] = []
+  const open: string[] = []
+  let line = ""
+  for (const part of html.split(/(<\/?span[^>]*>|\n)/)) {
+    if (part === "\n") {
+      lines.push(line + "</span>".repeat(open.length))
+      line = open.join("")
+    } else {
+      if (part.startsWith("<span")) open.push(part)
+      else if (part === "</span>") open.pop()
+      line += part
+    }
+  }
+  lines.push(line)
+  return lines
+}
+
+/** What an editor writes after a line: the line's index, from 0, and what it says. */
+export type CodeHint = { line: number; text: string }
+
+const isHint = (entry: unknown): entry is CodeHint =>
+  typeof entry === "object" &&
+  entry !== null &&
+  Number.isInteger((entry as CodeHint).line) &&
+  typeof (entry as CodeHint).text === "string"
+
+/**
+ * A block's hints by line: one entry for each of its `lines`, the hint's text or undefined. The
+ * hints are the engine's, a list or that list as JSON (a Markdown node's property is text). What
+ * is not a list of hints gives none; a hint for a line the block does not have, and one that says
+ * nothing, are left out; several for one line are joined in their order.
+ */
+export function hintsByLine(
+  hints: string | readonly CodeHint[] | undefined,
+  lines: number
+): (string | undefined)[] {
+  const byLine = Array.from<string | undefined>({ length: lines })
+  let list: unknown = hints
+  if (typeof hints === "string") {
+    try {
+      list = JSON.parse(hints)
+    } catch {
+      // Not JSON: the block is drawn with no hint.
+      list = undefined
+    }
+  }
+  if (!Array.isArray(list)) return byLine
+  for (const entry of list as unknown[]) {
+    if (!isHint(entry) || entry.line < 0 || entry.line >= lines) continue
+    const text = entry.text.trim()
+    if (!text) continue
+    const before = byLine[entry.line]
+    byLine[entry.line] = before === undefined ? text : `${before} · ${text}`
+  }
+  return byLine
+}

@@ -353,6 +353,30 @@
       }
     },
     {
+      "name": "editor-window",
+      "type": "component",
+      "title": "Editor window",
+      "description": "An editor block of a page: the code in an editor's window with its lines numbered, and what the editor writes after a line where the Markdown notes it. Copying takes the code alone.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/editor-window.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/editor-window.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/editor-window.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/editor-window.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/editor-window.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "prose",
       "type": "component",
       "title": "Prose",
