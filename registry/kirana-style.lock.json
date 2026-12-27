@@ -131,6 +131,44 @@
         }
       }
     },
+    "@kirana/icon-placeholder": {
+      "registry": "https://ui.kirana.style/r/{name}.json",
+      "version": "0.0.0-r8ea60549",
+      "framework": "react",
+      "base": "kirana",
+      "files": {
+        "src/lib/kirana/icons/data.ts": {
+          "source": "sha256-k4GINO9OM3RiRO9bhkuR3K2K/Akf2t1jLfHEIPq4rqw=",
+          "written": "sha256-V284HbAIUFnOagNdUifytvYRfoQ+9BkKTvcrXpkFXJ8=",
+          "code": "sha256-Moa6lTHmwCpPrwRv5FkSDDJ2WcMEnbjzMX0TETBcy2o="
+        },
+        "src/lib/kirana/icons/hugeicons.ts": {
+          "source": "sha256-tiVjCYpZHzAKKFa9uL0jHrgYGuEeu+w6KmF2FsLGVfc=",
+          "written": "sha256-tiVjCYpZHzAKKFa9uL0jHrgYGuEeu+w6KmF2FsLGVfc=",
+          "code": "sha256-g9fiP4iQswAV6iD7LHa21cFjrbSSnsArYvvls8OA9k8="
+        },
+        "src/lib/kirana/icons/icon-placeholder.tsx": {
+          "source": "sha256-5AlrdtqeC1ciAMi0pYWtUk1S6g0/cx9VatCBqBfhMzE=",
+          "written": "sha256-zCx5x43WjVGt0izindlN/UsAbUD95FnTupTcSFXv9e8=",
+          "code": "sha256-AxU+4gS4IhX4bAXU2rNRgYvSj6xxjfAMq1tPhtmDijQ="
+        },
+        "src/lib/kirana/icons/phosphor.ts": {
+          "source": "sha256-Cno/COjHrJwJonHFBxkn9peLF+6KyNVAiRBSN+mfy/0=",
+          "written": "sha256-Cno/COjHrJwJonHFBxkn9peLF+6KyNVAiRBSN+mfy/0=",
+          "code": "sha256-TEvyqT8XEegHo1y3VaGeDV/KvXDDskNcBQ7wKGSXWy8="
+        },
+        "src/lib/kirana/icons/remixicon.ts": {
+          "source": "sha256-70b/j8OecdvK4QQVI8L79Q4+tDgwwvsiRzW2HcmvNh4=",
+          "written": "sha256-70b/j8OecdvK4QQVI8L79Q4+tDgwwvsiRzW2HcmvNh4=",
+          "code": "sha256-45lpq2ruwP3ZYGHcjuJ6eZ2qSXrTT10YGJvShtT5tlw="
+        },
+        "src/lib/kirana/icons/tabler.ts": {
+          "source": "sha256-Df2ilWvAYLezFH8KzOIQt+43mOZ7kXmA1ZwYr9mfdXQ=",
+          "written": "sha256-Df2ilWvAYLezFH8KzOIQt+43mOZ7kXmA1ZwYr9mfdXQ=",
+          "code": "sha256-VnsZ8LHRGunt32Ger3+to71a322dk5CzlA1DZV1npic="
+        }
+      }
+    },
     "@kirana/input": {
       "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rf3d168c1",

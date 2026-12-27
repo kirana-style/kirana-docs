@@ -8,6 +8,7 @@ import {
   groupsOf,
   sectionOf,
   tabFor,
+  trailOf,
   useBranch,
   useScrollMemory,
 } from "../src/navigation.ts"
@@ -72,6 +73,26 @@ it("finds a page's section, a variant's by the address its variants share too", 
   expect(sectionOf(pages, "/docs/components/react/button")).toBe("components")
   expect(sectionOf(pages, "/docs/components/button")).toBe("components")
   expect(sectionOf(pages, "/docs/nowhere")).toBeUndefined()
+})
+
+it("says where a page is: its tab, linked, then its section", () => {
+  const tabs = TABS.map((tab) => ({ ...tab, href: `/docs/${tab.id}` }))
+  expect(trailOf(NAV, tabs, "styling")).toEqual([
+    { label: "Learn", href: "/docs/learn" },
+    { label: "Styling" },
+  ])
+  // A section named as its tab is said once, as where the reader is.
+  expect(trailOf(NAV, tabs, "reference")).toEqual([{ label: "Reference" }])
+  // A section the navigation lacks: the page is in its tab, or the first one.
+  expect(trailOf(NAV, tabs, "gone")).toEqual([
+    { label: "Learn", href: "/docs/learn" },
+  ])
+  expect(trailOf(NAV, tabs, undefined)).toEqual([
+    { label: "Learn", href: "/docs/learn" },
+  ])
+  // Docs without tabs have sections alone, and nothing is said of a page in none.
+  expect(trailOf(NAV, [], "start")).toEqual([{ label: "Get started" }])
+  expect(trailOf(NAV, [], "gone")).toEqual([])
 })
 
 it("gives a page the tab that owns its section, and the first tab otherwise", () => {

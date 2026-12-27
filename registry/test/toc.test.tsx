@@ -2,7 +2,7 @@ import { css } from "@kirana-style/core"
 import { expect, it } from "vite-plus/test"
 
 import { TableOfContents } from "@/components/docs/toc"
-import { contrast, mount } from "./page.tsx"
+import { contrast, mount, reducedDurations } from "./page.tsx"
 
 const HEADINGS = [
   { id: "install", text: "Install", level: 2 },
@@ -125,27 +125,7 @@ it("holds the mark still for a reader who asked for less motion", async () => {
   mount(<Page />)
   await expect.poll(contents).not.toBeNull()
 
-  // The stylesheet's own rule, since a test cannot change what the reader's system says.
-  const rules = (list: CSSRuleList): CSSRule[] =>
-    [...list].flatMap((rule) => [
-      rule,
-      ...("cssRules" in rule ? rules(rule.cssRules as CSSRuleList) : []),
-    ])
-  const still = [...document.styleSheets]
-    .flatMap((sheet) => rules(sheet.cssRules))
-    .filter(
-      (rule): rule is CSSMediaRule =>
-        rule instanceof CSSMediaRule &&
-        rule.conditionText.includes("prefers-reduced-motion: reduce")
-    )
-    .flatMap((media) => rules(media.cssRules))
-    .filter(
-      (rule): rule is CSSStyleRule =>
-        rule instanceof CSSStyleRule &&
-        markOf().matches(rule.selectorText) &&
-        rule.style.transitionDuration !== ""
-    )
-  expect(still.map((rule) => rule.style.transitionDuration)).toEqual(["0s"])
+  expect(reducedDurations(markOf())).toEqual(["0s"])
 })
 
 it("is readable on the page by day and by night, marked or not", async () => {

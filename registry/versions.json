@@ -2,5 +2,13 @@
   "toc": {
     "version": "0.1.0",
     "files": "sha256-bJALd2o3zY9nemRPVUF+jjJtihytbtbUx7g4f3nX/lo="
+  },
+  "breadcrumb": {
+    "version": "0.1.0",
+    "files": "sha256-XHCNnvKzXd54KqC6/wDA8yngFs89bqoCwHVcuasW8Mw="
+  },
+  "pager": {
+    "version": "0.1.0",
+    "files": "sha256-rlaCQvG2t/2p1mjhkZtV2uVKF1MhYbXAkaRk7qWnt5Y="
   }
 }
