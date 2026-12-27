@@ -26,5 +26,9 @@
   "page-actions": {
     "version": "0.1.0",
     "files": "sha256-bzcoaFoJKsLtbRyPqrxwhXaIVWqQljrDrLNAsdBVjTQ="
+  },
+  "search": {
+    "version": "0.1.0",
+    "files": "sha256-yG1tsB2c2aCBszKSuX8uY9n9ar5I4WO0aGenwXyt5wU="
   }
 }

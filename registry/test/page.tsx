@@ -5,9 +5,10 @@
  */
 import { useEffect } from "react"
 import type { ReactNode } from "react"
+import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { DocsProvider } from "@kirana-docs/react/provider"
-import type { LinkComponent } from "@kirana-docs/react/provider"
+import type { DocsConfig, LinkComponent } from "@kirana-docs/react/provider"
 import { ThemeProvider, useTheme } from "@kirana-docs/react/theme"
 import { props as styleProps } from "@kirana-style/core"
 import { waitForStyles } from "@kirana-style/vite/client"
@@ -33,7 +34,7 @@ afterEach(() => {
 })
 
 /**
- * Renders into a new element of the page; unmounted when the test ends. It resolves once the
+ * Draws into a new element of the page, at once; unmounted when the test ends. It resolves once the
  * page's stylesheet holds the rules of every module the test imported: the dev server compiles a
  * module when the page first asks for it, and a stylesheet fetched before that lacks its rules,
  * which a computed style would then read as missing.
@@ -42,10 +43,12 @@ export async function mount(node: ReactNode) {
   const container = document.createElement("div")
   document.body.append(container)
   const root = createRoot(container)
-  root.render(node)
+  // Drawn before it returns: a test reads the page on its next line.
+  const draw = (next: ReactNode) => flushSync(() => root.render(next))
+  draw(node)
   mounted.push(() => root.unmount())
   await waitForStyles()
-  return { render: (next: ReactNode) => root.render(next) }
+  return { render: draw }
 }
 
 /** A CSS colour as the browser paints it, in sRGB: `light-dark()` and `oklch()` resolved. */
@@ -67,12 +70,13 @@ const luminance = (color: string) => {
   return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
 }
 
-/** WCAG's contrast ratio of an element's text on the page's background. */
-export function contrast(element: Element): number {
+/** WCAG's contrast ratio of an element's text on the page's background, or on another's. */
+export function contrast(
+  element: Element,
+  on: Element = document.documentElement
+): number {
   const text = luminance(getComputedStyle(element).color)
-  const page = luminance(
-    getComputedStyle(document.documentElement).backgroundColor
-  )
+  const page = luminance(getComputedStyle(on).backgroundColor)
   return (Math.max(text, page) + 0.05) / (Math.min(text, page) + 0.05)
 }
 
@@ -83,8 +87,14 @@ const Link: LinkComponent = ({ href, sx, children, ...rest }) => (
   </a>
 )
 
-/** The docs a frame's part stands in: what it reads from the app is the link alone. */
-export function Docs({ children }: { children: ReactNode }) {
+/** The docs a frame's part stands in: the app's link, and what a test gives in place of the rest. */
+export function Docs({
+  children,
+  value,
+}: {
+  children: ReactNode
+  value?: Partial<DocsConfig>
+}) {
   return (
     <DocsProvider
       value={{
@@ -94,12 +104,19 @@ export function Docs({ children }: { children: ReactNode }) {
         pages: [],
         search: () => [],
         site: { url: "https://example.com", name: "Example" },
+        ...value,
       }}
     >
       {children}
     </DocsProvider>
   )
 }
+
+/**
+ * Resolves once the page's stylesheet holds the rules of what has been imported since `mount`:
+ * a module a test loads later, as a dialog loaded when it first opens.
+ */
+export const styled = () => waitForStyles()
 
 /** The mode on `<html>`, where a site's root route writes it and the design system reads it. */
 function Mode() {

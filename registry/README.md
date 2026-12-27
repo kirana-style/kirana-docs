@@ -42,6 +42,11 @@ item is written in it as a site will have it.
   with the line's direction (`":dir(rtl)"`).
 - **Nothing in a file is named as an icon is** (`CopyIcon`, `IconCopy`): `ui add` writes an
   import of that name from the site's library, and the two then collide.
+- **No `autoFocus` inside a dialog.** The dialog focuses its first field itself and, when it
+  closes, gives the focus back to what had it before. An `autoFocus` takes the focus first, so
+  the dialog remembers its own field and the focus is lost on closing.
+- **A list worked with the arrow keys is Kirana Primitives' own part on every base**
+  (`@kirana-ui/react/command`), inside the site's dialog: the keys are then the same everywhere.
 - **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
 - **What a finger presses is 44 px either way**, whatever its drawn size.
 - **An item lists the React bases it installs and type-checks on** (`kirana`, `base`, `aria`,
@@ -69,6 +74,8 @@ asks for it. Two things follow, and each has failed a run in CI and passed on a 
 - **A test waits for its styles**: `await mount(…)` (`test/page.tsx`) resolves once the page's
   stylesheet holds the rules of every module the test imported (`waitForStyles`). A caller that
   does not await it is a lint error.
+- **A module a test loads later is waited for again**: `await styled()` after it arrives, as
+  the search dialog does once it first opens.
 - **A test that answers `fetch` answers its own addresses alone** and passes the rest on: the
   page's stylesheet fetches itself again when another module is compiled, and a made-up answer
   would replace every style.

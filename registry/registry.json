@@ -162,6 +162,36 @@
           }
         }
       }
+    },
+    {
+      "name": "search",
+      "type": "component",
+      "title": "Search",
+      "description": "What opens search, and its dialog: a command menu over the site's index, the hits grouped by section.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/search.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": [
+              "src/components/docs/search.tsx",
+              "src/components/docs/search-dialog.tsx"
+            ]
+          },
+          "base": {
+            "files": [
+              "src/components/docs/search.tsx",
+              "src/components/docs/search-dialog.tsx"
+            ]
+          },
+          "uisdk": {
+            "files": [
+              "src/components/docs/search.tsx",
+              "src/components/docs/search-dialog.tsx"
+            ]
+          }
+        }
+      }
     }
   ]
 }
