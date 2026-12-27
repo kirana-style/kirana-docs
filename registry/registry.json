@@ -398,6 +398,54 @@
       }
     },
     {
+      "name": "props-table",
+      "type": "component",
+      "title": "Props table",
+      "description": "A component's props, one to a row: its name, then its type with its default beside it and what it does below. Rows that cannot be read are said on the page.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/props-table.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/props-table.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/props-table.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/props-table.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/props-table.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "anatomy",
+      "type": "component",
+      "title": "Anatomy",
+      "description": "A component's parts as frames, each inside the part that holds it, so the picture is the markup; a part that draws no element has a dashed frame.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/anatomy.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/anatomy.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/anatomy.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/anatomy.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/anatomy.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "markdown-tabs",
       "type": "component",
       "title": "Markdown tabs",
