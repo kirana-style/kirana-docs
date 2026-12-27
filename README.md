@@ -49,6 +49,11 @@ Then add the frame, which brings its parts and `@kirana-docs/react` with it:
 npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
 ```
 
+What a page's Markdown is drawn as comes the same way: `@kirana-docs/prose` (headings that link
+to themselves, text, lists, tables, numbered steps) and `@kirana-docs/callout`. Its
+`proseComponents` and `proseDirectives` go to `DocsDocument`, with your own in place of any of
+them. Code blocks and tabs are being built.
+
 `kirana-style ui update` later writes what the registry changed and keeps what you changed. The
 address is the site's for now, before it has its own.
 
