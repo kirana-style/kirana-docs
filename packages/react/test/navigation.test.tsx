@@ -13,6 +13,7 @@ import {
   useBranch,
   useRowPlate,
   useScrollMemory,
+  useTabPlate,
 } from "../src/navigation.ts"
 import { mount } from "./mount.tsx"
 
@@ -381,4 +382,112 @@ it("shows no plate for a page in a closed branch, and places it again when asked
   // And a page the sidebar does not list has none.
   render(<Rows current="/docs/elsewhere" onPlace={keep} />)
   await expect.poll(() => plateOf().dataset.shown).toBeUndefined()
+})
+
+/** A row of tabs as a frame draws it: each tab its own width, the active one with its plate. */
+function TabRow({
+  active,
+  still = false,
+}: {
+  active?: string
+  /** A reader who asked for less motion: the plate's styles give it no transition. */
+  still?: boolean
+}) {
+  const { row, plate } = useTabPlate<HTMLElement, HTMLSpanElement>(active)
+  return (
+    <nav
+      ref={row}
+      style={{ display: "flex", gap: 8, width: 200, overflowX: "auto" }}
+    >
+      {/* The plate's look is a stylesheet's, as in a frame: the hook writes on the element. */}
+      <style>{`
+        [data-tab-plate] { position: absolute; inset: 0; }
+        [data-tab-plate="moving"] { transition: translate 300ms linear, right 300ms linear; }
+      `}</style>
+      {[
+        ["learn", 60],
+        ["styling", 90],
+        ["reference", 120],
+      ].map(([id, width]) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          data-tab={id}
+          style={{ position: "relative", flexShrink: 0, width, height: 30 }}
+        >
+          {id === active ? (
+            <span ref={plate} data-tab-plate={still ? "still" : "moving"} />
+          ) : null}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+const tabPlate = () => document.querySelector<HTMLElement>("[data-tab-plate]")!
+const tabBox = (id: string) =>
+  document.querySelector(`[data-tab="${id}"]`)!.getBoundingClientRect()
+const near = (a: DOMRect, b: DOMRect) =>
+  Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1
+
+it("slides the plate from the tab it was under to the active one, with its own transition", async () => {
+  const { render } = mount(<TabRow active="learn" />)
+  await expect.poll(() => tabPlate()).not.toBeNull()
+  // The first plate is drawn where it stands.
+  expect(tabPlate().getAnimations()).toEqual([])
+  expect(near(tabPlate().getBoundingClientRect(), tabBox("learn"))).toBe(true)
+
+  render(<TabRow active="styling" />)
+  // It starts over the tab it left, and travels.
+  await expect.poll(() => tabPlate().getAnimations().length).toBe(2)
+  expect(near(tabPlate().getBoundingClientRect(), tabBox("styling"))).toBe(
+    false
+  )
+  // Nothing of the move is left on the element once it is let go.
+  expect(tabPlate().style.translate).toBe("")
+  expect(tabPlate().style.right).toBe("")
+  expect(tabPlate().style.transition).toBe("")
+  await expect
+    .poll(() => tabPlate().getAnimations().length, { timeout: 2000 })
+    .toBe(0)
+  expect(near(tabPlate().getBoundingClientRect(), tabBox("styling"))).toBe(true)
+
+  // The same tab again moves nothing.
+  render(<TabRow active="styling" />)
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  expect(tabPlate().getAnimations()).toEqual([])
+})
+
+it("measures in a row that has been scrolled, and draws in place where the styles give no motion", async () => {
+  const { render } = mount(<TabRow active="learn" still />)
+  await expect.poll(() => tabPlate()).not.toBeNull()
+  render(<TabRow active="reference" still />)
+  await expect
+    .poll(() => near(tabPlate().getBoundingClientRect(), tabBox("reference")))
+    .toBe(true)
+  expect(tabPlate().getAnimations()).toEqual([])
+
+  // Scrolled to its end, then back to the first tab: the move is told from the row's start.
+  document.querySelector("nav")!.scrollLeft = 200
+  render(<TabRow active="learn" />)
+  await expect.poll(() => tabPlate().getAnimations().length).toBe(2)
+  await expect
+    .poll(() => tabPlate().getAnimations().length, { timeout: 2000 })
+    .toBe(0)
+  expect(near(tabPlate().getBoundingClientRect(), tabBox("learn"))).toBe(true)
+})
+
+it("draws the plate in place after a page with no active tab", async () => {
+  const { render } = mount(<TabRow active="learn" />)
+  await expect.poll(() => tabPlate()).not.toBeNull()
+  render(<TabRow />)
+  await expect.poll(() => document.querySelector("[data-tab-plate]")).toBeNull()
+  render(<TabRow active="reference" />)
+  await expect
+    .poll(() => document.querySelector("[data-tab-plate]"))
+    .not.toBeNull()
+  expect(tabPlate().getAnimations()).toEqual([])
+  expect(near(tabPlate().getBoundingClientRect(), tabBox("reference"))).toBe(
+    true
+  )
 })

@@ -49,6 +49,7 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | `/navigation`     | `trailOf(nav, tabs, section)`                     | a page's breadcrumb: its tab, linked, then its section; a section named as its tab is said once               |
 | `/navigation`     | `matchParts(text, query)`                         | a title cut where a filter's words are in it, for a frame to mark                                             |
 | `/navigation`     | `useRowPlate(current)`                            | a plate behind the current page's row that slides under the pointer; `place` after a branch opens             |
+| `/navigation`     | `useTabPlate(active)`                             | a plate under the active tab that slides over from the tab it was under, with its own transition              |
 | `/navigation`     | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |
 | `/navigation`     | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                     |
 | `/theme`          | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                |

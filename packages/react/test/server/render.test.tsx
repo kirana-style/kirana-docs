@@ -14,6 +14,7 @@ import {
   useBranch,
   useRowPlate,
   useScrollMemory,
+  useTabPlate,
 } from "../../src/navigation.ts"
 import { usePageMarkdown } from "../../src/page-markdown.ts"
 import { usePreference, widePreference } from "../../src/preferences.ts"
@@ -77,6 +78,7 @@ it("renders the sidebar's branch with the page it holds, and a scroller with not
     const { list, plate } = useRowPlate<HTMLDivElement, HTMLElement>(
       "/docs/react"
     )
+    useTabPlate("learn")
     return (
       <nav ref={useScrollMemory("sidebar")} data-open={open}>
         <div ref={list}>
