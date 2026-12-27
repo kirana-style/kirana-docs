@@ -19,7 +19,8 @@ ui: {
 npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
 ```
 
-That address is the site's for now, before it has its own. An item calls `@kirana-docs/react`,
+The frame is `layout` and `page` with their parts; a page's Markdown is `prose` and `callout`,
+with code blocks and tabs to come. That address is the site's for now, before it has its own. An item calls `@kirana-docs/react`,
 which `ui add` installs with it, from the release after 0.1.0 on.
 
 ## What is here

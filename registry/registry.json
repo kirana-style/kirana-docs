@@ -307,6 +307,50 @@
           }
         }
       }
+    },
+    {
+      "name": "callout",
+      "type": "component",
+      "title": "Callout",
+      "description": "A note on the page, as a quoted line that names its kind writes it: the site's alert, with a drawing for the kind.",
+      "version": "0.1.0",
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/callout.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/callout.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/callout.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/callout.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "prose",
+      "type": "component",
+      "title": "Prose",
+      "description": "What a page's plain Markdown is drawn as: headings that link to themselves, text, lists, tables, callouts and numbered steps.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/prose.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/prose.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/prose.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/prose.tsx"]
+          }
+        }
+      }
     }
   ]
 }

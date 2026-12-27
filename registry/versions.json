@@ -54,5 +54,13 @@
   "layout": {
     "version": "0.1.0",
     "files": "sha256-MjxVu8VuBT8/NufURTs9u7PyT6UGfolGW316Ul+XGDY="
+  },
+  "callout": {
+    "version": "0.1.0",
+    "files": "sha256-ULcvhlKlBgimx639wuf5fZY63ubeywkibm2nJX/P/Z4="
+  },
+  "prose": {
+    "version": "0.1.0",
+    "files": "sha256-lMHulePPY9ZthLFcQq6oA8JCtIvR33ydL8Linx0oKCw="
   }
 }
