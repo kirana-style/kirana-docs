@@ -309,6 +309,27 @@
       }
     },
     {
+      "name": "preview",
+      "type": "component",
+      "title": "Preview",
+      "description": "A component drawn live in a frame on the page, in the framework and base a reader chooses once for the whole site.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/preview.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/preview.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/preview.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/preview.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "callout",
       "type": "component",
       "title": "Callout",

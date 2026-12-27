@@ -16,6 +16,7 @@
   },
   "exports": {
     "./code": "./src/code.ts",
+    "./components": "./src/components.tsx",
     "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
     "./layout": "./src/layout.ts",
