@@ -1,0 +1,33 @@
+{
+  "name": "Kirana Docs",
+  "homepage": "https://docs.kirana.style",
+  "defaultBase": {
+    "react": "kirana"
+  },
+  "items": [
+    {
+      "name": "toc",
+      "type": "component",
+      "title": "Table of contents",
+      "description": "A page's headings, the one being read marked by a mark that slides from entry to entry.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/toc.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/toc.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/toc.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/toc.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/toc.tsx"]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -40,6 +40,7 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | Entry             | Hook                                              | Gives                                                                                                         |
 | ----------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `/headings`       | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end |
+| `/headings`       | `useHeadingMark(active)`                          | a `list` and a `mark` ref: the mark moves to the active entry's middle, sliding only between entries          |
 | `/search`         | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
 | `/search`         | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                 |
 | `/preferences`    | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
@@ -83,6 +84,26 @@ const search = useSearch(open)
     ))}
   </Command.List>
 </Command.Root>
+```
+
+A table of contents marks the heading with `useHeadingMark`. The frame puts `list` on the element
+that holds the entries and the mark (the mark's containing block), `mark` on the mark, and
+`data-heading` with the heading's id on each entry. The hook moves the mark with `translate` and
+gives it `data-shown` while an entry is active and `data-placed` once it has been drawn there, so
+a transition written under `[data-placed]` never slides into the first place:
+
+```tsx
+const active = useActiveHeading(headings)
+const { list, mark } = useHeadingMark<HTMLDivElement, HTMLSpanElement>(active)
+
+<div ref={list}>
+  <span ref={mark} aria-hidden="true" />
+  {headings.map((heading) => (
+    <a key={heading.id} href={`#${heading.id}`} data-heading={heading.id}>
+      {heading.text}
+    </a>
+  ))}
+</div>
 ```
 
 ## The document

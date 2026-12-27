@@ -16,3 +16,5 @@ worker-configuration.d.ts
 pr-description.md
 # the packages as they would be published (`vp run pack`)
 dist-packages
+# the registry as built (`vp run registry`), which the site serves at /r
+apps/site/public/r

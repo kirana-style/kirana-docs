@@ -1,0 +1,43 @@
+{
+  "name": "registry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The sources of the registry @kirana-docs: the docs frame, written in a Kirana UI project and built by kirana-style ui build.",
+  "license": "MIT",
+  "author": "The Kirana authors",
+  "type": "module",
+  "scripts": {
+    "build": "rm -rf ../apps/site/public/r && kirana-style ui build registry.json --out ../apps/site/public/r && kirana-style ui validate ../apps/site/public/r/*.json",
+    "record": "node versions.ts",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@kirana-style/core": "catalog:",
+    "@kirana-style/preset-scales": "catalog:",
+    "@kirana-style/states": "catalog:",
+    "@kirana-ui/react": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "@kirana-docs/core": "^0.1.0",
+    "@kirana-docs/react": "^0.1.0"
+  },
+  "devDependencies": {
+    "@kirana-docs/core": "workspace:*",
+    "@kirana-docs/react": "workspace:*",
+    "@kirana-style/registry": "catalog:",
+    "@kirana-style/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "kirana-style": "catalog:",
+    "playwright": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  }
+}

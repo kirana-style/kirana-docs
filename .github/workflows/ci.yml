@@ -76,16 +76,18 @@ jobs:
           done
           exit 1
 
-      # The engine and the site without a browser, the behaviour package in Chromium.
+      # The engine and the site without a browser, the behaviour package and the registry's items
+      # in Chromium.
       - name: Tests
         run: vp run test
 
-      # The site: the `docs` Worker and its static files, every page written at build time.
+      # The registry, built by `kirana-style ui build` and validated, then the site that serves
+      # it: the `docs` Worker and its static files, every page written at build time.
       - name: Build
         run: vp run build
 
       # The built site, served in the Worker's runtime and read by `fetch` and by Chromium: the
-      # colour mode's cookie, read on the server and in the browser.
+      # colour mode's cookie, read on the server and in the browser, and the registry's documents.
       - name: Built site
         run: vp run test:built
 

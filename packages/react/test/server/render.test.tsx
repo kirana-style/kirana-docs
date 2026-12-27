@@ -9,7 +9,7 @@ import { parseMarkdown } from "@tanstack/markdown/parser"
 import { expect, it } from "vite-plus/test"
 
 import { DocsDocument, usePage } from "../../src/document.tsx"
-import { useActiveHeading } from "../../src/headings.ts"
+import { useActiveHeading, useHeadingMark } from "../../src/headings.ts"
 import { useBranch, useScrollMemory } from "../../src/navigation.ts"
 import { usePageMarkdown } from "../../src/page-markdown.ts"
 import { usePreference, widePreference } from "../../src/preferences.ts"
@@ -43,14 +43,19 @@ it("renders a reader's choices off, and no heading as the one they are at", () =
   function Layout() {
     const [wide] = usePreference(widePreference)
     const active = useActiveHeading([{ id: "one" }])
+    const { list, mark } = useHeadingMark<HTMLElement, HTMLElement>(active)
     return (
       <main data-wide={wide}>
         <output>{active ?? "none"}</output>
+        <nav ref={list}>
+          <i ref={mark} />
+        </nav>
       </main>
     )
   }
+  // The mark is placed in the browser alone: nothing says where it is here.
   expect(renderToString(<Layout />)).toBe(
-    '<main data-wide="false"><output>none</output></main>'
+    '<main data-wide="false"><output>none</output><nav><i></i></nav></main>'
   )
   // A write before any page exists has nowhere to go, and is not a failure the reader sees.
   expect(widePreference.read()).toBe(false)

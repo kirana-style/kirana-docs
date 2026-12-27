@@ -17,6 +17,8 @@ const SOURCES = [
   "!.claude/**",
   // What the site serves as it is, whatever its kind: the headers and the icons.
   "apps/site/public/**",
+  // Written by the `registry` task, from the sources above.
+  "!apps/site/public/r/**",
   "bun.lock",
 ]
 
@@ -31,11 +33,20 @@ export default defineConfig({
         command: "vp check --deny-warnings",
         cache: { input: SOURCES, output: [] },
       },
+      // The registry `@kirana-docs`: registry/registry.json built by `kirana-style ui build` into
+      // the documents the site serves at /r/{name}.json, each then checked against its schema
+      // and its files' hashes by `ui validate`. A file that imports what no item provides, or a
+      // package with no version, stops it with nothing written.
+      registry: {
+        command: "bun run --cwd registry build",
+        cache: { input: SOURCES, output: ["apps/site/public/r/**"] },
+      },
       // The site: the `docs` Worker and its static files, the Build Output that
       // `cf deploy --prebuilt` uploads, into apps/site/.cloudflare/output. A Kirana compiler
       // error fails it.
       build: {
         command: "bun run --cwd apps/site build",
+        dependsOn: ["registry"],
         cache: {
           input: SOURCES,
           output: ["apps/site/.cloudflare/output/**", "apps/site/dist/**"],
@@ -55,13 +66,20 @@ export default defineConfig({
         command: "bun run --cwd packages/react test",
         cache: { input: SOURCES, output: [] },
       },
+      // The registry's items where they are written, a Kirana UI project: compiled by Kirana and
+      // drawn in Chromium, every line of the frame's own files covered
+      // (registry/vite.config.ts). It needs the same browser as `test:react`.
+      "test:registry": {
+        command: "bun run --cwd registry test",
+        cache: { input: SOURCES, output: [] },
+      },
       "test:site": {
         command: "bun run --cwd apps/site test",
         cache: { input: SOURCES, output: [] },
       },
       test: {
         command: "echo Tests passed.",
-        dependsOn: ["test:core", "test:react", "test:site"],
+        dependsOn: ["test:core", "test:react", "test:registry", "test:site"],
         cache: false,
       },
       // The site as it is built, served by `vp preview` in the Worker's runtime and read by
@@ -119,6 +137,8 @@ export default defineConfig({
       "**/.cloudflare/**",
       "dist-packages/**",
       "**/routeTree.gen.ts",
+      // The registry as built: `ui build` writes it, and a file's hash is of what it wrote.
+      "apps/site/public/r/**",
       "bun.lock",
       ".agents/**",
       ".claude/**",
@@ -255,6 +275,17 @@ export default defineConfig({
       "typescript/triple-slash-reference": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
     },
+    overrides: [
+      {
+        // Kirana UI's components as `ui add` wrote them (registry/kirana-style.lock.json): kept as
+        // their registry has them, so `ui update` finds them unchanged. Its Popover marks a prop
+        // it drops with `void`.
+        files: ["registry/src/components/ui/**"],
+        rules: {
+          "typescript/no-meaningless-void-operator": "off",
+        },
+      },
+    ],
     options: {
       typeAware: true,
       typeCheck: true,

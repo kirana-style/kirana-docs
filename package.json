@@ -29,17 +29,21 @@
   "workspaces": {
     "packages": [
       "apps/*",
-      "packages/*"
+      "packages/*",
+      "registry"
     ],
     "catalog": {
       "@cloudflare/vite-plugin": "^2.2.3",
       "@fontsource-variable/geist": "^5.3.1",
       "@fontsource-variable/jetbrains-mono": "^5.3.1",
       "@fontsource-variable/oxanium": "^5.3.1",
-      "@kirana-style/core": "0.4.10",
-      "@kirana-style/eslint-plugin": "0.4.10",
-      "@kirana-style/vite": "0.4.10",
-      "@kirana-ui/react": "0.4.8",
+      "@kirana-style/core": "0.4.11",
+      "@kirana-style/eslint-plugin": "0.4.11",
+      "@kirana-style/preset-scales": "0.4.11",
+      "@kirana-style/registry": "0.4.11",
+      "@kirana-style/states": "0.4.11",
+      "@kirana-style/vite": "0.4.11",
+      "@kirana-ui/react": "0.4.9",
       "@standard-schema/spec": "^1.1.0",
       "@tanstack/highlight": "^1.2.12",
       "@tanstack/markdown": "^1.2.4",
@@ -53,7 +57,8 @@
       "@vitest/browser-playwright": "5.1.2",
       "@vitest/coverage-v8": "5.1.2",
       "cf": "^1.4.0",
-      "kirana-style": "0.4.10",
+      "kirana-style": "0.4.11",
+      "lucide-react": "^1.96.0",
       "playwright": "1.66.1",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
