@@ -12,6 +12,10 @@
 https://:worker.kirana-style.workers.dev/*
   X-Robots-Tag: noindex
 
+# The registry's documents, which `kirana-style ui` reads: not pages to find in a search.
+/r/*
+  X-Robots-Tag: noindex
+
 # The build names every file here after its content, so a name never serves two things and a
 # browser may keep it for a year. The pages and the icons keep their names across deploys, and are
 # asked for again on every visit.

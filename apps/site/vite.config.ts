@@ -50,6 +50,8 @@ export default defineConfig({
         test: {
           name: "built",
           include: ["test/built/*.test.ts"],
+          // One preview for every file (test/built/preview.ts).
+          globalSetup: ["test/built/preview.ts"],
           testTimeout: 30_000,
         },
       },
