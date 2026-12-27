@@ -353,6 +353,78 @@
       }
     },
     {
+      "name": "section-cards",
+      "type": "component",
+      "title": "Section cards",
+      "description": "Every page of a section but its index, each a card with its title and what it is about, read from the navigation and the pages.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/section-cards.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/section-cards.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/section-cards.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/section-cards.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/section-cards.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "components-list",
+      "type": "component",
+      "title": "Components list",
+      "description": "A section's pages as a grid of links, for a library's list of components, with a mark on a page that is new.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/components-list.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/components-list.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/components-list.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/components-list.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/components-list.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "figure",
+      "type": "component",
+      "title": "Figure",
+      "description": "A picture as wide as the text, its light or dark file by the site's colour mode, with a caption under it.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/figure.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/figure.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/figure.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/figure.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/figure.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "code-block",
       "type": "component",
       "title": "Code block",

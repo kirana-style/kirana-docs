@@ -8,6 +8,7 @@ import {
   groupsOf,
   matchParts,
   sectionOf,
+  sectionPages,
   tabFor,
   trailOf,
   useBranch,
@@ -76,6 +77,84 @@ it("finds a page's section, a variant's by the address its variants share too", 
   expect(sectionOf(pages, "/docs/components/react/button")).toBe("components")
   expect(sectionOf(pages, "/docs/components/button")).toBe("components")
   expect(sectionOf(pages, "/docs/nowhere")).toBeUndefined()
+})
+
+it("lists a section's pages in the navigation's order, without its index", () => {
+  const nav: readonly NavGroup[] = [
+    {
+      slug: "components",
+      label: "Components",
+      items: [
+        { title: "Components", href: "/docs/components" },
+        { title: "Button", href: "/docs/components/button", new: true },
+        {
+          label: "Forms",
+          items: [
+            { title: "Field", href: "/docs/components/field" },
+            { title: "Input", href: "/docs/components/input", kind: "api" },
+          ],
+        },
+      ],
+    },
+  ]
+  const variant = (id: string, isDefault: boolean) => ({
+    id,
+    label: id,
+    name: "button",
+    of: "/docs/components/button",
+    default: isDefault,
+    siblings: [],
+  })
+  const pages = [
+    meta("/docs/components", "components", { description: "All of them." }),
+    // A page published once per variant is described by its default variant.
+    meta("/docs/components/aria/button", "components", {
+      description: "On React Aria.",
+      variant: variant("aria", false),
+    }),
+    meta("/docs/components/base/button", "components", {
+      description: "A button.",
+      variant: variant("base", true),
+    }),
+    meta("/docs/components/field", "components", { description: "A field." }),
+    meta("/docs/components/input", "components"),
+  ]
+  // A branch's pages are among them; the index, at the section's slug, is not.
+  expect(sectionPages(nav, pages, "components")).toEqual([
+    {
+      title: "Button",
+      href: "/docs/components/button",
+      new: true,
+      description: "A button.",
+    },
+    {
+      title: "Field",
+      href: "/docs/components/field",
+      description: "A field.",
+    },
+    // A page that says nothing about itself has no description, not an empty one.
+    { title: "Input", href: "/docs/components/input", kind: "api" },
+  ])
+  // An index named is the one left out, and so is one under another address for the docs.
+  expect(
+    sectionPages(nav, pages, "components", {
+      index: "/docs/components/button",
+    }).map((listed) => listed.title)
+  ).toEqual(["Components", "Field", "Input"])
+  expect(
+    sectionPages(nav, pages, "components", { basePath: "/guide" })
+  ).toHaveLength(4)
+  expect(
+    sectionPages(
+      [{ ...nav[0]!, items: [{ title: "Start", href: "/guide/components" }] }],
+      [],
+      "components",
+      { basePath: "/guide" }
+    )
+  ).toEqual([])
+  // A section the navigation lacks, or none, lists nothing.
+  expect(sectionPages(nav, pages, "gone")).toEqual([])
+  expect(sectionPages(nav, pages, undefined)).toEqual([])
 })
 
 it("says where a page is: its tab, linked, then its section", () => {
