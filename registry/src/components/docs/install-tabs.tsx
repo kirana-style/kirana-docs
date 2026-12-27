@@ -3,14 +3,15 @@
  * the reader's package manager, in a terminal's window under a row of the managers. `run` shows
  * how each one runs a package it has not installed, `exec` one the project has, `create` how it
  * scaffolds with a `create-` package, and `script` how it runs the project's own scripts; `run`
- * and `exec` take several commands separated by `;`. The chosen manager is remembered, and every
- * block on the site follows it. The commands are the engine's, which writes the same ones into
+ * and `exec` take several commands separated by `;`. A tab says its manager's own name (Vite+ for
+ * `vp`). The chosen manager is remembered, and every block on the site follows it. The commands are the engine's, which writes the same ones into
  * the page's Markdown.
  */
 import type { ReactNode } from "react"
 import type { Directives } from "@kirana-docs/react/document"
 import {
   PACKAGE_MANAGERS,
+  PACKAGE_MANAGER_NAMES,
   useInstall,
   usePackageManager,
 } from "@kirana-docs/react/package-manager"
@@ -30,12 +31,15 @@ import { installTabs } from "./install-tabs.styles"
  */
 export function PackageManagerTabs({
   managers = PACKAGE_MANAGERS,
+  names,
   label = "Package manager",
   children,
   sx,
 }: {
   /** The managers offered, in order: all of them, or fewer for a project that runs with one. */
   managers?: readonly PackageManager[]
+  /** What a manager's tab says, in place of its own name ("Vite+" for `vp`). */
+  names?: Partial<Record<PackageManager, string>>
   /** The row's name, for a screen reader. */
   label?: string
   children?: ReactNode
@@ -56,7 +60,7 @@ export function PackageManagerTabs({
             sx={installTabs.tab}
             onFocus={revealTab}
           >
-            {name}
+            {names?.[name] ?? PACKAGE_MANAGER_NAMES[name]}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -73,6 +77,7 @@ export function InstallTabs({
   create = "",
   script = "",
   managers,
+  names,
   label,
   sx,
 }: {
@@ -89,6 +94,7 @@ export function InstallTabs({
   /** The project's own scripts, by name, separated by spaces. */
   script?: string
   managers?: readonly PackageManager[]
+  names?: Partial<Record<PackageManager, string>>
   label?: string
   sx?: Sx
 }) {
@@ -99,6 +105,7 @@ export function InstallTabs({
   return (
     <PackageManagerTabs
       {...(managers ? { managers } : {})}
+      {...(names ? { names } : {})}
       {...(label ? { label } : {})}
       sx={[installTabs.root, sx]}
     >

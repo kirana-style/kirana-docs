@@ -16,6 +16,16 @@ export const PACKAGE_MANAGERS = [
 
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number]
 
+/** What each manager is called, where a page names it: a tab, a heading. */
+export const PACKAGE_MANAGER_NAMES: Record<PackageManager, string> = {
+  npm: "npm",
+  pnpm: "pnpm",
+  yarn: "Yarn",
+  bun: "Bun",
+  vp: "Vite+",
+  deno: "Deno",
+}
+
 type Commands = {
   add: string
   dev: string
