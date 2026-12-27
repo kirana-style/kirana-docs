@@ -22,6 +22,7 @@ import { usePageMarkdown } from "../../src/page-markdown.ts"
 import { usePreference, widePreference } from "../../src/preferences.ts"
 import { DocsProvider } from "../../src/provider.tsx"
 import { useSearch, useSearchHotkey } from "../../src/search.ts"
+import { useTabs } from "../../src/tabs.ts"
 import { ThemeProvider, useTheme, useThemeHotkey } from "../../src/theme.tsx"
 import { config } from "../fixtures.tsx"
 
@@ -122,6 +123,14 @@ it("renders a copy button as not yet pressed", () => {
   expect(renderToString(<Copy />)).toBe(
     '<button data-copied="false" data-failed="false"></button>'
   )
+})
+
+it("renders a group of tabs open at its first, whatever the address will say", () => {
+  function Group() {
+    const { value } = useTabs([{ slug: "npm" }, { slug: "pnpm" }])
+    return <b>{value}</b>
+  }
+  expect(renderToString(<Group />)).toBe("<b>npm</b>")
 })
 
 it("renders a page's document, its directives included", () => {

@@ -19,8 +19,8 @@ ui: {
 npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
 ```
 
-The frame is `layout` and `page` with their parts; a page's Markdown is `prose`, `callout` and
-`code-block`, with tabs to come. Code is coloured by the stylesheet the engine writes beside the
+The frame is `layout` and `page` with their parts; a page's Markdown is `prose`, `callout`,
+`code-block` and `markdown-tabs`. Code is coloured by the stylesheet the engine writes beside the
 content (`src/generated/highlight.css`), which the site loads once. That address is the site's for now, before it has its own. An item calls `@kirana-docs/react`,
 which `ui add` installs with it, from the release after 0.1.0 on.
 
