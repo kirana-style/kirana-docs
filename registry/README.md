@@ -5,7 +5,22 @@ with `kirana-style ui add` and keeps in step with `kirana-style ui update`. Not 
 here is published to npm. `vp run registry` builds `registry.json` into the documents the product's
 site serves at `/r/{name}.json`.
 
-**Not installable yet.** An item calls `@kirana-docs/react`, which is not published.
+A site names the registry once, in `kirana.config.ts`, and adds what it wants:
+
+```ts
+ui: {
+  registries: {
+    "@kirana-docs": "https://docs.kirana-style.workers.dev/r/{name}.json",
+  },
+},
+```
+
+```bash
+npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
+```
+
+That address is the site's for now, before it has its own. An item calls `@kirana-docs/react`,
+which `ui add` installs with it, from the release after 0.1.0 on.
 
 ## What is here
 

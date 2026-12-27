@@ -28,7 +28,7 @@ import path from "node:path"
 const root = path.resolve(import.meta.dirname, "..")
 const out = path.join(root, "dist-packages")
 /** The packages a release publishes, each a folder of `packages/`. */
-export const PUBLISHED = ["core"]
+export const PUBLISHED = ["core", "react"]
 const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall", "prepare"]
 const REPOSITORY = "kirana-style/kirana-docs"
 

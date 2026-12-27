@@ -167,8 +167,8 @@ function Home() {
           made into something anyone can build their documentation on.
         </p>
         <p sx={styles.status}>
-          The engine is its first package. The frame and the command are being
-          built in the open.
+          The engine and the React behaviour are its packages, and the frame is
+          in its registry. The command is being built in the open.
         </p>
         <ul sx={styles.links}>
           {LINKS.map(({ href, label }) => (

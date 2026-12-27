@@ -5,8 +5,13 @@ provider and the hooks a docs frame is drawn on. It holds what has one right ans
 heading a reader is at, what Enter opens in search, what a copied page is) and no styles and no
 markup: a site draws its own frame with its own components and calls these.
 
-**Not published yet.** It is used from this repository until the frame that is built on it is
-ready; its name is held on npm by a placeholder that throws when it is imported.
+```bash
+npm install @kirana-docs/react
+```
+
+It asks its project for React 19 and `@kirana-style/core`, and for `@tanstack/react-start` only
+where the TanStack Start entry is used. The frame that is drawn on it is installed as source from
+the registry `@kirana-docs`, with `kirana-style ui add`.
 
 Each module is an entry of its own, so a page loads only what it calls.
 

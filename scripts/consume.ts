@@ -1,7 +1,9 @@
 /**
  * Uses the packed packages as a project would: installs the tarballs `scripts/pack.ts` made into
  * an empty folder, loads every export in Node, runs the generator on a small site and reads what
- * it wrote, and type-checks a file against the packages' declarations.
+ * it wrote, type-checks a file against the packages' declarations, and builds a small TanStack
+ * Start app on the behaviour package, to see its adapter split into the server's half and the
+ * browser's when it comes from `node_modules`.
  *
  *   bun scripts/pack.ts && bun scripts/consume.ts   # the tarballs in dist-packages/
  *   bun scripts/consume.ts --version 0.1.0          # that release, from the registry
@@ -129,12 +131,23 @@ try {
         name: "consumer",
         private: true,
         type: "module",
-        dependencies: Object.fromEntries(
-          names.map((each) => [each.name, each.spec])
-        ),
+        dependencies: {
+          ...Object.fromEntries(names.map((each) => [each.name, each.spec])),
+          // What the behaviour package asks its project for, and what the app below is built on.
+          "@kirana-style/core": catalog["@kirana-style/core"],
+          "@tanstack/react-router": catalog["@tanstack/react-router"],
+          "@tanstack/react-start": catalog["@tanstack/react-start"],
+          react: catalog.react,
+          "react-dom": catalog["react-dom"],
+        },
         devDependencies: {
           "@types/node": catalog["@types/node"],
+          "@types/react": catalog["@types/react"],
+          "@types/react-dom": catalog["@types/react-dom"],
+          "@vitejs/plugin-react": catalog["@vitejs/plugin-react"],
           tsrs: catalog.tsrs,
+          // A project's own Vite, not this workspace's.
+          vite: "^8.0.0",
         },
       },
       null,
@@ -251,6 +264,12 @@ import type { PageMeta, SearchRecord } from "@kirana-docs/core/types"
 import { variantHref } from "@kirana-docs/core/variants"
 import { installLines } from "@kirana-docs/core/package-managers"
 import { createInline } from "@kirana-docs/core/highlight"
+import { useActiveHeading } from "@kirana-docs/react/headings"
+import { trailOf } from "@kirana-docs/react/navigation"
+import type { Crumb, LinkedTab } from "@kirana-docs/react/navigation"
+import type { DocsConfig as FrameConfig } from "@kirana-docs/react/provider"
+import { readThemeMode } from "@kirana-docs/react/tanstack-start"
+import type { ThemeMode } from "@kirana-docs/react/theme"
 
 const config: DocsConfig = {
   root: ".",
@@ -270,7 +289,15 @@ const lines: string[] = installLines("npm", { packages: "x" })
 const lang: string = createInline({ commands: ["acme"] }).inlineLang("acme")
 // @ts-expect-error a configuration needs its site
 const wrong: DocsConfig = { root: ".", typesImport: "x", generatedBy: "x", regenerateCommand: "x" }
-export { done, found, load, hits, href, lines, lang, wrong }
+// The behaviour package's, which name the engine's types and React's.
+const tabs: readonly LinkedTab[] = [{ id: "learn", label: "Learn", href: "/docs", sections: ["start"] }]
+const crumbs: Crumb[] = trailOf([], tabs, "start")
+const mode: ThemeMode = readThemeMode("theme")
+const heading: (headings: readonly { id: string }[]) => string | undefined = useActiveHeading
+const site: FrameConfig["site"] = { url: "https://example.test", name: "Docs" }
+// @ts-expect-error a tab names its sections
+const tab: LinkedTab = { id: "learn", label: "Learn", href: "/docs" }
+export { done, found, load, hits, href, lines, lang, wrong, crumbs, mode, heading, site, tab }
 `
   )
   for (const [module, resolution] of [
@@ -295,6 +322,125 @@ export { done, found, load, hits, href, lines, lang, wrong }
   }
   console.log(
     "ok    the declarations type-check, resolved as a bundler and as Node does"
+  )
+  // 4. A TanStack Start app on the behaviour package as installed. Its adapter is one function
+  // TanStack Start's compiler writes twice, and it compiles an installed package only when the
+  // package names it as a peer: seen here from `node_modules`, which a workspace link is not.
+  // Not minified, so each half can be read by name.
+  write(
+    "vite.config.ts",
+    `import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import react from "@vitejs/plugin-react"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  plugins: [tanstackStart(), react()],
+  build: { minify: false },
+})
+`
+  )
+  write(
+    "src/router.tsx",
+    `import { createRouter } from "@tanstack/react-router"
+import { routeTree } from "./routeTree.gen"
+
+export function getRouter() {
+  return createRouter({ routeTree })
+}
+`
+  )
+  write(
+    "src/routes/__root.tsx",
+    `import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router"
+import { readThemeMode } from "@kirana-docs/react/tanstack-start"
+import { ThemeProvider } from "@kirana-docs/react/theme"
+
+export const Route = createRootRoute({
+  beforeLoad: () => ({ mode: readThemeMode("theme") }),
+  component: Root,
+})
+
+function Root() {
+  const { mode } = Route.useRouteContext()
+  return (
+    <html data-mode={mode}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <ThemeProvider defaultMode={mode} cookie="theme">
+          <Outlet />
+        </ThemeProvider>
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+`
+  )
+  write(
+    "src/routes/index.tsx",
+    `import { createFileRoute } from "@tanstack/react-router"
+
+export const Route = createFileRoute("/")({ component: () => <h1>Home</h1> })
+`
+  )
+  run(path.join(project, "node_modules/.bin/vite"), ["build"])
+  const bundle = (side: string) =>
+    readdirSync(path.join(project, "dist", side), {
+      withFileTypes: true,
+      recursive: true,
+    })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".js"))
+      .map((entry) =>
+        readFileSync(path.join(entry.parentPath, entry.name), "utf8")
+      )
+      .join("\n")
+  const client = bundle("client")
+  const server = bundle("server")
+  const must = (condition: boolean, message: string) => {
+    if (!condition) throw new Error(`not so: ${message}`)
+  }
+  must(
+    client.includes("readThemeCookie(document.cookie"),
+    "the browser reads the page's own cookie"
+  )
+  must(
+    !client.includes("getCookie("),
+    "the browser's build has none of the half that reads a request"
+  )
+  must(
+    server.includes("getCookie(cookie)"),
+    "the server's build reads the request's cookie"
+  )
+  write(
+    "serve.mjs",
+    `const server = (await import("./dist/server/server.js")).default
+const tags = []
+for (const cookie of ["theme=dark", "theme=light", "other=1", ""]) {
+  const response = await server.fetch(
+    new Request("http://localhost/", { headers: cookie ? { cookie } : {} })
+  )
+  tags.push(response.status + " " + (/<html[^>]*>/.exec(await response.text())?.[0] ?? ""))
+}
+console.log(JSON.stringify(tags))
+`
+  )
+  const answered = JSON.parse(
+    run("node", ["serve.mjs"]).trim().split("\n").at(-1)!
+  ) as string[]
+  must(
+    JSON.stringify(answered) ===
+      JSON.stringify([
+        '200 <html data-mode="dark">',
+        '200 <html data-mode="light">',
+        '200 <html data-mode="system">',
+        '200 <html data-mode="system">',
+      ]),
+    `the built server writes a page in the mode its cookie names: ${answered.join(", ")}`
+  )
+  console.log(
+    "ok    a TanStack Start app builds on the behaviour package, its adapter split in two"
   )
   console.log(
     `consumed ${names.map((each) => each.name).join(", ")}${released ? `@${released} from ${registry}` : " from the tarballs"}`
