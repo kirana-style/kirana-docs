@@ -83,6 +83,39 @@ export function groupsOf(
     .filter((group) => group !== undefined)
 }
 
+/** A page as a list of a section's pages shows it: its entry in the navigation, and what it is about. */
+export type ListedPage = NavItem & { readonly description?: string }
+
+/**
+ * A section's pages in the navigation's order, its branches' pages among them, without the
+ * section's own index: the page at `index`, or at the section's slug under the docs' address
+ * where none is named. Each has its page's description; a page published once per variant has
+ * its default variant's. None for a section the navigation lacks.
+ */
+export function sectionPages(
+  nav: readonly NavGroup[],
+  pages: readonly PageMeta[],
+  section: string | undefined,
+  { index, basePath = "/docs" }: { index?: string; basePath?: string } = {}
+): ListedPage[] {
+  const group = nav.find((each) => each.slug === section)
+  if (!group) return []
+  const left = index ?? `${basePath}/${group.slug}`
+  return group.items
+    .flatMap((node): readonly NavItem[] =>
+      isBranch(node) ? node.items : [node]
+    )
+    .filter((item) => item.href !== left)
+    .map((item) => {
+      const description = pages.find(
+        (page) =>
+          page.href === item.href ||
+          (page.variant?.default === true && page.variant.of === item.href)
+      )?.description
+      return description ? { ...item, description } : item
+    })
+}
+
 /** A page as a filter finds it: its group, and where it is as the sidebar says it. */
 export type FoundPage = {
   readonly item: NavItem

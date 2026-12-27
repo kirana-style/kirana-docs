@@ -67,6 +67,18 @@
     "version": "0.1.1",
     "files": "sha256-afwN1kj3lWh8/Ni5lB/VsZem74UEcnPGNoOzpEOCGYA="
   },
+  "section-cards": {
+    "version": "0.1.0",
+    "files": "sha256-tumbj1qg/+Yrp+29/iKQnc6b1KkIYFneoDa3fjUlpYI="
+  },
+  "components-list": {
+    "version": "0.1.0",
+    "files": "sha256-YM0mhWudVMMEVaJ/fM0DIpSmzFjk4xzhle7mM6CRVX4="
+  },
+  "figure": {
+    "version": "0.1.0",
+    "files": "sha256-PUWv29J7V6b8uhsL+kF9nZD/IqxTN2U1j+SXl2bmnlE="
+  },
   "code-block": {
     "version": "0.1.0",
     "files": "sha256-L5tLP28l1tCYAOz1iKMXyWs0FMJ2AVbKN5iFuhIJo1c="
