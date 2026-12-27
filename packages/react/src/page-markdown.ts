@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react"
-
+import { useOutcome } from "./outcome.ts"
 import { useDocs } from "./provider.tsx"
 
 /** The address of a page's Markdown twin: `/docs/cli` is `/docs/cli.md`, the docs' own page `/docs/index.md`. */
@@ -25,16 +24,14 @@ export function usePageMarkdown(
   copy: () => Promise<boolean>
 } {
   const { site, basePath } = useDocs()
-  const [outcome, setOutcome] = useState<"copied" | "failed">()
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const { copied, failed, show } = useOutcome(copiedFor)
   const path = markdownPath(href, basePath)
 
   return {
     path,
     url: `${site.url}${path}`,
-    copied: outcome === "copied",
-    failed: outcome === "failed",
+    copied,
+    failed,
     async copy() {
       let done = false
       try {
@@ -46,9 +43,7 @@ export function usePageMarkdown(
       } catch {
         // The network or the clipboard refused: said by `failed`.
       }
-      setOutcome(done ? "copied" : "failed")
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => setOutcome(undefined), copiedFor)
+      show(done)
       return done
     },
   }

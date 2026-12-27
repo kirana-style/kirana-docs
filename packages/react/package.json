@@ -15,6 +15,7 @@
     "test": "vp test run"
   },
   "exports": {
+    "./code": "./src/code.ts",
     "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
     "./layout": "./src/layout.ts",

@@ -50,9 +50,12 @@ npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
 ```
 
 What a page's Markdown is drawn as comes the same way: `@kirana-docs/prose` (headings that link
-to themselves, text, lists, tables, numbered steps) and `@kirana-docs/callout`. Its
-`proseComponents` and `proseDirectives` go to `DocsDocument`, with your own in place of any of
-them. Code blocks and tabs are being built.
+to themselves, text, lists, tables, numbered steps), `@kirana-docs/callout` and
+`@kirana-docs/code-block` (a file under its name, commands in a terminal's window, a rule's two
+sides). Their `proseComponents`, `codeComponents` and `proseDirectives` go to `DocsDocument`,
+with your own in place of any of them. Code is coloured by the stylesheet the engine writes
+beside the content (`src/generated/highlight.css`): load it once, in the app's root. Tabs are
+being built.
 
 `kirana-style ui update` later writes what the registry changed and keeps what you changed. The
 address is the site's for now, before it has its own.
