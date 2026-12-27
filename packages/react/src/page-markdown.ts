@@ -9,21 +9,23 @@ export function markdownPath(href: string, basePath = "/docs"): string {
 
 /**
  * A page as Markdown, for a copy button and its menu: the twin's path and whole address, and
- * `copy`, which fetches the twin and puts it on the clipboard. `copied` is true for a moment
- * afterwards. A twin the site does not answer with is never copied: `copy` rejects.
+ * `copy`, which fetches the twin and puts it on the clipboard. It resolves to whether it did:
+ * an answer that is not the twin is never copied, and a network or a clipboard that refuses is
+ * not an error to catch. `copied` or `failed` is true for a moment afterwards.
  */
 export function usePageMarkdown(
   href: string,
-  /** How long `copied` stays true, in milliseconds. */
+  /** How long `copied` or `failed` stays true, in milliseconds. */
   copiedFor = 2000
 ): {
   path: string
   url: string
   copied: boolean
-  copy: () => Promise<void>
+  failed: boolean
+  copy: () => Promise<boolean>
 } {
   const { site, basePath } = useDocs()
-  const [copied, setCopied] = useState(false)
+  const [outcome, setOutcome] = useState<"copied" | "failed">()
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
   const path = markdownPath(href, basePath)
@@ -31,15 +33,23 @@ export function usePageMarkdown(
   return {
     path,
     url: `${site.url}${path}`,
-    copied,
+    copied: outcome === "copied",
+    failed: outcome === "failed",
     async copy() {
-      const response = await fetch(path)
-      if (!response.ok)
-        throw new Error(`${path}: ${response.status} ${response.statusText}`)
-      await navigator.clipboard.writeText(await response.text())
-      setCopied(true)
+      let done = false
+      try {
+        const response = await fetch(path)
+        if (response.ok) {
+          await navigator.clipboard.writeText(await response.text())
+          done = true
+        }
+      } catch {
+        // The network or the clipboard refused: said by `failed`.
+      }
+      setOutcome(done ? "copied" : "failed")
       clearTimeout(timer.current)
-      timer.current = setTimeout(() => setCopied(false), copiedFor)
+      timer.current = setTimeout(() => setOutcome(undefined), copiedFor)
+      return done
     },
   }
 }

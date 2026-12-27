@@ -44,7 +44,7 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | `/search`         | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
 | `/search`         | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                 |
 | `/preferences`    | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
-| `/page-markdown`  | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, and `copy`, which never copies an answer that is not the twin            |
+| `/page-markdown`  | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, `copy` (never another answer), and `copied` or `failed` for a moment     |
 | `/navigation`     | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds |
 | `/navigation`     | `trailOf(nav, tabs, section)`                     | a page's breadcrumb: its tab, linked, then its section; a section named as its tab is said once               |
 | `/navigation`     | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |

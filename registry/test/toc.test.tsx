@@ -56,7 +56,7 @@ const read = (id: string) =>
   )
 
 it("lists a page's headings as links to them, a heading under another one step in", async () => {
-  mount(<Page />)
+  await mount(<Page />)
   await expect.poll(contents).not.toBeNull()
 
   expect(contents()!.getAttribute("aria-label")).toBe("On this page")
@@ -76,7 +76,7 @@ it("lists a page's headings as links to them, a heading under another one step i
 })
 
 it("marks the heading being read: its entry in the page's ink, the mark at its middle", async () => {
-  mount(<Page />)
+  await mount(<Page />)
   await expect.poll(contents).not.toBeNull()
   const quiet = getComputedStyle(entry("configure")).color
 
@@ -97,7 +97,7 @@ it("marks the heading being read: its entry in the page's ink, the mark at its m
 })
 
 it("slides the mark from one entry to the next, and never into its first place", async () => {
-  mount(<Page />)
+  await mount(<Page />)
   await expect.poll(contents).not.toBeNull()
   expect(getComputedStyle(markOf()).transitionProperty).toBe("none")
 
@@ -122,14 +122,14 @@ it("slides the mark from one entry to the next, and never into its first place",
 })
 
 it("holds the mark still for a reader who asked for less motion", async () => {
-  mount(<Page />)
+  await mount(<Page />)
   await expect.poll(contents).not.toBeNull()
 
   expect(reducedDurations(markOf())).toEqual(["0s"])
 })
 
 it("is readable on the page by day and by night, marked or not", async () => {
-  mount(<Page />)
+  await mount(<Page />)
   await expect.poll(contents).not.toBeNull()
   read("configure")
   await expect.poll(current).toBe("Configure")
@@ -151,7 +151,7 @@ it("is readable on the page by day and by night, marked or not", async () => {
 })
 
 it("takes a site's own name for the list, its place and its mark", async () => {
-  mount(<Page label="Contents" sx={own.place} markSx={own.mark} />)
+  await mount(<Page label="Contents" sx={own.place} markSx={own.mark} />)
   await expect.poll(contents).not.toBeNull()
 
   expect(contents()!.getAttribute("aria-label")).toBe("Contents")
@@ -163,7 +163,7 @@ it("takes a site's own name for the list, its place and its mark", async () => {
 })
 
 it("draws nothing for a page with no headings", async () => {
-  const { render } = mount(<Page />)
+  const { render } = await mount(<Page />)
   await expect.poll(contents).not.toBeNull()
   render(<Page headings={[]} />)
   await expect.poll(contents).toBeNull()

@@ -10,7 +10,8 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 import type { LinkComponent } from "@kirana-docs/react/provider"
 import { ThemeProvider, useTheme } from "@kirana-docs/react/theme"
 import { props as styleProps } from "@kirana-style/core"
-import { afterEach } from "vite-plus/test"
+import { waitForStyles } from "@kirana-style/vite/client"
+import { afterEach, vi } from "vite-plus/test"
 
 import "@kirana-style/core/stylesheet.css"
 import "@/components/ui/reset.css"
@@ -27,16 +28,23 @@ afterEach(() => {
   document.documentElement.removeAttribute("dir")
   delete document.documentElement.dataset.mode
   localStorage.clear()
+  vi.restoreAllMocks()
   window.scrollTo(0, 0)
 })
 
-/** Renders into a new element of the page; unmounted when the test ends. */
-export function mount(node: ReactNode) {
+/**
+ * Renders into a new element of the page; unmounted when the test ends. It resolves once the
+ * page's stylesheet holds the rules of every module the test imported: the dev server compiles a
+ * module when the page first asks for it, and a stylesheet fetched before that lacks its rules,
+ * which a computed style would then read as missing.
+ */
+export async function mount(node: ReactNode) {
   const container = document.createElement("div")
   document.body.append(container)
   const root = createRoot(container)
   root.render(node)
   mounted.push(() => root.unmount())
+  await waitForStyles()
   return { render: (next: ReactNode) => root.render(next) }
 }
 

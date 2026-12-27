@@ -40,6 +40,8 @@ item is written in it as a site will have it.
   `remixicon`, each as written text. `ui add` draws the site's own library's icon in its place. It
   does not read `sx`: give it `{...styleProps(style)}`. An arrow that points along a line turns
   with the line's direction (`":dir(rtl)"`).
+- **Nothing in a file is named as an icon is** (`CopyIcon`, `IconCopy`): `ui add` writes an
+  import of that name from the site's library, and the two then collide.
 - **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
 - **What a finger presses is 44 px either way**, whatever its drawn size.
 - **An item lists the React bases it installs and type-checks on** (`kirana`, `base`, `aria`,
@@ -58,6 +60,21 @@ item is written in it as a site will have it.
 
 The docs packages an item imports are this folder's `peerDependencies`: the least release an
 installed item runs on, which the release raises with the packages' own version.
+
+## Tests
+
+The items are tested in Chromium on the dev server, which compiles a module when the page first
+asks for it. Two things follow, and each has failed a run in CI and passed on a faster machine:
+
+- **A test waits for its styles**: `await mount(…)` (`test/page.tsx`) resolves once the page's
+  stylesheet holds the rules of every module the test imported (`waitForStyles`). A caller that
+  does not await it is a lint error.
+- **A test that answers `fetch` answers its own addresses alone** and passes the rest on: the
+  page's stylesheet fetches itself again when another module is compiled, and a made-up answer
+  would replace every style.
+
+To run them as CI's four cores do, with nothing cached:
+`rm -rf registry/node_modules/.vite && taskset -c 0-3 vp run test`.
 
 ## Checks
 
