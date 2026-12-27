@@ -16,9 +16,13 @@ import {
   readCombinationCookie,
   rememberCombination,
   savedCombination,
+  tabCombinations,
   useCombination,
+  useFollowingTabs,
+  useOptionalComponentDocs,
   usePreview,
   useSavedCombination,
+  useVariants,
   withShared,
 } from "../src/components.tsx"
 import type { Combination, ComponentDocsConfig } from "../src/components.tsx"
@@ -435,4 +439,288 @@ it("says a preview is not served where the site serves none or the embed names n
   await expect
     .poll(() => [...document.querySelectorAll("figure")].at(-1)!.dataset.served)
     .toBe("false")
+})
+
+it("gives a part that stands in any docs the site's configuration, or nothing", async () => {
+  function Read({ name }: { name: string }) {
+    const config = useOptionalComponentDocs()
+    return (
+      <output aria-label={name}>
+        {config ? config.combinations.length : "none"}
+      </output>
+    )
+  }
+  mount(
+    <>
+      <Read name="Outside" />
+      {within(<Read name="Inside" />)}
+    </>
+  )
+  await expect
+    .poll(() => document.querySelector('[aria-label="Outside"]')?.textContent)
+    .toBe("none")
+  expect(document.querySelector('[aria-label="Inside"]')!.textContent).toBe("4")
+})
+
+it("reads which combinations a group of tabs names", () => {
+  const named = (...names: string[]) =>
+    tabCombinations(
+      names.map((name) => ({ name })),
+      COMBINATIONS
+    )
+  expect(named("React · Base UI", "Vue · Reka UI")).toEqual([
+    ["react/base"],
+    ["vue/reka"],
+  ])
+  // A heading may name several, for what they share.
+  expect(
+    named("React · Base UI, React · React Aria", " Svelte with Bits UI ")
+  ).toEqual([["react/base", "react/aria"], ["svelte/bits"]])
+  // One heading that is no combination, and the group is a group of its own.
+  expect(named("React · Base UI", "npm")).toBeUndefined()
+  expect(named("React · Base UI, Solid")).toBeUndefined()
+  expect(named()).toBeUndefined()
+})
+
+const FRAMEWORK_TABS = [
+  { slug: "react", name: "React · Base UI, React · React Aria" },
+  { slug: "vue", name: "Vue · Reka UI" },
+]
+
+/** A group of tabs as a frame draws one: the open tab, and a button for each. */
+function Group({
+  name = "Group",
+  tabs = FRAMEWORK_TABS,
+}: {
+  name?: string
+  tabs?: readonly { slug: string; name: string }[]
+}) {
+  const following = useFollowingTabs(tabs)
+  return (
+    <section aria-label={name}>
+      <output>{following ? following.value : "its own"}</output>
+      {[...tabs, { slug: "gone", name: "Gone" }].map((tab) => (
+        <button
+          key={tab.slug}
+          type="button"
+          onClick={() => following?.choose(tab.slug)}
+        >
+          {`open ${tab.slug}`}
+        </button>
+      ))}
+    </section>
+  )
+}
+
+it("opens the tab that names the reader's combination, and chooses by tab", async () => {
+  mount(
+    within(
+      <>
+        <Group />
+        <Shown />
+      </>
+    )
+  )
+  await expect.poll(() => shown("Group")).toBe("react")
+
+  await userEvent.click(page.getByRole("button", { name: "open vue" }))
+  await expect.poll(() => shown("Group")).toBe("vue")
+  // The choice is the site's: what else follows it has it too, and it is kept.
+  expect(shown()).toBe("vue/reka")
+  expect(localStorage.getItem(COMBINATION_STORAGE)).toBe("vue/reka")
+
+  // A tab that names several takes its first.
+  await userEvent.click(page.getByRole("button", { name: "open react" }))
+  await expect.poll(() => shown("Group")).toBe("react")
+  expect(shown()).toBe("react/base")
+
+  // One of them chosen elsewhere: the tab stays open, and opening it again changes nothing.
+  await userEvent.click(page.getByRole("button", { name: "react/aria" }))
+  await expect.poll(() => shown()).toBe("react/aria")
+  expect(shown("Group")).toBe("react")
+  await userEvent.click(page.getByRole("button", { name: "open react" }))
+  await userEvent.click(page.getByRole("button", { name: "open gone" }))
+  expect(localStorage.getItem(COMBINATION_STORAGE)).toBe("react/aria")
+
+  // A combination the group does not name leaves it on its first.
+  await userEvent.click(page.getByRole("button", { name: "svelte/bits" }))
+  await expect.poll(() => shown()).toBe("svelte/bits")
+  expect(shown("Group")).toBe("react")
+})
+
+it("leaves any other group, and docs with no components, their own tab", async () => {
+  mount(
+    <>
+      <Group name="Outside" />
+      {within(
+        <Group
+          name="Managers"
+          tabs={[
+            { slug: "npm", name: "npm" },
+            { slug: "pnpm", name: "pnpm" },
+          ]}
+        />
+      )}
+    </>
+  )
+  await expect.poll(() => shown("Outside")).toBe("its own")
+  expect(shown("Managers")).toBe("its own")
+  // Nothing is chosen where nothing follows.
+  await userEvent.click(
+    document.querySelector<HTMLElement>('[aria-label="Outside"] button')!
+  )
+  expect(localStorage.getItem(COMBINATION_STORAGE)).toBeNull()
+})
+
+it("opens the page's own tab on a page published for one variant", async () => {
+  localStorage.setItem(COMBINATION_STORAGE, "vue/reka")
+  mount(
+    within(
+      <DocsDocument
+        document={parseMarkdown("<!-- ::group -->", { extensions })}
+        directives={{ group: Group }}
+        page={BUTTON}
+      />
+    )
+  )
+  await expect.poll(() => shown("Group")).toBe("react")
+})
+
+const BUTTON: PageMeta = {
+  href: "/docs/components/react/aria/button",
+  title: "Button",
+  description: "A button.",
+  section: "components",
+  order: 1,
+  variant: {
+    id: "react/aria",
+    label: "React Aria",
+    name: "button",
+    of: "/docs/components/button",
+    default: false,
+    siblings: [
+      {
+        id: "react/base",
+        label: "Base",
+        href: "/docs/components/react/base/button",
+      },
+      {
+        id: "react/aria",
+        label: "Aria",
+        href: "/docs/components/react/aria/button",
+      },
+      {
+        id: "react/own",
+        label: "Our own",
+        href: "/docs/components/react/own/button",
+      },
+      {
+        id: "vue/reka",
+        label: "Reka",
+        href: "/docs/components/vue/reka/button",
+      },
+    ],
+  },
+}
+
+/** A page's variants as a frame draws them: a link each, and the framework they are of. */
+function Variants() {
+  const { framework, variants, choose } = useVariants()
+  return (
+    <nav aria-label={framework ?? "no framework"}>
+      {variants.map((variant) => (
+        <a
+          key={variant.id}
+          href={variant.href}
+          aria-current={variant.current ? "page" : undefined}
+          onClick={(event) => {
+            event.preventDefault()
+            choose(variant.id)
+          }}
+        >
+          {variant.label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+const variantsOn = (meta: PageMeta | undefined, provided = true) => {
+  const document = (
+    <DocsDocument
+      document={parseMarkdown("<!-- ::variants -->", { extensions })}
+      directives={{ variants: Variants }}
+      {...(meta ? { page: meta } : {})}
+    />
+  )
+  return mount(provided ? within(document) : document)
+}
+const links = () =>
+  [...document.querySelectorAll<HTMLAnchorElement>("nav a")].map((link) => [
+    link.textContent,
+    link.getAttribute("href"),
+    link.getAttribute("aria-current"),
+  ])
+
+it("lists a page's variants in its own framework, each a link, the page's own marked", async () => {
+  variantsOn(BUTTON)
+  await expect.poll(links).toEqual([
+    // The site's name for a base, and the page's own label where the site has none.
+    ["Base UI", "/docs/components/react/base/button", null],
+    ["React Aria", "/docs/components/react/aria/button", "page"],
+    ["Our own", "/docs/components/react/own/button", null],
+  ])
+  expect(document.querySelector("nav")!.getAttribute("aria-label")).toBe(
+    "React"
+  )
+
+  // Following a link also saves it as the reader's choice.
+  await userEvent.click(page.getByRole("link", { name: "Base UI" }))
+  expect(localStorage.getItem(COMBINATION_STORAGE)).toBe("react/base")
+  expect(readCombinationCookie(document.cookie)).toBe("react/base")
+})
+
+it("lists variants with the page's labels in docs that name no combinations", async () => {
+  variantsOn(BUTTON, false)
+  await expect.poll(links).toEqual([
+    ["Base", "/docs/components/react/base/button", null],
+    ["Aria", "/docs/components/react/aria/button", "page"],
+    ["Our own", "/docs/components/react/own/button", null],
+  ])
+  // The framework is named as the id has it.
+  expect(document.querySelector("nav")!.getAttribute("aria-label")).toBe(
+    "react"
+  )
+  await userEvent.click(page.getByRole("link", { name: "Our own" }))
+  expect(localStorage.getItem(COMBINATION_STORAGE)).toBe("react/own")
+})
+
+it("lists every variant where their ids name no framework, and none on a page with none", async () => {
+  const first = variantsOn({
+    ...BUTTON,
+    variant: {
+      ...BUTTON.variant!,
+      id: "v2",
+      siblings: [
+        { id: "v1", label: "Version 1", href: "/docs/v1/button" },
+        { id: "v2", label: "Version 2", href: "/docs/v2/button" },
+      ],
+    },
+  })
+  await expect.poll(links).toEqual([
+    ["Version 1", "/docs/v1/button", null],
+    ["Version 2", "/docs/v2/button", "page"],
+  ])
+  expect(document.querySelector("nav")!.getAttribute("aria-label")).toBe(
+    "no framework"
+  )
+  first.unmount()
+
+  const { variant: _, ...plain } = BUTTON
+  variantsOn(plain)
+  await expect.poll(() => document.querySelector("nav")).not.toBeNull()
+  expect(links()).toEqual([])
+  expect(document.querySelector("nav")!.getAttribute("aria-label")).toBe(
+    "no framework"
+  )
 })

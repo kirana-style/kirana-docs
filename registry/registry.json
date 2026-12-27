@@ -422,6 +422,30 @@
       }
     },
     {
+      "name": "variant-switch",
+      "type": "component",
+      "title": "Variant switch",
+      "description": "Under the title of a page published once per variant: a switch between the variants it has in its framework, each a real link, the one followed saved as the reader's choice.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/variant-switch.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/variant-switch.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/variant-switch.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/variant-switch.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/variant-switch.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "components-list",
       "type": "component",
       "title": "Components list",
@@ -546,7 +570,7 @@
       "type": "component",
       "title": "Markdown tabs",
       "description": "A block of a page whose headings are tabs, drawn with the site's own tabs, or as one picker: every panel stays in the page, and the open tab is in the address.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/markdown-tabs.styles.ts"],
       "frameworks": {
         "react": {

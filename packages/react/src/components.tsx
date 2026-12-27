@@ -82,6 +82,14 @@ export function useComponentDocs(): ComponentDocsConfig {
   return value
 }
 
+/**
+ * The site's configuration for a part that also stands in docs with no components: undefined
+ * outside `<ComponentDocsProvider>`, where `useComponentDocs` stops.
+ */
+export function useOptionalComponentDocs(): ComponentDocsConfig | undefined {
+  return useContext(Context) ?? undefined
+}
+
 export const COMBINATION_STORAGE = "docs-ui:combination"
 export const COMBINATION_COOKIE = "docs-ui-combination"
 
@@ -169,6 +177,26 @@ export function useSavedCombination(names?: CombinationNames): string | null {
 }
 
 /**
+ * Of the combinations offered, the one shown: the page's own, else the reader's saved choice,
+ * else the site's default, else the first.
+ */
+function shownOf(
+  available: readonly Combination[],
+  page: string | undefined,
+  saved: string | null,
+  defaultCombination: ComponentDocsConfig["defaultCombination"]
+): Combination | undefined {
+  const find = (id: string | null | undefined) =>
+    available.find((combination) => combination.id === id)
+  return (
+    find(page) ??
+    find(saved) ??
+    find(defaultCombination?.(available.map((each) => each.id))) ??
+    available[0]
+  )
+}
+
+/**
  * The combinations an item has (`only`, their ids; every one the site has without it), the one
  * shown, and `choose`. Shown is the page's own when the page is published for one variant, else
  * the reader's saved choice when the item has it, else the site's default, else the item's first.
@@ -185,18 +213,121 @@ export function useCombination(only?: readonly string[]): {
   const available = only
     ? combinations.filter((combination) => only.includes(combination.id))
     : combinations
-  const find = (id: string | null | undefined) =>
-    available.find((combination) => combination.id === id)
-  const current =
-    find(page) ??
-    find(saved) ??
-    find(defaultCombination?.(available.map((each) => each.id))) ??
-    available[0]
+  const current = shownOf(available, page, saved, defaultCombination)
   const choose = useCallback(
     (id: string) => chooseCombination(id, names),
     [names]
   )
   return { available, current, choose }
+}
+
+/**
+ * The combinations each tab of a group names, when every tab names some: a heading is a
+ * combination's label, or several with commas between them, for what they share. Undefined for
+ * any other group, and for one with no tab.
+ */
+export function tabCombinations(
+  tabs: readonly { name: string }[],
+  combinations: readonly Combination[]
+): string[][] | undefined {
+  if (tabs.length === 0) return undefined
+  const named = tabs.map((tab) =>
+    tab.name
+      .split(",")
+      .map(
+        (label) => combinations.find((each) => each.label === label.trim())?.id
+      )
+  )
+  return named.every((ids) => ids.every((id) => id !== undefined))
+    ? (named as string[][])
+    : undefined
+}
+
+/**
+ * A group of tabs that follows the reader's framework and base: when every tab names
+ * combinations of the site (`tabCombinations`), the open tab is the one that names the
+ * combination shown, and `choose` chooses a tab's combination for the whole site, its first when
+ * it names several. Undefined for any other group and outside `<ComponentDocsProvider>`: the
+ * group then keeps its own tab.
+ */
+export function useFollowingTabs(
+  tabs: readonly { slug: string; name: string }[]
+): { value: string; choose: (slug: string) => void } | undefined {
+  const config = useContext(Context)
+  const saved = useSavedCombination(config?.names)
+  const page = usePage()?.variant?.id
+  const named = config ? tabCombinations(tabs, config.combinations) : undefined
+  if (!config || !named) return undefined
+  const offered = named.flat()
+  const shown = shownOf(
+    config.combinations.filter((each) => offered.includes(each.id)),
+    page,
+    saved,
+    config.defaultCombination
+  )!.id
+  return {
+    value: tabs[named.findIndex((ids) => ids.includes(shown))]!.slug,
+    choose: (slug) => {
+      const ids = named[tabs.findIndex((tab) => tab.slug === slug)]
+      // A tab that names the combination shown is open already: the choice stands.
+      if (ids && !ids.includes(shown)) chooseCombination(ids[0]!, config.names)
+    },
+  }
+}
+
+/** One of a page's variants, as a link among the others. */
+export type VariantLink = {
+  id: string
+  /** Its name among its framework's: the combination's base, or the page's own label for it. */
+  label: string
+  href: string
+  /** The page being read. */
+  current: boolean
+}
+
+/**
+ * The variants of a page published once per variant, for a switch under its title: those of the
+ * page's own framework (the half of a variant's id before its slash; every variant where the
+ * ids have none), each a link to its own address, and `choose`, which saves one as the reader's
+ * choice for the site. `framework` is its name where the site's combinations give one. A page
+ * with no variant has none.
+ */
+export function useVariants(): {
+  framework: string | undefined
+  variants: readonly VariantLink[]
+  choose: (id: string) => void
+} {
+  const config = useContext(Context)
+  const variant = usePage()?.variant
+  const names = config?.names
+  const choose = useCallback(
+    (id: string) => chooseCombination(id, names),
+    [names]
+  )
+  if (!variant) return { framework: undefined, variants: [], choose }
+  const named = (id: string) =>
+    config?.combinations.find((each) => each.id === id)
+  const framework = variant.id.includes("/")
+    ? variant.id.split("/")[0]!
+    : undefined
+  return {
+    framework:
+      framework === undefined
+        ? undefined
+        : (named(variant.id)?.framework?.label ?? framework),
+    variants: variant.siblings
+      .filter(
+        (sibling) =>
+          framework === undefined || sibling.id.startsWith(`${framework}/`)
+      )
+      .map((sibling) => ({
+        id: sibling.id,
+        label: named(sibling.id)?.base ?? sibling.label,
+        href: sibling.href,
+        current: sibling.id === variant.id,
+      })),
+    choose,
+  }
 }
 
 /** `"react/base, react/aria"` as a list, for an embed's attribute; undefined when it names none. */
