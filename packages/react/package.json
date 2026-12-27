@@ -23,6 +23,7 @@
     "./page-markdown": "./src/page-markdown.ts",
     "./preferences": "./src/preferences.ts",
     "./provider": "./src/provider.tsx",
+    "./reference": "./src/reference.ts",
     "./search": "./src/search.ts",
     "./tabs": "./src/tabs.ts",
     "./tanstack-start": "./src/tanstack-start.ts",
