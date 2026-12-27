@@ -198,7 +198,7 @@
       "type": "component",
       "title": "Sidebar",
       "description": "The navigation as labelled sections, pages and branches, with a plate behind the page a reader is on and a field that filters pages by title.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "styles": ["src/components/docs/sidebar.styles.ts"],
       "frameworks": {
         "react": {
@@ -283,6 +283,27 @@
           },
           "uisdk": {
             "files": ["src/components/docs/page.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "layout",
+      "type": "component",
+      "title": "Layout",
+      "description": "The docs frame: a bar kept at the top, a sidebar that folds to a rail, and a menu for the sections and pages on a small screen.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/layout.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/layout.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/layout.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/layout.tsx"]
           }
         }
       }

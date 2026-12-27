@@ -14,6 +14,8 @@ import {
 } from "react"
 import type { ReactNode } from "react"
 
+import { typing } from "./keys.ts"
+
 /** The colour modes: `system` follows the operating system, `light` and `dark` pin it. */
 export const THEME_MODES = ["system", "light", "dark"] as const
 
@@ -133,15 +135,6 @@ export function useTheme(): ThemeContextValue {
   if (!context)
     throw new Error("@kirana-docs/react: wrap the site in <ThemeProvider>")
   return context
-}
-
-/** Whether a key press belongs to something the reader is typing in. */
-function typing(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-  )
 }
 
 /**

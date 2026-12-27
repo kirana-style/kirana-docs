@@ -10,6 +10,7 @@ import { expect, it } from "vite-plus/test"
 
 import { DocsDocument, usePage } from "../../src/document.tsx"
 import { useActiveHeading, useHeadingMark } from "../../src/headings.ts"
+import { useBannerOffset, useSidebarCollapse } from "../../src/layout.ts"
 import {
   useBranch,
   useRowPlate,
@@ -79,16 +80,20 @@ it("renders the sidebar's branch with the page it holds, and a scroller with not
       "/docs/react"
     )
     useTabPlate("learn")
+    // Open on the server, and the strip's height known in the browser alone.
+    const { collapsed } = useSidebarCollapse()
+    const { frame } = useBannerOffset<HTMLElement>()
     return (
       <nav ref={useScrollMemory("sidebar")} data-open={open}>
         <div ref={list}>
           <i ref={plate} />
         </div>
+        <b ref={frame} data-collapsed={collapsed} />
       </nav>
     )
   }
   expect(renderToString(<Sidebar />)).toBe(
-    '<nav data-open="true"><div><i></i></div></nav>'
+    '<nav data-open="true"><div><i></i></div><b data-collapsed="false"></b></nav>'
   )
 })
 

@@ -47,6 +47,8 @@ item is written in it as a site will have it.
   the dialog remembers its own field and the focus is lost on closing.
 - **A list worked with the arrow keys is Kirana Primitives' own part on every base**
   (`@kirana-ui/react/command`), inside the site's dialog: the keys are then the same everywhere.
+- **A key a frame handles is spent** (`event.preventDefault()`): Enter in a field that closes
+  what it is in would otherwise also press the control the focus goes back to.
 - **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
 - **What a finger presses is 44 px either way**, whatever its drawn size.
 - **A row of two keeps its two columns on a narrow screen** where each has a side, as the pager's
