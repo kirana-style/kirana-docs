@@ -14,12 +14,12 @@ function Copy({ href, copiedFor }: { href: string; copiedFor?: number }) {
       <button
         type="button"
         onClick={() => {
-          markdown.copy().catch((error: Error) => {
-            document.title = error.message
+          void markdown.copy().then((done) => {
+            document.title = done ? "done" : "not done"
           })
         }}
       >
-        {markdown.copied ? "Copied" : "Copy page"}
+        {markdown.copied ? "Copied" : markdown.failed ? "Failed" : "Copy page"}
       </button>
     </>
   )
@@ -75,11 +75,32 @@ it("reads the twin under the address the docs answer at", async () => {
   expect(fetched).toHaveBeenCalledWith("/guide/index.md")
 })
 
-it("never copies an answer that is not the twin", async () => {
+it("never copies an answer that is not the twin, and says for a moment that it did not", async () => {
   const { written } = answering("<h1>Not found</h1>", 404)
-  docs(<Copy href="/docs/gone" />)
+  docs(<Copy href="/docs/gone" copiedFor={300} />)
   await userEvent.click(page.getByRole("button", { name: "Copy page" }))
-  await expect.poll(() => document.title).toBe("/docs/gone.md: 404 Not Found")
+  await expect.element(page.getByRole("button")).toHaveTextContent("Failed")
+  expect(document.title).toBe("not done")
   expect(written).not.toHaveBeenCalled()
   await expect.element(page.getByRole("button")).toHaveTextContent("Copy page")
+})
+
+it("says the same when the network or the clipboard refuses, with nothing to catch", async () => {
+  const { fetched, written } = answering("# The command\n")
+  docs(<Copy href="/docs/cli" copiedFor={300} />)
+
+  written.mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"))
+  await userEvent.click(page.getByRole("button", { name: "Copy page" }))
+  await expect.element(page.getByRole("button")).toHaveTextContent("Failed")
+  await expect.element(page.getByRole("button")).toHaveTextContent("Copy page")
+
+  fetched.mockRejectedValueOnce(new TypeError("offline"))
+  await userEvent.click(page.getByRole("button", { name: "Copy page" }))
+  await expect.element(page.getByRole("button")).toHaveTextContent("Failed")
+  expect(written).toHaveBeenCalledTimes(1)
+
+  // And the next one that works says so.
+  await userEvent.click(page.getByRole("button"))
+  await expect.element(page.getByRole("button")).toHaveTextContent("Copied")
+  expect(document.title).toBe("done")
 })

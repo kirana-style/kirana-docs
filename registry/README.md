@@ -40,6 +40,8 @@ item is written in it as a site will have it.
   `remixicon`, each as written text. `ui add` draws the site's own library's icon in its place. It
   does not read `sx`: give it `{...styleProps(style)}`. An arrow that points along a line turns
   with the line's direction (`":dir(rtl)"`).
+- **Nothing in a file is named as an icon is** (`CopyIcon`, `IconCopy`): `ui add` writes an
+  import of that name from the site's library, and the two then collide.
 - **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
 - **What a finger presses is 44 px either way**, whatever its drawn size.
 - **An item lists the React bases it installs and type-checks on** (`kirana`, `base`, `aria`,

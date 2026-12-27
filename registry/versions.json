@@ -22,5 +22,9 @@
   "width-toggle": {
     "version": "0.1.0",
     "files": "sha256-fLKW5+DvERFKyhuS3g9xYGQ5qumbHGaFoIBzOwh3AYI="
+  },
+  "page-actions": {
+    "version": "0.1.0",
+    "files": "sha256-bzcoaFoJKsLtbRyPqrxwhXaIVWqQljrDrLNAsdBVjTQ="
   }
 }

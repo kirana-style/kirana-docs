@@ -141,6 +141,27 @@
           }
         }
       }
+    },
+    {
+      "name": "page-actions",
+      "type": "component",
+      "title": "Page actions",
+      "description": "A page as Markdown: copied with one press, and from the menu beside, read raw or opened in an assistant.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/page-actions.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/page-actions.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/page-actions.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/page-actions.tsx"]
+          }
+        }
+      }
     }
   ]
 }

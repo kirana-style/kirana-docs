@@ -10,7 +10,7 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 import type { LinkComponent } from "@kirana-docs/react/provider"
 import { ThemeProvider, useTheme } from "@kirana-docs/react/theme"
 import { props as styleProps } from "@kirana-style/core"
-import { afterEach } from "vite-plus/test"
+import { afterEach, vi } from "vite-plus/test"
 
 import "@kirana-style/core/stylesheet.css"
 import "@/components/ui/reset.css"
@@ -27,6 +27,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("dir")
   delete document.documentElement.dataset.mode
   localStorage.clear()
+  vi.restoreAllMocks()
   window.scrollTo(0, 0)
 })
 
