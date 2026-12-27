@@ -3,10 +3,12 @@
 A documentation framework for React, styled with [Kirana](https://kirana.style). Plain Markdown in,
 a site for people and agents out.
 
-**The engine is the first package; the rest is being built.** `@kirana-docs/core` is the engine
-that runs [kirana.style](https://kirana.style), with what [ui.kirana.style](https://ui.kirana.style)
-added to its own copy. The frame, the command and the scaffolder follow; their names are held on
-npm by placeholders that throw when they are imported.
+**The engine, the behaviour and the frame are here; the command is being built.**
+`@kirana-docs/core` is the engine that runs [kirana.style](https://kirana.style), with what
+[ui.kirana.style](https://ui.kirana.style) added to its own copy. `@kirana-docs/react` is the
+behaviour a docs frame is drawn on, on npm from the release after 0.1.0. The frame itself is in
+the registry `@kirana-docs`, installed into a site as source. The command and the scaffolder
+follow; their names are held on npm by placeholders that throw when they are imported.
 
 ## What it will be
 
@@ -27,14 +29,37 @@ Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a 
 - **The build fails when the docs stop being true.** A number in prose comes from data, a
   command's output from a real run, and a link from a page that exists.
 
+## The frame
+
+The layout and its parts (the bar, the sidebar, the page, search, the table of contents) are
+source in your site, drawn with your own Kirana UI components. Name the registry in
+`kirana.config.ts`:
+
+```ts
+ui: {
+  registries: {
+    "@kirana-docs": "https://docs.kirana-style.workers.dev/r/{name}.json",
+  },
+},
+```
+
+Then add the frame, which brings its parts and `@kirana-docs/react` with it:
+
+```bash
+npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
+```
+
+`kirana-style ui update` later writes what the registry changed and keeps what you changed. The
+address is the site's for now, before it has its own.
+
 ## The repository
 
-| Path             | What                                                                                                                        |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`  | `@kirana-docs/core`, the engine: no UI framework, plain data                                                                |
-| `packages/react` | `@kirana-docs/react`, the behaviour: the docs provider and the hooks a frame is drawn on, with no styles. Not published yet |
-| `registry`       | the registry `@kirana-docs`'s sources, built by `kirana-style ui build`: the docs frame and its parts. Not installable yet  |
-| `apps/site`      | the product's own site, the Cloudflare Worker `docs`; it serves the registry at `/r/{name}.json`                            |
+| Path             | What                                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `packages/core`  | `@kirana-docs/core`, the engine: no UI framework, plain data                                             |
+| `packages/react` | `@kirana-docs/react`, the behaviour: the docs provider and the hooks a frame is drawn on, with no styles |
+| `registry`       | the registry `@kirana-docs`'s sources, built by `kirana-style ui build`: the docs frame and its parts    |
+| `apps/site`      | the product's own site, the Cloudflare Worker `docs`; it serves the registry at `/r/{name}.json`         |
 
 ## Working here
 

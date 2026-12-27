@@ -18,14 +18,13 @@
  *     waiting only for what is left of the cache's age;
  *   - the release then installs from the registry and works (`scripts/consume.ts --version`).
  *
- * While the engine is the only package, a second one is made here for the rehearsal alone: a
- * package of nothing that depends on the engine, so the order and the wait between two levels are
- * tried before a real second package needs them.
+ * The behaviour package depends on the engine, so the order and the wait between two levels are
+ * tried with the packages a release really has.
  *
  * What it cannot rehearse is npm itself accepting the workflow: that is the first step of a real
  * release, before anything is published.
  */
-import { spawn, spawnSync } from "node:child_process"
+import { spawn } from "node:child_process"
 import {
   cpSync,
   mkdirSync,
@@ -48,30 +47,12 @@ const packedVersion = /-(\d+\.\d+\.\d+.*)\.tgz$/.exec(real[0]!)![1]!
 
 const scratch = mkdtempSync(path.join(tmpdir(), "kirana-docs-rehearse-"))
 const ENGINE = "@kirana-docs/core"
-/** The rehearsal's own second level: a package of nothing that depends on the engine. */
-const DEPENDENT = "@kirana-docs/rehearsal"
-// What is published: the real tarballs, and the dependent beside them.
+/** The second level: the behaviour package, which depends on the engine. */
+const DEPENDENT = "@kirana-docs/react"
+// What is published: the tarballs `vp run pack` made.
 const packed = path.join(scratch, "packages")
 mkdirSync(packed)
 for (const file of real) cpSync(path.join(built, file), path.join(packed, file))
-const dependent = path.join(scratch, "dependent")
-mkdirSync(dependent)
-writeFileSync(
-  path.join(dependent, "package.json"),
-  JSON.stringify({
-    name: DEPENDENT,
-    version: packedVersion,
-    type: "module",
-    exports: { ".": "./index.js" },
-    dependencies: { [ENGINE]: packedVersion },
-  })
-)
-writeFileSync(path.join(dependent, "index.js"), "export {}\n")
-const made = spawnSync("npm", ["pack", "--pack-destination", packed], {
-  cwd: dependent,
-  encoding: "utf8",
-})
-if (made.status !== 0) throw new Error(`npm pack failed\n${made.stderr}`)
 const tarballs = readdirSync(packed).filter((file) => file.endsWith(".tgz"))
 
 const MAX_AGE = 4
