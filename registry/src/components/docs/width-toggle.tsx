@@ -35,7 +35,7 @@ export function WidthToggle({
       <IconPlaceholder
         lucide="ArrowLeftRightIcon"
         tabler="IconArrowsLeftRight"
-        hugeicons="ArrowDataTransferHorizontalIcon"
+        hugeicons="MoveHorizontalIcon"
         phosphor="ArrowsLeftRightIcon"
         remixicon="RiArrowLeftRightLine"
         aria-hidden="true"

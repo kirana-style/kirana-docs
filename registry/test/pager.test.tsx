@@ -215,6 +215,28 @@ it("takes a site's own words, its place and its tile", async () => {
   expect(getComputedStyle(tile).width).toBe("40px")
 })
 
+it("draws a site's own drawing on each tile, in place of the arrow", async () => {
+  await mount(
+    <Docs>
+      <Pager
+        previous={PREVIOUS}
+        next={NEXT}
+        tile={(side) => <b data-side={side}>{side === "next" ? "›" : "‹"}</b>}
+      />
+    </Docs>
+  )
+  await expect.poll(pagination).not.toBeNull()
+  const tiles = [...document.querySelectorAll("nav a > [aria-hidden]")]
+  expect(tiles).toHaveLength(2)
+  // Each side is told which it is, and the item's own arrow is not drawn beside it.
+  expect(
+    tiles.map((tile) => tile.querySelector("b")!.getAttribute("data-side"))
+  ).toEqual(["previous", "next"])
+  for (const tile of tiles) expect(tile.querySelector("svg")).toBeNull()
+  // The tile itself is still the item's: its size and its place in the card.
+  expect(getComputedStyle(tiles[0]!).width).toBe("40px")
+})
+
 it("gives a page's tools two arrows, each named by where it leads", async () => {
   await page.viewport(390, 800)
   const { render } = await mount(

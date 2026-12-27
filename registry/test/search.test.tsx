@@ -39,6 +39,13 @@ const NAV = [
 ]
 
 const own = css({ maxWidth: "20rem" })
+const looks = {
+  dialog: css({
+    borderRadius: "1rem",
+    boxShadow: "0 0 0 6px rgb(0, 128, 255)",
+  }),
+  heading: css({ textTransform: "uppercase", letterSpacing: "0.06em" }),
+}
 
 /** A site whose index is there, with a spy where the router goes. */
 function site(overrides?: Partial<DocsConfig>) {
@@ -292,6 +299,31 @@ it("is an icon button in a bar, with a site's own words, place and marks", async
   await userEvent.clear(input()!)
   await userEvent.type(input()!, "zzz")
   await expect.poll(status).toContain("Nothing about zzz")
+})
+
+it("takes a site's own look for the dialog and for a group's name", async () => {
+  await page.viewport(1280, 800)
+  const { value } = site()
+  await mount(
+    <Docs value={value}>
+      <Search dialogSx={looks.dialog} headingSx={looks.heading} />
+    </Docs>
+  )
+  await opened()
+  expect(getComputedStyle(dialog()!).borderRadius).toBe("16px")
+  expect(getComputedStyle(dialog()!).boxShadow).toContain("rgb(0, 128, 255)")
+  // The rest of the dialog is still the item's: where it stands and how wide it may be.
+  expect(getComputedStyle(dialog()!).maxWidth).toBe("704px")
+
+  await userEvent.type(input()!, "token")
+  await expect.poll(() => items().length).toBeGreaterThan(0)
+  // The group's name is the section's, as the navigation has it.
+  const named = [...dialog()!.querySelectorAll<HTMLElement>("*")].find(
+    (element) =>
+      element.childElementCount === 0 && element.textContent === "Styling"
+  )!
+  expect(getComputedStyle(named).textTransform).toBe("uppercase")
+  expect(getComputedStyle(named).letterSpacing).not.toBe("normal")
 })
 
 it("fits a narrow screen, and is readable by day and by night", async () => {

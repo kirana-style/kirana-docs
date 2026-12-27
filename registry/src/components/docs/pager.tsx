@@ -3,6 +3,7 @@
  * an article (`Pager`), and as two arrows for a page's tools (`PagerArrows`). Which pages those are is the
  * engine's (`neighbours`); this file is the markup and the styles.
  */
+import type { ReactNode } from "react"
 import type { PageMeta } from "@kirana-docs/core/types"
 import { useDocs } from "@kirana-docs/react/provider"
 import { props as styleProps } from "@kirana-style/core"
@@ -57,12 +58,15 @@ export function Pager({
   label = "Pagination",
   sx,
   tileSx,
+  tile,
 }: Neighbours & {
   /** The landmark's name, read out and not shown. */
   label?: string
   sx?: Sx
   /** The arrow's tile, after the default's: a site's colour or picture for it. */
   tileSx?: Sx
+  /** What a tile holds, in place of the arrow: a site's own drawing for each side. */
+  tile?: (side: "previous" | "next") => ReactNode
 }) {
   const { Link } = useDocs()
 
@@ -73,7 +77,7 @@ export function Pager({
       {previous ? (
         <Link href={previous.href} sx={pager.link}>
           <span sx={[pager.tile, tileSx]} aria-hidden="true">
-            <Back />
+            {tile ? tile("previous") : <Back />}
           </span>
           <span sx={pager.copy}>
             <span sx={pager.label}>
@@ -94,7 +98,7 @@ export function Pager({
             <span sx={pager.title}>{next.title}</span>
           </span>
           <span sx={[pager.tile, tileSx]} aria-hidden="true">
-            <Forward />
+            {tile ? tile("next") : <Forward />}
           </span>
         </Link>
       ) : null}

@@ -1,6 +1,7 @@
 import type { NavGroup, PageMeta } from "@kirana-docs/core/types"
 import type { LinkedTab } from "@kirana-docs/react/navigation"
 import type { DocsConfig } from "@kirana-docs/react/provider"
+import { css } from "@kirana-style/core"
 import { expect, it, vi } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
@@ -60,6 +61,16 @@ const TABS: readonly LinkedTab[] = [
     sections: ["reference"],
   },
 ]
+
+const looks = {
+  frame: css({ backgroundColor: "rgb(250, 250, 250)" }),
+  label: css({ color: "rgb(128, 0, 128)" }),
+  mark: css({ backgroundColor: "rgb(255, 0, 128)" }),
+  switcher: css({ backgroundColor: "rgb(240, 240, 255)" }),
+  sheet: css({ gap: "1rem" }),
+  dialog: css({ borderRadius: "1rem" }),
+  heading: css({ textTransform: "uppercase" }),
+}
 
 function Shown({
   value,
@@ -350,4 +361,106 @@ it("takes links out of the docs, a site's own parts in the sidebar, and its word
   expect(
     browser.getByRole("link", { name: "Blog" }).elements().length
   ).toBeGreaterThan(1)
+})
+
+it("passes a site's own marks and colours on to its tabs, its sidebar and its frame", async () => {
+  await browser.viewport(1440, 900)
+  await mount(
+    <Shown
+      sx={looks.frame}
+      tabMark={(tab) => <i data-bud={tab.id} />}
+      pageIcon={(item) =>
+        item.href === "/docs/tokens" ? <b data-logo>T</b> : null
+      }
+      labelSx={looks.label}
+      markSx={looks.mark}
+    />
+  )
+  expect(getComputedStyle(bar().parentElement!).backgroundColor).toBe(
+    "rgb(250, 250, 250)"
+  )
+  // Each tab has its mark before its name.
+  const tabs = named("navigation", "Documentation sections")!
+  expect(
+    [...tabs.querySelectorAll("a")].map((link) =>
+      link.querySelector("i")!.getAttribute("data-bud")
+    )
+  ).toEqual(["learn", "reference"])
+  // The sidebar: a page's logo before its title, a section's name and the current page's mark
+  // in the site's colours.
+  const row = column().querySelector<HTMLElement>('[data-row="/docs/tokens"]')!
+  expect(row.querySelector("[data-logo]")).not.toBeNull()
+  expect(column().querySelectorAll("[data-logo]")).toHaveLength(1)
+  const mark = row.querySelector<HTMLElement>("span[aria-hidden]")!
+  expect(getComputedStyle(mark).backgroundColor).toBe("rgb(255, 0, 128)")
+  const label = [...column().querySelectorAll<HTMLElement>("span")].find(
+    (element) => element.textContent === "Styling"
+  )!
+  expect(getComputedStyle(label).color).toBe("rgb(128, 0, 128)")
+})
+
+it("passes a site's own look on to the phone's sheet, its switcher and the search", async () => {
+  await browser.viewport(390, 800)
+  await mount(
+    <Shown
+      value={{
+        search: () => [
+          {
+            record: {
+              id: "/docs/tokens",
+              href: "/docs/tokens",
+              page: "Tokens",
+              section: "styling",
+              text: "Name a design decision once.",
+            },
+            title: "Tokens",
+            snippet: "Name a design decision once.",
+            terms: [],
+          } as never,
+        ],
+      }}
+      sheetSx={looks.sheet}
+      switcherMark={(tab) => <i data-glyph={tab.id} />}
+      switcherSx={looks.switcher}
+      pageIcon={(item) =>
+        item.href === "/docs/tokens" ? <b data-logo>T</b> : null
+      }
+      labelSx={looks.label}
+      markSx={looks.mark}
+      searchDialogSx={looks.dialog}
+      searchHeadingSx={looks.heading}
+    />
+  )
+  await userEvent.click(named("button", "Open the documentation menu")!)
+  await expect.poll(sheet).not.toBeNull()
+  await styled()
+  expect(getComputedStyle(sheet()!).rowGap).toBe("16px")
+  const switcher = sheet()!.querySelector<HTMLElement>(
+    'button[aria-haspopup="menu"]'
+  )!
+  expect(switcher.querySelector("i")!.getAttribute("data-glyph")).toBe("learn")
+  expect(getComputedStyle(switcher).backgroundColor).toBe("rgb(240, 240, 255)")
+  // The sidebar in the sheet has the same marks as the one beside the page.
+  const row = sheet()!.querySelector<HTMLElement>('[data-row="/docs/tokens"]')!
+  expect(row.querySelector("[data-logo]")).not.toBeNull()
+  expect(
+    getComputedStyle(row.querySelector("span[aria-hidden]")!).backgroundColor
+  ).toBe("rgb(255, 0, 128)")
+  await userEvent.keyboard("{Escape}")
+  await expect.poll(sheet).toBeNull()
+
+  // The search, from the bar's icon.
+  await userEvent.click(named("button", "Search documentation")!)
+  await expect.poll(sheet).not.toBeNull()
+  await styled()
+  expect(getComputedStyle(sheet()!).borderRadius).toBe("16px")
+  await userEvent.keyboard("token")
+  await expect
+    .poll(() => document.querySelectorAll('[role="option"]').length)
+    .toBe(1)
+  const heading = [...sheet()!.querySelectorAll<HTMLElement>("*")].find(
+    (element) =>
+      element.childElementCount === 0 && element.textContent === "Styling"
+  )!
+  expect(getComputedStyle(heading).textTransform).toBe("uppercase")
 })

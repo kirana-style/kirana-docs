@@ -191,7 +191,7 @@ export function Sidebar({
             <IconPlaceholder
               lucide="ListFilterIcon"
               tabler="IconFilter"
-              hugeicons="FilterHorizontalIcon"
+              hugeicons="FilterIcon"
               phosphor="FunnelIcon"
               remixicon="RiFilterLine"
               aria-hidden="true"

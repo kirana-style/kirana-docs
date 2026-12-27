@@ -28,6 +28,11 @@ const HEADINGS = [
 ]
 
 const own = css({ backgroundColor: "rgb(250, 250, 250)" })
+const looks = {
+  tile: css({ backgroundColor: "rgb(0, 128, 255)" }),
+  mark: css({ backgroundColor: "rgb(255, 0, 128)" }),
+  width: css({ width: "2rem", height: "2rem" }),
+}
 
 function Shown(props: Partial<Parameters<typeof DocsPage>[0]>) {
   return (
@@ -189,4 +194,35 @@ it("takes a site's own lead and rail, and a page with nothing beside it", async 
   expect(landmark("Pagination")).toBeNull()
   expect(landmark("On this page")).toBeNull()
   expect(rail().textContent).toBe("Sponsored by a friend")
+})
+
+it("passes a site's own marks on to the pager, the table of contents and the width control", async () => {
+  await browser.viewport(1440, 900)
+  await mount(
+    <Docs value={{ nav: NAV }}>
+      <Shown
+        pagerTile={(side) => <b data-side={side}>{side}</b>}
+        pagerTileSx={looks.tile}
+        tocMarkSx={looks.mark}
+        widthToggleSx={looks.width}
+      />
+    </Docs>
+  )
+  const tiles = [
+    ...landmark("Pagination")!.querySelectorAll<HTMLElement>(
+      "a > [aria-hidden]"
+    ),
+  ]
+  expect(tiles.map((tile) => tile.textContent)).toEqual(["previous", "next"])
+  for (const tile of tiles)
+    expect(getComputedStyle(tile).backgroundColor).toBe("rgb(0, 128, 255)")
+  const mark = rail().querySelector<HTMLElement>("nav [aria-hidden]")!
+  await expect
+    .poll(() => getComputedStyle(mark).backgroundColor)
+    .toBe("rgb(255, 0, 128)")
+  // The mark still stands beside its list, where the item puts it.
+  expect(getComputedStyle(mark).position).toBe("absolute")
+  const width = browser.getByRole("button", { name: "Full width" }).query()!
+  expect(box(width).width).toBe(32)
+  expect(box(width).height).toBe(32)
 })
