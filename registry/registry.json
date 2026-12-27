@@ -470,6 +470,48 @@
       }
     },
     {
+      "name": "component-code",
+      "type": "component",
+      "title": "Component code",
+      "description": "The files a project gets when it installs an item, a tab each, read from the registry for the reader's framework and base.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/component-code.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/component-code.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/component-code.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/component-code.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "installation",
+      "type": "component",
+      "title": "Installation",
+      "description": "A component's Installation section: the command that adds it, for each package manager, and the steps to add it by hand, read from the registry.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/installation.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/installation.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/installation.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/installation.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "code-block",
       "type": "component",
       "title": "Code block",
