@@ -32,8 +32,8 @@
     "files": "sha256-yG1tsB2c2aCBszKSuX8uY9n9ar5I4WO0aGenwXyt5wU="
   },
   "sidebar": {
-    "version": "0.1.0",
-    "files": "sha256-sk3yK5xU7YgiXRxGNHEfMpzd4wT7FZdf+Qf0TnAdcG0="
+    "version": "0.1.1",
+    "files": "sha256-tyTmxXxjWwHrJ56/W84bfhYBPDpR/8imFOR3dM5wdC8="
   },
   "section-tabs": {
     "version": "0.1.0",
@@ -50,5 +50,9 @@
   "page": {
     "version": "0.1.0",
     "files": "sha256-Mo1V/t9Nb8Yv3sGkAjPWwB+bd8jfartRVJDBaQXD8gk="
+  },
+  "layout": {
+    "version": "0.1.0",
+    "files": "sha256-MjxVu8VuBT8/NufURTs9u7PyT6UGfolGW316Ul+XGDY="
   }
 }

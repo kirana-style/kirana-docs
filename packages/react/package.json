@@ -18,6 +18,7 @@
   "exports": {
     "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
+    "./layout": "./src/layout.ts",
     "./navigation": "./src/navigation.ts",
     "./page-markdown": "./src/page-markdown.ts",
     "./preferences": "./src/preferences.ts",

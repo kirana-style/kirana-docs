@@ -33,7 +33,7 @@ Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a 
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `packages/core`  | `@kirana-docs/core`, the engine: no UI framework, plain data                                                                |
 | `packages/react` | `@kirana-docs/react`, the behaviour: the docs provider and the hooks a frame is drawn on, with no styles. Not published yet |
-| `registry`       | the registry `@kirana-docs`'s sources, built by `kirana-style ui build`: the frame, item by item. Not installable yet       |
+| `registry`       | the registry `@kirana-docs`'s sources, built by `kirana-style ui build`: the docs frame and its parts. Not installable yet  |
 | `apps/site`      | the product's own site, the Cloudflare Worker `docs`; it serves the registry at `/r/{name}.json`                            |
 
 ## Working here

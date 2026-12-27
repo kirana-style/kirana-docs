@@ -214,6 +214,9 @@ export function Sidebar({
                   setQuery("")
                 }
                 if (event.key === "Enter" && found[0]) {
+                  // The key is spent here: what takes the focus when a sheet closes on it
+                  // would otherwise be pressed by the same key.
+                  event.preventDefault()
                   navigate(found[0].item.href)
                   setQuery("")
                   onNavigate?.()
