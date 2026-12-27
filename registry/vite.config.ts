@@ -45,6 +45,8 @@ export default defineConfig({
             "@kirana-ui/react/dialog",
             "@kirana-ui/react/menu",
             "@kirana-ui/react/separator",
+            "@tanstack/highlight/themes/github-dark",
+            "@tanstack/highlight/themes/github-light",
             "@tanstack/markdown/extensions/docs",
             "@tanstack/markdown/parser",
             "@tanstack/markdown/react",

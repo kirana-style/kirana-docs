@@ -8,6 +8,7 @@ import { extensions } from "@kirana-docs/core/markdown"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import { expect, it } from "vite-plus/test"
 
+import { useCopy } from "../../src/code.ts"
 import { DocsDocument, usePage } from "../../src/document.tsx"
 import { useActiveHeading, useHeadingMark } from "../../src/headings.ts"
 import { useBannerOffset, useSidebarCollapse } from "../../src/layout.ts"
@@ -110,6 +111,16 @@ it("renders search closed, with nothing asked for, and a page's twin by its addr
   }
   expect(docs(<Bar />)).toBe(
     '<a href="https://docs.example/docs/index.md" data-copied="false">0<!-- --> groups for “<!-- -->”</a>'
+  )
+})
+
+it("renders a copy button as not yet pressed", () => {
+  function Copy() {
+    const { copied, failed } = useCopy()
+    return <button data-copied={copied} data-failed={failed} />
+  }
+  expect(renderToString(<Copy />)).toBe(
+    '<button data-copied="false" data-failed="false"></button>'
   )
 })
 

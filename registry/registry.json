@@ -336,7 +336,7 @@
       "type": "component",
       "title": "Prose",
       "description": "What a page's plain Markdown is drawn as: headings that link to themselves, text, lists, tables, callouts and numbered steps.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "styles": ["src/components/docs/prose.styles.ts"],
       "frameworks": {
         "react": {
@@ -348,6 +348,30 @@
           },
           "uisdk": {
             "files": ["src/components/docs/prose.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "code-block",
+      "type": "component",
+      "title": "Code block",
+      "description": "A page's code as the engine coloured it: a file under its name, numbered and folded when long; commands in a terminal's window, whose copy takes the commands alone; a rule's two sides.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/code-block.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/code-block.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/code-block.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/code-block.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/code-block.tsx"]
           }
         }
       }

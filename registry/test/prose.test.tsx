@@ -348,6 +348,8 @@ it("colours inline code as the engine wrote it, and lets a site's own part write
   )
   expect(one("p code").textContent).toBe("kirana-style check")
   expect(one("p code [data-coloured]")).not.toBeNull()
+  // Where the engine's stylesheet finds it, to give those words their colours.
+  expect(one("p code").getAttribute("data-slot")).toBe("code-inline")
   expect(style(one("p")).marginBottom).toBe("16px")
 })
 

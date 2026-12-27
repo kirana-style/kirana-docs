@@ -119,6 +119,8 @@ function InlineCode({ html }: { html: string }) {
   return (
     <code
       sx={[prose.code, use(InCell) ? prose.codeCell : null]}
+      // Where the engine's stylesheet colours inline code.
+      data-slot="code-inline"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   )
