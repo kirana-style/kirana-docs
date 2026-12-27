@@ -21,8 +21,9 @@ npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
 
 The frame is `layout` and `page` with their parts. A page's Markdown is `prose`, `callout`,
 `code-block`, `editor-window`, `markdown-tabs`, `install-tabs`, `section-cards`,
-`components-list` and `figure`. A component library's docs add `preview`, `props-table` and
-`anatomy`. Code is coloured by the stylesheet the engine writes beside the content
+`components-list` and `figure`. A component library's docs add `preview`,
+`demo-source`, `installation`, `component-code`, `props-table`, `anatomy`, `variant-switch` and
+`components-matrix`. Code is coloured by the stylesheet the engine writes beside the content
 (`src/generated/highlight.css`), which the site loads once.
 
 That address is the site's for now, before it has its own. An item calls `@kirana-docs/react`,
