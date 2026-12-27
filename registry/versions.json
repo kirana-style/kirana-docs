@@ -66,5 +66,9 @@
   "code-block": {
     "version": "0.1.0",
     "files": "sha256-L5tLP28l1tCYAOz1iKMXyWs0FMJ2AVbKN5iFuhIJo1c="
+  },
+  "markdown-tabs": {
+    "version": "0.1.0",
+    "files": "sha256-0KcZRk5pA3nn0oPpncCsZEJS3E9pUW5YZR/Z2GnM75Y="
   }
 }

@@ -52,6 +52,8 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | `/page-markdown`  | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, `copy` (never another answer), and `copied` or `failed` for a moment     |
 | `/code`           | `useCopy(copiedFor?)`                             | a copy button's state: `copy(text)`, and `copied` or `failed` for a moment                                    |
 | `/code`           | `commandsOf`, `lineCount`, `longestLine`          | what a reader takes from a terminal block (its commands, not what they printed), and a block's measures       |
+| `/tabs`           | `useTabs(tabs, param?)`                           | which tab of a group is open, kept in the address (`?tab=`), each group of a page on its own                  |
+| `/tabs`           | `revealTab`                                       | for a tab's `onFocus`: brings it into view in a row that scrolls                                              |
 | `/navigation`     | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds |
 | `/navigation`     | `trailOf(nav, tabs, section)`                     | a page's breadcrumb: its tab, linked, then its section; a section named as its tab is said once               |
 | `/navigation`     | `matchParts(text, query)`                         | a title cut where a filter's words are in it, for a frame to mark                                             |

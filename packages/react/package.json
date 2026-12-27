@@ -24,6 +24,7 @@
     "./preferences": "./src/preferences.ts",
     "./provider": "./src/provider.tsx",
     "./search": "./src/search.ts",
+    "./tabs": "./src/tabs.ts",
     "./tanstack-start": "./src/tanstack-start.ts",
     "./theme": "./src/theme.tsx"
   },
