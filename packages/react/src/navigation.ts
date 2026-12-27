@@ -42,6 +42,32 @@ export function tabFor<Tab extends DocsTab>(
   )
 }
 
+/** One step of where a page is. The step a reader is at has no address. */
+export type Crumb = { readonly label: string; readonly href?: string }
+
+/**
+ * Where a page is, from the outside in: its tab, which links to the tab's own address, then its
+ * section, which is where the reader is. A section named as its tab is said once, and a page whose
+ * section the navigation lacks is in its tab alone.
+ */
+export function trailOf(
+  nav: readonly NavGroup[],
+  tabs: readonly (DocsTab & {
+    readonly label: string
+    readonly href: string
+  })[],
+  section: string | undefined
+): Crumb[] {
+  const tab = tabFor(tabs, section)
+  const group = nav.find((each) => each.slug === section)
+  return [
+    ...(tab && tab.label !== group?.label
+      ? [{ label: tab.label, href: tab.href }]
+      : []),
+    ...(group ? [{ label: group.label }] : []),
+  ]
+}
+
 /** A tab's groups of the navigation, in the tab's order; a section the navigation lacks is left out. */
 export function groupsOf(
   nav: readonly NavGroup[],

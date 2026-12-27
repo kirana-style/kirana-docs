@@ -5,6 +5,8 @@
  */
 import type { ReactNode } from "react"
 import { createRoot } from "react-dom/client"
+import { DocsProvider } from "@kirana-docs/react/provider"
+import type { LinkComponent } from "@kirana-docs/react/provider"
 import { props as styleProps } from "@kirana-style/core"
 import { afterEach } from "vite-plus/test"
 
@@ -20,6 +22,7 @@ afterEach(() => {
   for (const unmount of mounted.splice(0)) unmount()
   document.body.replaceChildren()
   document.documentElement.style.colorScheme = ""
+  document.documentElement.removeAttribute("dir")
   window.scrollTo(0, 0)
 })
 
@@ -59,4 +62,56 @@ export function contrast(element: Element): number {
     getComputedStyle(document.documentElement).backgroundColor
   )
   return (Math.max(text, page) + 0.05) / (Math.min(text, page) + 0.05)
+}
+
+/** A router's link, as an app hands one to the provider: a plain anchor that takes `sx`. */
+const Link: LinkComponent = ({ href, sx, children, ...rest }) => (
+  <a {...rest} href={href} sx={sx}>
+    {children}
+  </a>
+)
+
+/** The docs a frame's part stands in: what it reads from the app is the link alone. */
+export function Docs({ children }: { children: ReactNode }) {
+  return (
+    <DocsProvider
+      value={{
+        Link,
+        navigate: () => {},
+        nav: [],
+        pages: [],
+        search: () => [],
+        site: { url: "https://example.com", name: "Example" },
+      }}
+    >
+      {children}
+    </DocsProvider>
+  )
+}
+
+/**
+ * How long an element's transitions take for a reader who asked for less motion: read from the
+ * stylesheet's own rules, since a test cannot change what the reader's system says.
+ */
+export function reducedDurations(element: Element): string[] {
+  const rules = (list: CSSRuleList): CSSRule[] =>
+    [...list].flatMap((rule) => [
+      rule,
+      ...("cssRules" in rule ? rules(rule.cssRules as CSSRuleList) : []),
+    ])
+  return [...document.styleSheets]
+    .flatMap((sheet) => rules(sheet.cssRules))
+    .filter(
+      (rule): rule is CSSMediaRule =>
+        rule instanceof CSSMediaRule &&
+        rule.conditionText.includes("prefers-reduced-motion: reduce")
+    )
+    .flatMap((media) => rules(media.cssRules))
+    .filter(
+      (rule): rule is CSSStyleRule =>
+        rule instanceof CSSStyleRule &&
+        element.matches(rule.selectorText) &&
+        rule.style.transitionDuration !== ""
+    )
+    .map((rule) => rule.style.transitionDuration)
 }

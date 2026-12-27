@@ -28,6 +28,54 @@
           }
         }
       }
+    },
+    {
+      "name": "breadcrumb",
+      "type": "component",
+      "title": "Breadcrumb",
+      "description": "Where a page is: its tab, then its section, the last step where the reader is.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/breadcrumb.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/breadcrumb.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/breadcrumb.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/breadcrumb.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/breadcrumb.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "pager",
+      "type": "component",
+      "title": "Pager",
+      "description": "The pages before and after this one: two cards under an article, and two arrows for a page's tools.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/pager.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/pager.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/pager.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/pager.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/pager.tsx"]
+          }
+        }
+      }
     }
   ]
 }

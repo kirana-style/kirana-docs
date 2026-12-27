@@ -35,6 +35,13 @@ item is written in it as a site will have it.
   component's item in full (`@kirana/button`), so `ui add` installs it from its own registry, on
   the site's base. To use one that is not here yet: `vp exec kirana-style ui add <item>`, in this
   folder.
+- **An icon is named once for every icon library**, with Kirana UI's placeholder
+  (`@/lib/kirana/icons/icon-placeholder`): `lucide`, `tabler`, `hugeicons`, `phosphor` and
+  `remixicon`, each as written text. `ui add` draws the site's own library's icon in its place. It
+  does not read `sx`: give it `{...styleProps(style)}`. An arrow that points along a line turns
+  with the line's direction (`":dir(rtl)"`).
+- **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
+- **What a finger presses is 44 px either way**, whatever its drawn size.
 - **The same markup for every React base** an item lists (`kirana`, `base`, `aria`, `uisdk`),
   unless it calls a primitive itself.
 - **A change to an item's files raises its `version`** in `registry.json`: a site's

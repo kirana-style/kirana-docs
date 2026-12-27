@@ -12,10 +12,12 @@
     "test": "vp test run"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "catalog:",
     "@kirana-style/core": "catalog:",
     "@kirana-style/preset-scales": "catalog:",
     "@kirana-style/states": "catalog:",
     "@kirana-ui/react": "catalog:",
+    "lucide": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
