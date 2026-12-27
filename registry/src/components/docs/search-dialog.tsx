@@ -10,6 +10,7 @@ import type { SearchHit } from "@kirana-docs/core/search"
 import { useSearch } from "@kirana-docs/react/search"
 import { Command } from "@kirana-ui/react/command"
 import { props as styleProps } from "@kirana-style/core"
+import type { Sx } from "@kirana-style/core"
 
 import {
   Dialog,
@@ -81,12 +82,17 @@ export default function SearchDialog({
   onOpenChange,
   words,
   lead,
+  dialogSx,
+  headingSx,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   words?: SearchWords | undefined
   /** What leads a hit's row in place of the drawing: a site's logo or mark for that page. */
   lead?: ((hit: SearchHit) => ReactNode) | undefined
+  /** The dialog's own look, and a group's name: a site's rim and lettering. */
+  dialogSx?: Sx | undefined
+  headingSx?: Sx | undefined
 }) {
   const said = { ...WORDS, ...words }
   const {
@@ -109,7 +115,7 @@ export default function SearchDialog({
         setQuery("")
       }}
     >
-      <DialogContent showCloseButton={false} sx={styles.dialog}>
+      <DialogContent showCloseButton={false} sx={[styles.dialog, dialogSx]}>
         {/* Its name and what it is for, read out and not shown, there while it is open. */}
         <DialogHeader sx={visuallyHidden}>
           <DialogTitle>{said.title}</DialogTitle>
@@ -163,7 +169,9 @@ export default function SearchDialog({
             ) : groups.length > 0 ? (
               groups.map((group) => (
                 <Command.Group key={group.label}>
-                  <Command.GroupHeading {...styleProps(styles.heading)}>
+                  <Command.GroupHeading
+                    {...styleProps(styles.heading, headingSx)}
+                  >
                     {group.label}
                   </Command.GroupHeading>
                   {group.hits.map((hit) => (
@@ -183,7 +191,7 @@ export default function SearchDialog({
                             <IconPlaceholder
                               lucide="ListIcon"
                               tabler="IconListDetails"
-                              hugeicons="Menu01Icon"
+                              hugeicons="TextAlignLeftIcon"
                               phosphor="ListIcon"
                               remixicon="RiListUnordered"
                               {...styleProps(styles.icon)}

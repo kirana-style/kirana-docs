@@ -9,11 +9,13 @@
  */
 import { useState } from "react"
 import type { ReactNode } from "react"
+import type { NavItem } from "@kirana-docs/core/types"
 import { useBannerOffset, useSidebarCollapse } from "@kirana-docs/react/layout"
 import { groupsOf, sectionOf, tabFor } from "@kirana-docs/react/navigation"
 import type { LinkedTab } from "@kirana-docs/react/navigation"
 import { useDocs } from "@kirana-docs/react/provider"
 import { props as styleProps } from "@kirana-style/core"
+import type { Sx } from "@kirana-style/core"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -62,8 +64,18 @@ export function DocsLayout({
   banner,
   sidebarHeader,
   sidebarFooter,
+  tabMark,
+  switcherMark,
+  switcherSx,
+  sheetSx,
+  searchDialogSx,
+  searchHeadingSx,
+  pageIcon,
+  labelSx,
+  markSx,
   words,
   children,
+  sx,
 }: {
   /** The address of the page a reader is on, or the one its variants share. */
   current: string
@@ -82,9 +94,25 @@ export function DocsLayout({
   /** The site's own part above and under the sidebar's pages. */
   sidebarHeader?: ReactNode
   sidebarFooter?: ReactNode
+  /** A tab's own mark before its name, in the bar. */
+  tabMark?: (tab: LinkedTab) => ReactNode
+  /** A tab's own mark in the sheet's switcher, and the switcher's and the sheet's own colours. */
+  switcherMark?: (tab: LinkedTab) => ReactNode
+  switcherSx?: Sx
+  sheetSx?: Sx
+  /** The search dialog's own look, and a group's name in it. */
+  searchDialogSx?: Sx
+  searchHeadingSx?: Sx
+  /** A page's own mark before its title in the sidebar: a logo. */
+  pageIcon?: (item: NavItem) => ReactNode
+  /** A section's name in the sidebar, and the mark of the page a reader is on: a site's colours. */
+  labelSx?: Sx
+  markSx?: Sx
   /** The frame's words, each in place of the default's. */
   words?: Partial<typeof WORDS>
   children: ReactNode
+  /** The frame itself: a site's colour for the tab a reader is in. */
+  sx?: Sx
 }) {
   const { nav, pages } = useDocs()
   const said = { ...WORDS, ...words }
@@ -97,10 +125,20 @@ export function DocsLayout({
   const tab = tabFor(tabs, sectionOf(pages, current))
   const groups = tab ? groupsOf(nav, tab) : nav
   const folded = collapsed ? "" : undefined
+  // What a site gives the search and the sidebar, in the bar's sheet as beside the page.
+  const searching = {
+    ...(searchDialogSx ? { dialogSx: searchDialogSx } : {}),
+    ...(searchHeadingSx ? { headingSx: searchHeadingSx } : {}),
+  }
+  const looks = {
+    ...(pageIcon ? { icon: pageIcon } : {}),
+    ...(labelSx ? { labelSx } : {}),
+    ...(markSx ? { markSx } : {}),
+  }
   const fold = collapsed ? said.expand : said.collapse
 
   return (
-    <div ref={frame} sx={layout.frame}>
+    <div ref={frame} sx={[layout.frame, sx]}>
       <a href="#docs-content" sx={layout.skip}>
         {said.skip}
       </a>
@@ -113,16 +151,26 @@ export function DocsLayout({
         {/* No landmark for sections where the docs have none. */}
         {tabs.length > 0 || links?.length ? (
           <div sx={layout.tabs}>
-            <SectionTabs tabs={tabs} active={tab?.id} links={links ?? []} />
+            <SectionTabs
+              tabs={tabs}
+              active={tab?.id}
+              links={links ?? []}
+              {...(tabMark ? { mark: tabMark } : {})}
+            />
           </div>
         ) : null}
         {/* A wrapper takes the display: on the field itself it would replace the field's own. */}
         <div sx={layout.search}>
-          <Search />
+          <Search {...searching} />
         </div>
         <div sx={layout.actions}>
           {actions}
-          <Search variant="icon" hotkey={false} sx={layout.searchIcon} />
+          <Search
+            variant="icon"
+            hotkey={false}
+            sx={layout.searchIcon}
+            {...searching}
+          />
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger
               render={
@@ -138,14 +186,14 @@ export function DocsLayout({
               <IconPlaceholder
                 lucide="MenuIcon"
                 tabler="IconMenu"
-                hugeicons="Menu09Icon"
+                hugeicons="Menu01Icon"
                 phosphor="ListIcon"
                 remixicon="RiMenuLine"
                 aria-hidden="true"
                 {...styleProps(layout.icon)}
               />
             </SheetTrigger>
-            <SheetContent side="left" sx={layout.sheet}>
+            <SheetContent side="left" sx={[layout.sheet, sheetSx]}>
               <SheetTitle sx={layout.sheetTitle}>{said.menuTitle}</SheetTitle>
               {tabs.length > 0 ? (
                 <div sx={layout.sheetSwitcher}>
@@ -153,6 +201,8 @@ export function DocsLayout({
                     tabs={tabs}
                     active={tab?.id}
                     onNavigate={() => setMenu(false)}
+                    {...(switcherMark ? { mark: switcherMark } : {})}
+                    {...(switcherSx ? { sx: switcherSx } : {})}
                   />
                 </div>
               ) : null}
@@ -170,6 +220,7 @@ export function DocsLayout({
                   header={sidebarHeader}
                   footer={sidebarFooter}
                   onNavigate={() => setMenu(false)}
+                  {...looks}
                 />
               </div>
             </SheetContent>
@@ -198,6 +249,7 @@ export function DocsLayout({
               groups={groups}
               header={sidebarHeader}
               footer={sidebarFooter}
+              {...looks}
             />
           )}
           <button

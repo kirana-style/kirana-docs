@@ -27,6 +27,8 @@ export function Search({
   name = "Search documentation",
   words,
   lead,
+  dialogSx,
+  headingSx,
   sx,
 }: {
   /** A field that says what it is for, or an icon button. */
@@ -41,6 +43,9 @@ export function Search({
   words?: SearchWords
   /** What leads a hit's row in place of the drawing: a site's logo or mark for that page. */
   lead?: (hit: SearchHit) => ReactNode
+  /** The dialog's own look, and a group's name in it: a site's rim and lettering. */
+  dialogSx?: Sx
+  headingSx?: Sx
   sx?: Sx
 }) {
   const { loadSearch } = useDocs()
@@ -114,6 +119,8 @@ export function Search({
             onOpenChange={show}
             words={words}
             lead={lead}
+            dialogSx={dialogSx}
+            headingSx={headingSx}
           />
         </Suspense>
       ) : null}

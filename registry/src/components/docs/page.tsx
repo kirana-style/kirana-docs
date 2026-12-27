@@ -27,6 +27,10 @@ export function DocsPage({
   tabs = [],
   lead,
   railFooter,
+  pagerTile,
+  pagerTileSx,
+  tocMarkSx,
+  widthToggleSx,
   children,
   sx,
 }: {
@@ -42,6 +46,13 @@ export function DocsPage({
   lead?: ReactNode
   /** A site's own part under the table of contents. */
   railFooter?: ReactNode
+  /** A site's own drawing in each of the pager's tiles, and the tile's own colours. */
+  pagerTile?: (side: "previous" | "next") => ReactNode
+  pagerTileSx?: Sx
+  /** The mark of the heading a reader is at, in the table of contents: a site's colours. */
+  tocMarkSx?: Sx
+  /** The width control's own look. */
+  widthToggleSx?: Sx
   /** The page's document. */
   children: ReactNode
   sx?: Sx
@@ -58,16 +69,25 @@ export function DocsPage({
             <Breadcrumb crumbs={trailOf(nav, tabs, page.section)} />
           </span>
           <span sx={styles.tools}>
-            <WidthToggle />
+            <WidthToggle {...(widthToggleSx ? { sx: widthToggleSx } : {})} />
             <PageActions href={page.href} />
             <PagerArrows previous={previous} next={next} />
           </span>
         </div>
         {children}
-        <Pager previous={previous} next={next} sx={styles.pager} />
+        <Pager
+          previous={previous}
+          next={next}
+          sx={styles.pager}
+          {...(pagerTile ? { tile: pagerTile } : {})}
+          {...(pagerTileSx ? { tileSx: pagerTileSx } : {})}
+        />
       </article>
       <aside sx={styles.rail}>
-        <TableOfContents headings={headings} />
+        <TableOfContents
+          headings={headings}
+          {...(tocMarkSx ? { markSx: tocMarkSx } : {})}
+        />
         {railFooter ? <div sx={styles.railFooter}>{railFooter}</div> : null}
       </aside>
     </div>

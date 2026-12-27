@@ -58,7 +58,7 @@
       "type": "component",
       "title": "Pager",
       "description": "The pages before and after this one: two cards side by side under an article, and two arrows for a page's tools.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "styles": ["src/components/docs/pager.styles.ts"],
       "frameworks": {
         "react": {
@@ -126,7 +126,7 @@
       "type": "component",
       "title": "Width toggle",
       "description": "Whether a docs page fills the column: a button that stays pressed while it does.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "styles": ["src/components/docs/width-toggle.styles.ts"],
       "frameworks": {
         "react": {
@@ -168,7 +168,7 @@
       "type": "component",
       "title": "Search",
       "description": "What opens search, and its dialog: a command menu over the site's index, the hits grouped by section.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/search.styles.ts"],
       "frameworks": {
         "react": {
@@ -198,7 +198,7 @@
       "type": "component",
       "title": "Sidebar",
       "description": "The navigation as labelled sections, pages and branches, with a plate behind the page a reader is on and a field that filters pages by title.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "styles": ["src/components/docs/sidebar.styles.ts"],
       "frameworks": {
         "react": {
@@ -271,7 +271,7 @@
       "type": "component",
       "title": "Page",
       "description": "One docs page: its breadcrumb, tools and neighbours round the article, and the table of contents beside it.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/page.styles.ts"],
       "frameworks": {
         "react": {
@@ -292,7 +292,7 @@
       "type": "component",
       "title": "Layout",
       "description": "The docs frame: a bar kept at the top, a sidebar that folds to a rail, and a menu for the sections and pages on a small screen.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/layout.styles.ts"],
       "frameworks": {
         "react": {
