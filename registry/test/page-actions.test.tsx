@@ -7,12 +7,21 @@ import { Docs, contrast, mount, touchSize } from "./page.tsx"
 
 const own = css({ marginInlineStart: "12px" })
 
-/** The site answering a twin, and the clipboard taking what is written. */
+/**
+ * The site answering a page's twin, and the clipboard taking what is written. Every other
+ * address is still fetched for real: the page's stylesheet fetches itself again when the dev
+ * server compiles another module, and an answer made up for it would replace every style.
+ */
 function answering(body: string, status = 200) {
+  const real = window.fetch.bind(window)
   const fetched = vi
     .spyOn(window, "fetch")
-    .mockImplementation(() =>
-      Promise.resolve(new Response(body, { status, statusText: "Not Found" }))
+    .mockImplementation((input, init) =>
+      typeof input === "string" && input.endsWith(".md")
+        ? Promise.resolve(
+            new Response(body, { status, statusText: "Not Found" })
+          )
+        : real(input, init)
     )
   const written = vi
     .spyOn(navigator.clipboard, "writeText")
@@ -33,7 +42,7 @@ const rows = () =>
 
 it("copies the page's Markdown with one press, and says so without changing its words", async () => {
   const { fetched, written } = answering("# The command\n")
-  mount(
+  await mount(
     <Docs>
       <PageActions href="/docs/cli" />
     </Docs>
@@ -60,7 +69,7 @@ it("copies the page's Markdown with one press, and says so without changing its 
 
 it("says that a page could not be copied, and copies nothing", async () => {
   const { written } = answering("<h1>Not found</h1>", 404)
-  mount(
+  await mount(
     <Docs>
       <PageActions href="/docs/gone" />
     </Docs>
@@ -75,7 +84,7 @@ it("says that a page could not be copied, and copies nothing", async () => {
 
 it("opens the other ways to use the page: copied, read raw, or taken to an assistant", async () => {
   const { written } = answering("# The command\n")
-  mount(
+  await mount(
     <Docs>
       <PageActions href="/docs/cli" />
     </Docs>
@@ -121,7 +130,7 @@ it("opens the other ways to use the page: copied, read raw, or taken to an assis
 
 it("is worked from the keyboard, and gives the focus back when the menu closes", async () => {
   answering("# The command\n")
-  mount(
+  await mount(
     <Docs>
       <PageActions href="/docs/cli" />
     </Docs>
@@ -144,7 +153,7 @@ it("is worked from the keyboard, and gives the focus back when the menu closes",
 })
 
 it("takes a site's assistants with their logos, or none", async () => {
-  const { render } = mount(
+  const { render } = await mount(
     <Docs>
       <PageActions
         href="/docs/cli"
@@ -186,7 +195,7 @@ it("takes a site's assistants with their logos, or none", async () => {
 
 it("takes a site's own words and place, is a finger tall on a touch screen, and readable in both schemes", async () => {
   answering("# The command\n")
-  mount(
+  await mount(
     <Docs>
       <PageActions
         href="/docs"

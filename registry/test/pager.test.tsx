@@ -19,7 +19,7 @@ const box = (element: Element) => element.getBoundingClientRect()
 
 it("leads to the page before and the page after, side by side on a wide page", async () => {
   await page.viewport(1280, 800)
-  mount(
+  await mount(
     <Docs>
       <Pager previous={PREVIOUS} next={NEXT} />
     </Docs>
@@ -51,7 +51,7 @@ it("leads to the page before and the page after, side by side on a wide page", a
 
 it("stacks the two on a narrow page, each the page's width", async () => {
   await page.viewport(390, 800)
-  mount(
+  await mount(
     <Docs>
       <Pager previous={PREVIOUS} next={NEXT} />
     </Docs>
@@ -67,7 +67,7 @@ it("stacks the two on a narrow page, each the page's width", async () => {
 
 it("keeps the next page in the second column on a first page, and draws nothing for a lone one", async () => {
   await page.viewport(1280, 800)
-  const { render } = mount(
+  const { render } = await mount(
     <Docs>
       <Pager next={NEXT} />
     </Docs>
@@ -97,7 +97,7 @@ it("keeps the next page in the second column on a first page, and draws nothing 
 
 it("lifts a card under the pointer, and holds it still for a reader who asked for less motion", async () => {
   await page.viewport(1280, 800)
-  mount(
+  await mount(
     <Docs>
       <Pager previous={PREVIOUS} next={NEXT} />
     </Docs>
@@ -114,7 +114,7 @@ it("lifts a card under the pointer, and holds it still for a reader who asked fo
 
 it("is reached by the keyboard in reading order, and readable by day and by night", async () => {
   await page.viewport(1280, 800)
-  mount(
+  await mount(
     <Docs>
       <Pager previous={PREVIOUS} next={NEXT} />
     </Docs>
@@ -139,7 +139,7 @@ it("is reached by the keyboard in reading order, and readable by day and by nigh
 })
 
 it("takes a site's own words, its place and its tile", async () => {
-  mount(
+  await mount(
     <Docs>
       <Pager
         previous={PREVIOUS}
@@ -167,7 +167,7 @@ it("takes a site's own words, its place and its tile", async () => {
 
 it("gives a page's tools two arrows, each named by where it leads", async () => {
   await page.viewport(390, 800)
-  const { render } = mount(
+  const { render } = await mount(
     <Docs>
       <PagerArrows previous={PREVIOUS} next={NEXT} sx={own.place} />
     </Docs>

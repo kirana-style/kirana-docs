@@ -11,7 +11,7 @@ const named = (role: string, name: string | RegExp) =>
 const shown = (element: Element) => getComputedStyle(element).display !== "none"
 
 it("names the mode the page is in, and steps System, Light and Dark", async () => {
-  mount(
+  await mount(
     <Site>
       <ThemeToggle />
     </Site>
@@ -52,7 +52,7 @@ it("names the mode the page is in, and steps System, Light and Dark", async () =
 })
 
 it("reads the mode from <html>, where a saved one is before the page's scripts run", async () => {
-  mount(
+  await mount(
     <Site>
       <ThemeToggle />
     </Site>
@@ -66,7 +66,7 @@ it("reads the mode from <html>, where a saved one is before the page's scripts r
 })
 
 it("steps with D, for the one control that has the key", async () => {
-  const { render } = mount(
+  const { render } = await mount(
     <Site>
       <ThemeToggle />
       <ThemeToggle hotkey={false} />
@@ -94,7 +94,7 @@ it("steps with D, for the one control that has the key", async () => {
 })
 
 it("takes a site's own words, is a finger tall on a touch screen, and readable in both schemes", async () => {
-  mount(
+  await mount(
     <Site>
       <ThemeToggle
         label="Colours"
@@ -123,7 +123,7 @@ const choices = () =>
   ])
 
 it("shows the sun or the moon the page is under, and opens the three modes", async () => {
-  mount(
+  await mount(
     <Site>
       <ThemeMenu />
     </Site>
@@ -168,7 +168,7 @@ it("shows the sun or the moon the page is under, and opens the three modes", asy
 })
 
 it("is worked from the keyboard, and gives the focus back when it closes", async () => {
-  mount(
+  await mount(
     <Site>
       <ThemeMenu />
     </Site>
@@ -199,7 +199,7 @@ it("is worked from the keyboard, and gives the focus back when it closes", async
 })
 
 it("steps with D too, unless another control has the key, and takes a site's words", async () => {
-  const { render } = mount(
+  const { render } = await mount(
     <Site>
       <ThemeMenu />
     </Site>

@@ -13,7 +13,7 @@ const steps = () => [...document.querySelectorAll("nav li")]
 const here = () => document.querySelector('nav [aria-current="location"]')
 
 it("lists the steps to a page, the last one where the reader is", async () => {
-  mount(
+  await mount(
     <Docs>
       <Breadcrumb crumbs={TRAIL} />
     </Docs>
@@ -34,7 +34,7 @@ it("lists the steps to a page, the last one where the reader is", async () => {
 })
 
 it("draws an arrow between two steps and none before the first", async () => {
-  mount(
+  await mount(
     <Docs>
       <Breadcrumb crumbs={TRAIL} />
     </Docs>
@@ -62,7 +62,7 @@ it("draws an arrow between two steps and none before the first", async () => {
 })
 
 it("says a page in its tab alone is there, and keeps the tab's link", async () => {
-  mount(
+  await mount(
     <Docs>
       <Breadcrumb crumbs={[TRAIL[0]!]} />
     </Docs>
@@ -74,7 +74,7 @@ it("says a page in its tab alone is there, and keeps the tab's link", async () =
 })
 
 it("is readable on the page by day and by night", async () => {
-  mount(
+  await mount(
     <Docs>
       <Breadcrumb crumbs={TRAIL} />
     </Docs>
@@ -93,7 +93,7 @@ it("is readable on the page by day and by night", async () => {
 })
 
 it("takes a site's own name for the landmark and its place, and draws nothing with no steps", async () => {
-  const { render } = mount(
+  const { render } = await mount(
     <Docs>
       <Breadcrumb crumbs={TRAIL} label="You are here" sx={own} />
     </Docs>

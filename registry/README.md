@@ -61,6 +61,21 @@ item is written in it as a site will have it.
 The docs packages an item imports are this folder's `peerDependencies`: the least release an
 installed item runs on, which the release raises with the packages' own version.
 
+## Tests
+
+The items are tested in Chromium on the dev server, which compiles a module when the page first
+asks for it. Two things follow, and each has failed a run in CI and passed on a faster machine:
+
+- **A test waits for its styles**: `await mount(…)` (`test/page.tsx`) resolves once the page's
+  stylesheet holds the rules of every module the test imported (`waitForStyles`). A caller that
+  does not await it is a lint error.
+- **A test that answers `fetch` answers its own addresses alone** and passes the rest on: the
+  page's stylesheet fetches itself again when another module is compiled, and a made-up answer
+  would replace every style.
+
+To run them as CI's four cores do, with nothing cached:
+`rm -rf registry/node_modules/.vite && taskset -c 0-3 vp run test`.
+
 ## Checks
 
 ```bash

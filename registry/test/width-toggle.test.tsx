@@ -12,7 +12,7 @@ const pressed = () => toggles().map((each) => each.getAttribute("aria-pressed"))
 
 it("shows where the column has room to give, and not below", async () => {
   await page.viewport(1024, 700)
-  mount(<WidthToggle />)
+  await mount(<WidthToggle />)
   await expect.poll(() => toggles().length).toBe(1)
   expect(getComputedStyle(toggles()[0]!).display).toBe("none")
 
@@ -29,7 +29,7 @@ it("shows where the column has room to give, and not below", async () => {
 
 it("stays pressed while the page is wide, keeps the choice, and shows it", async () => {
   await page.viewport(1440, 700)
-  mount(<WidthToggle />)
+  await mount(<WidthToggle />)
   await expect.poll(pressed).toEqual(["false"])
   const [toggle] = toggles()
   const off = getComputedStyle(toggle!).backgroundColor
@@ -50,7 +50,7 @@ it("stays pressed while the page is wide, keeps the choice, and shows it", async
 
 it("is one choice for every control on the page, and is pressed from the keyboard", async () => {
   await page.viewport(1440, 700)
-  mount(
+  await mount(
     <>
       <WidthToggle />
       <WidthToggle label="Wide page" sx={own} />
