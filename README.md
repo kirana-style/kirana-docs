@@ -49,12 +49,27 @@ Then add the frame, which brings its parts and `@kirana-docs/react` with it:
 npx kirana-style ui add @kirana-docs/layout @kirana-docs/page
 ```
 
-What a page's Markdown is drawn as comes the same way: `@kirana-docs/prose` (headings that link
-to themselves, text, lists, tables, numbered steps), `@kirana-docs/callout` and
-`@kirana-docs/code-block` (a file under its name, commands in a terminal's window, a rule's two
-sides) and `@kirana-docs/markdown-tabs` (a block whose headings are tabs, the open one in the
-address). Each has a map of components, and some a map of directives, that go to `DocsDocument`
-together, with your own in place of any of them:
+What a page's Markdown is drawn as comes the same way, an item for each thing a page may hold:
+
+- `@kirana-docs/prose`: headings that link to themselves, text, lists, tables, numbered steps;
+- `@kirana-docs/callout`: a note, a tip, a warning;
+- `@kirana-docs/code-block`: a file under its name, commands in a terminal's window, a rule's
+  two sides;
+- `@kirana-docs/editor-window`: code in an editor's window, with a hint after a line;
+- `@kirana-docs/markdown-tabs`: a block whose headings are tabs, the open one in the address;
+- `@kirana-docs/install-tabs`: one install line as the command of each package manager, the
+  reader's own remembered;
+- `@kirana-docs/section-cards`, `@kirana-docs/components-list`: a section's pages as cards or
+  as a list of links;
+- `@kirana-docs/figure`: a picture with its caption, a file for the day and one for the night.
+
+For a component library's docs there is a group of its own: `@kirana-docs/preview` (an item
+live in a frame, in the reader's framework and base), `@kirana-docs/props-table` and
+`@kirana-docs/anatomy`. Installation, a component's code and the components' table are being
+built.
+
+Each item has a map of components or of directives, and they go to `DocsDocument` together, with
+your own in place of any of them:
 
 ```tsx
 <DocsDocument
