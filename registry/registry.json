@@ -632,8 +632,8 @@
       "name": "anatomy",
       "type": "component",
       "title": "Anatomy",
-      "description": "A component's parts as frames, each inside the part that holds it, so the picture is the markup; a part that draws no element has a dashed frame.",
-      "version": "0.1.0",
+      "description": "A component's parts as an outline, a row each, indented under the part that holds it; a part that draws no element has its name in a dashed pill.",
+      "version": "0.2.0",
       "styles": ["src/components/docs/anatomy.styles.ts"],
       "frameworks": {
         "react": {
