@@ -55,6 +55,10 @@
     "version": "0.1.0",
     "files": "sha256-MjxVu8VuBT8/NufURTs9u7PyT6UGfolGW316Ul+XGDY="
   },
+  "preview": {
+    "version": "0.1.0",
+    "files": "sha256-n9HIf3xs3IsLjlHrGRsVZEfSxV5YLAWPl+/jxKvOilE="
+  },
   "callout": {
     "version": "0.1.0",
     "files": "sha256-ULcvhlKlBgimx639wuf5fZY63ubeywkibm2nJX/P/Z4="

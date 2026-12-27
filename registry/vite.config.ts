@@ -39,6 +39,7 @@ export default defineConfig({
             "react/jsx-dev-runtime",
             "react-dom",
             "react-dom/client",
+            "react-dom/server",
             "@kirana-ui/react/button",
             "@kirana-ui/react/collapsible",
             "@kirana-ui/react/command",
