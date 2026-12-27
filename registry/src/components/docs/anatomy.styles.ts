@@ -4,6 +4,7 @@ import {
   breakpoint,
   fontFamily,
   fontSize,
+  fontWeight,
   lineHeight,
   space,
 } from "@/lib/kirana/scales"
@@ -22,52 +23,83 @@ export const anatomy = {
     borderRadius: radius.xl,
     backgroundColor: theme.background,
   }),
-  stack: css({
-    display: "flex",
-    flexDirection: "column",
-    gap: space[2],
+  // The outline: a row to a part, the parts written inside it indented under it. It is never
+  // narrower than its longest row: the figure scrolls before a name is cut.
+  outline: css({
+    minWidth: "max-content",
     marginBlock: "0",
     marginInline: "0",
     paddingBlock: "0",
     paddingInline: "0",
     listStyleType: "none",
   }),
-  // A part is a frame, and the parts written inside it are frames inside it. It is never
-  // narrower than what it holds: the figure scrolls before a name is cut.
-  part: css({
-    display: "flex",
-    flexDirection: "column",
-    gap: space[2],
-    minWidth: "max-content",
-    paddingBlock: space[2],
-    paddingInline: space[3],
-    borderWidth: "1px",
-    borderColor: theme.border,
-    borderRadius: radius.lg,
+  branch: css({
+    marginBlock: "0",
+    marginInlineStart: space["1.5"],
+    marginInlineEnd: "0",
+    paddingBlock: "0",
+    paddingInlineStart: space[4],
+    paddingInlineEnd: "0",
+    listStyleType: "none",
   }),
-  // A part that draws no element of its own: it is in the code, not in the page.
-  ghost: css({ borderStyle: "dashed" }),
+  row: css({ position: "relative" }),
+  // A row inside another: a guide down from the part that holds it, and a tick across to its
+  // name. The last of its siblings ends the guide at its tick.
+  nested: css({
+    "::before": {
+      content: '""',
+      position: "absolute",
+      insetBlockStart: "0.875rem",
+      insetInlineStart: "-1rem",
+      width: "0.625rem",
+      borderBlockStartWidth: "1px",
+      borderBlockStartStyle: "solid",
+      borderBlockStartColor: theme.border,
+    },
+    "::after": {
+      content: '""',
+      position: "absolute",
+      insetBlockStart: "0",
+      insetBlockEnd: { base: "0", ":last-child": "auto" },
+      height: { ":last-child": "0.875rem" },
+      insetInlineStart: "-1rem",
+      borderInlineStartWidth: "1px",
+      borderInlineStartStyle: "solid",
+      borderInlineStartColor: theme.border,
+    },
+  }),
   head: css({
     display: "flex",
-    alignItems: "baseline",
-    flexWrap: "wrap",
-    columnGap: space[2],
+    alignItems: "center",
+    gap: space["1.5"],
+    minHeight: "1.75rem",
+    whiteSpace: "nowrap",
   }),
   label: css({
     fontFamily: fontFamily.mono,
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
+    fontWeight: fontWeight.medium,
     color: theme.foreground,
   }),
-  // What is true of a part, each note apart from the next by a dot.
+  // A part that draws no element of its own: it is in the code, not in the page, and its name
+  // is in a dashed pill.
+  ghost: css({
+    paddingBlock: "0.0625rem",
+    paddingInline: space["1.5"],
+    borderWidth: "1px",
+    borderStyle: "dashed",
+    borderColor: `color-mix(in oklab, ${theme.mutedForeground} 70%, transparent)`,
+    borderRadius: radius.full,
+  }),
+  // What is true of a part, each note a small pill after its name.
   note: css({
-    fontSize: fontSize.xs,
-    lineHeight: lineHeight.xs,
+    paddingInline: space["1.5"],
+    borderRadius: radius.full,
+    boxShadow: `inset 0 0 0 1px ${theme.border}`,
+    fontSize: "0.6875rem",
+    lineHeight: "1.125rem",
     color: theme.mutedForeground,
-    "::before": {
-      content: { base: "none", ":is(span + span)": '"·"' },
-      marginInlineEnd: space[2],
-    },
   }),
   caption: css({
     marginBlockStart: space[4],
@@ -83,16 +115,16 @@ export const anatomy = {
   }),
   chip: css({
     paddingBlock: space[1],
-    paddingInline: space[2],
+    paddingInline: space["2.5"],
     borderWidth: "1px",
     borderColor: theme.border,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     fontFamily: fontFamily.mono,
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
     color: theme.foreground,
   }),
-  // What could not be read, said where the picture is.
+  // What could not be read, said where the outline is.
   problem: css({
     marginBlock: space[6],
     fontSize: fontSize.sm,

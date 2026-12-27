@@ -1,10 +1,11 @@
 /**
  * `<!-- ::anatomy tree="Dialog.Root|no element[Dialog.Trigger,Dialog.Portal[…]]" -->`: a
- * component's parts as frames, each inside the part that holds it, so the picture is the markup.
- * The tree is `Label|note[child,child]`, a note saying what is true of the part ("optional",
- * "once for each"), several apart by ` · `; a part whose note starts "no element" has a dashed
- * frame. `rest` lists the parts the picture does not hold, so none is left out. A tree whose
- * brackets do not match is said on the page.
+ * component's parts as an outline, a row each, indented under the part that holds it, so the
+ * outline is the markup. The tree is `Label|note[child,child]`, a note saying what is true of the
+ * part ("optional", "once for each"), several apart by ` · `, each a small pill after the name; a
+ * part whose note starts "no element" has its name in a dashed pill. `rest` lists the parts the
+ * outline does not hold, so none is left out. A tree whose brackets do not match is said on the
+ * page.
  */
 import type { Directives } from "@kirana-docs/react/document"
 import { codeSpans, readAnatomy, readRest } from "@kirana-docs/react/reference"
@@ -13,38 +14,46 @@ import type { Sx } from "@kirana-style/core"
 
 import { anatomy } from "./anatomy.styles"
 
-/** The picture's words, for a site in another language. */
+/** The outline's words, for a site in another language. */
 const WORDS = {
   label: "Anatomy",
   caption:
-    "Each frame is a part, written inside the part whose frame is around it. A dashed frame is a part that draws no element of its own.",
-  rest: "Parts this picture does not hold:",
+    "Each row is a part, written inside the part it is indented under. A dashed name is a part that draws no element of its own.",
+  rest: "Parts this outline does not hold:",
   problem: "The anatomy could not be read whole.",
 }
 
-function Frame({ part }: { part: AnatomyPart }) {
+function Row({ part, nested }: { part: AnatomyPart; nested: boolean }) {
   return (
-    <li sx={[anatomy.part, part.element ? null : anatomy.ghost]}>
+    <li sx={[anatomy.row, nested ? anatomy.nested : null]}>
       <span sx={anatomy.head}>
-        <code sx={anatomy.label}>{part.label}</code>
+        <code sx={[anatomy.label, part.element ? null : anatomy.ghost]}>
+          {part.label}
+        </code>
         {part.notes.map((note) => (
           <span key={note} sx={anatomy.note}>
             {note}
           </span>
         ))}
       </span>
-      {part.parts.length > 0 ? <Frames parts={part.parts} /> : null}
+      {part.parts.length > 0 ? <Rows parts={part.parts} nested /> : null}
     </li>
   )
 }
 
 // A list without its markers is still a list to a screen reader: the role says so to the
 // browsers that would drop it with the markers.
-function Frames({ parts }: { parts: readonly AnatomyPart[] }) {
+function Rows({
+  parts,
+  nested,
+}: {
+  parts: readonly AnatomyPart[]
+  nested: boolean
+}) {
   return (
-    <ul sx={anatomy.stack} role="list">
+    <ul sx={nested ? anatomy.branch : anatomy.outline} role="list">
       {parts.map((part, at) => (
-        <Frame key={`${part.label}-${at}`} part={part} />
+        <Row key={`${part.label}-${at}`} part={part} nested={nested} />
       ))}
     </ul>
   )
@@ -58,9 +67,9 @@ export function Anatomy({
 }: {
   /** The parts, as the directive carries them. */
   tree?: string
-  /** The parts the picture does not hold, apart by commas. */
+  /** The parts the outline does not hold, apart by commas. */
   rest?: string
-  /** The picture's words, each in place of the default's. */
+  /** The outline's words, each in place of the default's. */
   words?: Partial<typeof WORDS>
   sx?: Sx
 }) {
@@ -89,7 +98,7 @@ export function Anatomy({
           sx={[anatomy.figure, problem ? anatomy.afterProblem : null, sx]}
           aria-label={said.label}
         >
-          <Frames parts={parts} />
+          <Rows parts={parts} nested={false} />
           <figcaption sx={anatomy.caption}>
             {said.caption}
             {others.length > 0 ? ` ${said.rest}` : null}
@@ -109,5 +118,5 @@ export function Anatomy({
   )
 }
 
-/** The picture's directive, for `DocsDocument` beside the prose's. */
+/** The outline's directive, for `DocsDocument` beside the prose's. */
 export const anatomyDirectives: Directives = { anatomy: Anatomy }
