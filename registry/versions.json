@@ -34,5 +34,13 @@
   "sidebar": {
     "version": "0.1.0",
     "files": "sha256-sk3yK5xU7YgiXRxGNHEfMpzd4wT7FZdf+Qf0TnAdcG0="
+  },
+  "section-tabs": {
+    "version": "0.1.0",
+    "files": "sha256-Ftbc2+sq68dd2C9jPiHCG1HotZYxGnoh2kBP4Acr9jU="
+  },
+  "section-switcher": {
+    "version": "0.1.0",
+    "files": "sha256-kNqTp+aenvbe5JcVx6Wi2cnfZVDk6cGkmGH9FNuC54k="
   }
 }

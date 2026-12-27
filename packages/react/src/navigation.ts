@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import type { PointerEvent, RefCallback, RefObject } from "react"
 import { isBranch } from "@kirana-docs/core/types"
 
@@ -18,6 +18,12 @@ import type {
 export type DocsTab = {
   readonly id: string
   readonly sections: readonly string[]
+}
+
+/** A tab as a frame draws it: named, and linked to its own address, its first page. */
+export type LinkedTab = DocsTab & {
+  readonly label: string
+  readonly href: string
 }
 
 /**
@@ -54,10 +60,7 @@ export type Crumb = { readonly label: string; readonly href?: string }
  */
 export function trailOf(
   nav: readonly NavGroup[],
-  tabs: readonly (DocsTab & {
-    readonly label: string
-    readonly href: string
-  })[],
+  tabs: readonly LinkedTab[],
   section: string | undefined
 ): Crumb[] {
   const tab = tabFor(tabs, section)
@@ -193,6 +196,65 @@ export function useRowPlate<
       ),
     onPointerLeave: () => over(undefined),
   }
+}
+
+/**
+ * A plate under the active tab of a row that slides over from the tab it was under. Each tab
+ * draws its own plate, so a page written on a server has it in place; the frame puts `row` on the
+ * element that holds the tabs and `plate` on the active tab's plate, which fills its tab
+ * (`position: absolute; inset: 0`).
+ *
+ * When `active` changes, the new plate is put back over the old one's box, with `translate` and
+ * its right edge, and then let go: the plate's own transition of `translate` and `right` takes it
+ * to its place, in the time and with the curve its styles give, and at once where they give
+ * none (a reader who asked for less motion). The first plate, and one after a page with no
+ * active tab, is drawn where it stands.
+ */
+export function useTabPlate<
+  Row extends HTMLElement = HTMLElement,
+  Plate extends HTMLElement = HTMLElement,
+>(
+  active: string | undefined
+): {
+  readonly row: RefObject<Row | null>
+  readonly plate: RefObject<Plate | null>
+} {
+  const row = useRef<Row>(null)
+  const plate = useRef<Plate>(null)
+  const last = useRef<{ left: number; width: number } | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    const frame = row.current
+    const element = plate.current
+    if (!frame || !element) {
+      last.current = undefined
+      return
+    }
+    const box = {
+      // From the row's own start, so a row scrolled since the last move still measures true.
+      left:
+        element.getBoundingClientRect().left -
+        frame.getBoundingClientRect().left +
+        frame.scrollLeft,
+      width: element.offsetWidth,
+    }
+    const from = last.current
+    last.current = box
+    // The same box: the same tab again, with nowhere to come from.
+    if (!from || `${from.left} ${from.width}` === `${box.left} ${box.width}`)
+      return
+    const { style } = element
+    style.transition = "none"
+    style.translate = `${from.left - box.left}px 0`
+    style.right = `${box.width - from.width}px`
+    // Drawn at the old place before its transition takes it to the new one.
+    element.getBoundingClientRect()
+    style.transition = ""
+    style.translate = ""
+    style.right = ""
+  }, [active])
+
+  return { row, plate }
 }
 
 /**

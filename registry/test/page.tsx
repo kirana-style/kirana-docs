@@ -81,9 +81,20 @@ export function contrast(
   return (Math.max(text, page) + 0.05) / (Math.min(text, page) + 0.05)
 }
 
-/** A router's link, as an app hands one to the provider: a plain anchor that takes `sx`. */
-const Link: LinkComponent = ({ href, sx, children, ...rest }) => (
-  <a {...rest} href={href} sx={sx}>
+/**
+ * A router's link, as an app hands one to the provider: an anchor that takes `sx`, and follows a
+ * press without a page load, which would here leave the test's own page.
+ */
+const Link: LinkComponent = ({ href, sx, children, onClick, ...rest }) => (
+  <a
+    {...rest}
+    href={href}
+    onClick={(event) => {
+      onClick?.(event)
+      event.preventDefault()
+    }}
+    sx={sx}
+  >
     {children}
   </a>
 )

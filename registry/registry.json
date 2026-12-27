@@ -213,6 +213,50 @@
           }
         }
       }
+    },
+    {
+      "name": "section-tabs",
+      "type": "component",
+      "title": "Section tabs",
+      "description": "The docs' sections as a row of tabs, with a plate under the one a reader is in that slides from tab to tab.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/section-tabs.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/section-tabs.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/section-tabs.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/section-tabs.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/section-tabs.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "section-switcher",
+      "type": "component",
+      "title": "Section switcher",
+      "description": "The docs' sections where a row of tabs has no room: the one a reader is in, opening the others as a menu.",
+      "version": "0.1.0",
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/section-switcher.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/section-switcher.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/section-switcher.tsx"]
+          }
+        }
+      }
     }
   ]
 }
