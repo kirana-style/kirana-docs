@@ -608,6 +608,27 @@
       }
     },
     {
+      "name": "components-matrix",
+      "type": "component",
+      "title": "Components matrix",
+      "description": "Where each component of a library is: a table read one framework at a time, a tick a component's page on a base, and an overview of every framework at once.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/components-matrix.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/components-matrix.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/components-matrix.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/components-matrix.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "anatomy",
       "type": "component",
       "title": "Anatomy",

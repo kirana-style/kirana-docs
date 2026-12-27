@@ -107,6 +107,10 @@
     "version": "0.1.0",
     "files": "sha256-O70VYqFqinReF24LsRl/7aYVQ3qSP9BNQchahGVa7us="
   },
+  "components-matrix": {
+    "version": "0.1.0",
+    "files": "sha256-bcKmN69H5cBMCCcbZUkN1YIgUR7Yj6I7zVhVdyM4z9c="
+  },
   "anatomy": {
     "version": "0.1.0",
     "files": "sha256-8XgKckeOohJhhVdEQoW4fjaB3AhX3khdgkWtyCkjLXQ="
