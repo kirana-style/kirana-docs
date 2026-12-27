@@ -1,6 +1,6 @@
 /**
- * The pages before and after this one, in the navigation's order: as two cards under an article
- * (`Pager`), and as two arrows for a page's tools (`PagerArrows`). Which pages those are is the
+ * The pages before and after this one, in the navigation's order: as two cards side by side under
+ * an article (`Pager`), and as two arrows for a page's tools (`PagerArrows`). Which pages those are is the
  * engine's (`neighbours`); this file is the markup and the styles.
  */
 import type { PageMeta } from "@kirana-docs/core/types"
@@ -20,7 +20,8 @@ type Neighbours = {
   nextLabel?: string
 }
 
-function Back() {
+/** `small`: the arrow beside a card's label on a narrow screen, where the card has no tile. */
+function Back({ small = false }: { small?: boolean }) {
   return (
     <IconPlaceholder
       lucide="ArrowLeftIcon"
@@ -29,12 +30,12 @@ function Back() {
       phosphor="ArrowLeftIcon"
       remixicon="RiArrowLeftLine"
       aria-hidden="true"
-      {...styleProps(pager.icon)}
+      {...styleProps(small ? pager.small : pager.icon)}
     />
   )
 }
 
-function Forward() {
+function Forward({ small = false }: { small?: boolean }) {
   return (
     <IconPlaceholder
       lucide="ArrowRightIcon"
@@ -43,7 +44,7 @@ function Forward() {
       phosphor="ArrowRightIcon"
       remixicon="RiArrowRightLine"
       aria-hidden="true"
-      {...styleProps(pager.icon)}
+      {...styleProps(small ? pager.small : pager.icon)}
     />
   )
 }
@@ -75,7 +76,10 @@ export function Pager({
             <Back />
           </span>
           <span sx={pager.copy}>
-            <span sx={pager.label}>{previousLabel}</span>
+            <span sx={pager.label}>
+              <Back small />
+              {previousLabel}
+            </span>
             <span sx={pager.title}>{previous.title}</span>
           </span>
         </Link>
@@ -83,7 +87,10 @@ export function Pager({
       {next ? (
         <Link href={next.href} sx={[pager.link, pager.next]}>
           <span sx={pager.copy}>
-            <span sx={pager.label}>{nextLabel}</span>
+            <span sx={[pager.label, pager.labelEnd]}>
+              {nextLabel}
+              <Forward small />
+            </span>
             <span sx={pager.title}>{next.title}</span>
           </span>
           <span sx={[pager.tile, tileSx]} aria-hidden="true">

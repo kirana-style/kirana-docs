@@ -8,8 +8,8 @@
     "files": "sha256-XHCNnvKzXd54KqC6/wDA8yngFs89bqoCwHVcuasW8Mw="
   },
   "pager": {
-    "version": "0.1.0",
-    "files": "sha256-rlaCQvG2t/2p1mjhkZtV2uVKF1MhYbXAkaRk7qWnt5Y="
+    "version": "0.1.1",
+    "files": "sha256-84KmAKd4Fo6JpLbqqqOfkKoIEa6GdOrxNLdFLCvcxAw="
   },
   "theme-toggle": {
     "version": "0.1.0",
@@ -42,5 +42,13 @@
   "section-switcher": {
     "version": "0.1.0",
     "files": "sha256-kNqTp+aenvbe5JcVx6Wi2cnfZVDk6cGkmGH9FNuC54k="
+  },
+  "chrome": {
+    "version": "0.1.0",
+    "files": "sha256-/DW53isEoz+4o/XrByA66BpKeVxAtmFCfHb+kFH5X34="
+  },
+  "page": {
+    "version": "0.1.0",
+    "files": "sha256-Mo1V/t9Nb8Yv3sGkAjPWwB+bd8jfartRVJDBaQXD8gk="
   }
 }
