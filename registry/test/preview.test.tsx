@@ -1,16 +1,24 @@
 import type { ReactNode } from "react"
 import { renderToString } from "react-dom/server"
+import { highlightCss } from "@kirana-docs/core/highlight-css"
 import { extensions } from "@kirana-docs/core/markdown"
 import { ComponentDocsProvider } from "@kirana-docs/react/components"
 import type { ComponentDocsConfig } from "@kirana-docs/react/components"
 import { DocsDocument } from "@kirana-docs/react/document"
 import { parseMarkdown } from "@tanstack/markdown/parser"
-import { afterEach, beforeEach, expect, it } from "vite-plus/test"
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
 import { Preview, previewDirectives } from "@/components/docs/preview"
 import { proseComponents, proseDirectives } from "@/components/docs/prose"
-import { Docs, contrast, mount, styled } from "./page.tsx"
+import { Docs, contrast, mount, styled, touchSize } from "./page.tsx"
 
 /** A page of the site that shows one item alone: here a page of a line, by its address. */
 const previewSrc = (item: string, combination?: string) =>
@@ -476,5 +484,379 @@ it("fits a phone, and is readable by day and by night", async () => {
           message: `${scheme}: ${element.textContent}`,
         })
         .toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+// The engine's stylesheet, which a site's content step writes to a file it loads: a demo's code
+// is coloured by it, as a page's own is.
+beforeAll(() => {
+  const sheet = document.createElement("style")
+  sheet.textContent = highlightCss()
+  document.head.append(sheet)
+})
+
+const demoCode = (item: string) => `/r/demos/${item}.json`
+
+/**
+ * The site answering for its demos' code: each address has the document the test gives it, a
+ * status, or a promise the test settles. Every other address is fetched for real: the page's
+ * stylesheet fetches itself again, and an answer made up for it would replace every style.
+ */
+function serving(answers: Record<string, unknown>) {
+  const real = window.fetch.bind(window)
+  return vi.spyOn(window, "fetch").mockImplementation((input, init) => {
+    if (typeof input !== "string" || !(input in answers))
+      return real(input, init)
+    const answer = answers[input]
+    if (answer instanceof Promise) return answer as Promise<Response>
+    if (typeof answer === "number")
+      return Promise.resolve(new Response("Not found", { status: answer }))
+    return Promise.resolve(new Response(JSON.stringify(answer)))
+  })
+}
+
+const LONG = [
+  'import { Button } from "@/components/ui/button"',
+  "",
+  "// A button, in each of its sizes.",
+  "export function ButtonDemo() {",
+  ...Array.from(
+    { length: 24 },
+    (_, index) => `  const size${index} = ${index}`
+  ),
+  "  return <Button>Save</Button>",
+  "}",
+]
+const BUTTON = {
+  "react/base": LONG.join("\n"),
+  "react/aria": { same: "react/base" },
+  "vue/reka": "<template>\n  <Button>Save</Button>\n</template>",
+}
+
+/** The code's panel under a frame, and what stands on it. */
+const panels = () =>
+  all("figure pre").map((pre) => pre.parentElement!.parentElement!)
+const shows = () =>
+  all<HTMLButtonElement>("figure button").filter(
+    (button) => button.textContent === "View code"
+  )
+const named = (label: string) =>
+  document.querySelector<HTMLElement>(`figure [aria-label="${label}"]`)
+
+it("shows a demo's first lines under its frame, and all of it when asked", async () => {
+  await browser.viewport(1280, 800)
+  const written = vi
+    .spyOn(navigator.clipboard, "writeText")
+    .mockResolvedValue(undefined)
+  serving({ "/r/demos/button-demo.json": BUTTON })
+  await mount(
+    <Written
+      value={{ demoCode }}
+      lines={[
+        '<!-- ::preview item="button-demo" height="240" -->',
+        "",
+        "After.",
+      ]}
+    />
+  )
+  await expect.poll(() => shows()[0]?.disabled).toBe(false)
+  const [panel] = panels()
+  const pre = panel!.querySelector("pre")!
+  // Three lines of it, in the room the panel had before they came.
+  expect(pre.textContent).toBe(LONG.slice(0, 3).join("\n"))
+  expect(Math.round(box(panel!).height)).toBe(91)
+  expect(panel!.getAttribute("aria-busy")).toBe("false")
+  // Under the frame, in the frame's own box and on its ground, a line between them.
+  const framing = frames()[0]!.parentElement!.parentElement!
+  expect(panel!.parentElement).toBe(framing)
+  expect(box(panel!).top).toBe(box(frames()[0]!).bottom)
+  expect(style(panel!).borderTopWidth).toBe("1px")
+  expect(style(panel!).borderTopStyle).toBe("solid")
+  // Coloured as a page's own code is, once the highlighter is there.
+  await expect
+    .poll(() => pre.querySelector(".th-keyword")?.textContent)
+    .toBe("import")
+  expect(pre.getAttribute("data-slot")).toBe("code-block-source")
+  expect(pre.hasAttribute("data-line-numbers")).toBe(false)
+
+  const show = shows()[0]!
+  expect(show.getAttribute("aria-expanded")).toBe("false")
+  // The button is in the panel's middle, over the lines.
+  expect(
+    Math.abs(
+      box(show).left +
+        box(show).width / 2 -
+        (box(panel!).left + box(panel!).width / 2)
+    )
+  ).toBeLessThan(2)
+  expect(
+    Math.abs(
+      box(show).top +
+        box(show).height / 2 -
+        (box(panel!).top + box(panel!).height / 2)
+    )
+  ).toBeLessThan(2)
+  expect(named("Hide code")).toBeNull()
+  expect(named("Copy code")).toBeNull()
+
+  await userEvent.click(show)
+  await expect.poll(() => pre.textContent).toBe(LONG.join("\n"))
+  expect(shows()).toHaveLength(0)
+  // All of it scrolls in a room of its own: the page gets no longer than that.
+  const room = pre.parentElement!
+  expect(box(room).height).toBe(288)
+  expect(room.scrollHeight).toBeGreaterThan(600)
+  expect(style(room).overflowY).toBe("auto")
+  // The focus is on the button that folds it again: the one pressed is gone.
+  const hide = named("Hide code")!
+  expect(document.activeElement).toBe(hide)
+  expect(hide.getAttribute("aria-expanded")).toBe("true")
+  expect(hide.querySelector("svg")!.childElementCount).toBeGreaterThan(0)
+
+  await userEvent.click(named("Copy code")!)
+  await expect.poll(() => written.mock.calls.at(-1)?.[0]).toBe(LONG.join("\n"))
+
+  await userEvent.click(hide)
+  await expect.poll(() => pre.textContent).toBe(LONG.slice(0, 3).join("\n"))
+  expect(Math.round(box(panel!).height)).toBe(91)
+  expect(document.activeElement).toBe(shows()[0])
+})
+
+it("keeps the code's room while it is on the way, and says so", async () => {
+  let answer!: (response: Response) => void
+  serving({
+    "/r/demos/slow.json": new Promise<Response>((resolve) => {
+      answer = resolve
+    }),
+  })
+  await mount(
+    <Written
+      value={{ demoCode }}
+      lines={['<!-- ::preview item="slow" -->', "", "After."]}
+    />
+  )
+  const [panel] = panels()
+  expect(panel!.getAttribute("aria-busy")).toBe("true")
+  expect(shows()[0]!.disabled).toBe(true)
+  expect(Math.round(box(panel!).height)).toBe(91)
+  const after = all("article p").at(-1)!
+  const top = box(after).top
+  // The page's first paint did not take the focus for it.
+  expect(document.activeElement).toBe(document.body)
+
+  answer(new Response(JSON.stringify({ "react/base": "const a = 1" })))
+  await expect.poll(() => shows()[0]!.disabled).toBe(false)
+  expect(panel!.getAttribute("aria-busy")).toBe("false")
+  expect(panel!.querySelector("pre")!.textContent).toBe("const a = 1")
+  // Nothing under it moved.
+  expect(box(after).top).toBe(top)
+})
+
+it("has the code's room on a page made ahead, with nothing to open yet", () => {
+  const made = renderToString(
+    <Site value={{ demoCode }}>
+      <Preview item="button-demo" />
+    </Site>
+  )
+  // The button is there and waits for the code; the link waits for the frame's address.
+  expect(made).toContain("View code")
+  expect(made).toContain("disabled")
+  expect(made).toContain('aria-busy="true"')
+  expect(made).not.toContain("Open the preview alone")
+})
+
+it("has no code where there is none to show", async () => {
+  const fetched = serving({
+    "/r/demos/gone.json": 404,
+    "/r/demos/other.json": { "vue/reka": "<template />" },
+    "/r/demos/hidden.json": BUTTON,
+    "/r/demos/dashboard.json": BUTTON,
+  })
+  const asked = (item: string) =>
+    fetched.mock.calls.some(([input]) => input === demoCode(item))
+  await mount(
+    <Written
+      value={{ demoCode }}
+      lines={[
+        '<!-- ::preview item="gone" -->',
+        "",
+        '<!-- ::preview item="other" -->',
+        "",
+        '<!-- ::preview item="hidden" code="false" -->',
+        "",
+        '<!-- ::preview item="dashboard" block="true" -->',
+      ]}
+    />
+  )
+  // A site that did not answer, and a demo with no code in the combination shown: no panel.
+  await expect.poll(panels).toHaveLength(0)
+  expect(asked("gone")).toBe(true)
+  expect(asked("other")).toBe(true)
+  // An embed that asks for none, and a whole page, ask the site for nothing.
+  expect(asked("hidden")).toBe(false)
+  expect(asked("dashboard")).toBe(false)
+  expect(frames()).toHaveLength(4)
+  // Each frame's box is the frame alone again.
+  const framing = frames()[0]!.parentElement!.parentElement!
+  expect(box(framing).height).toBe(362)
+})
+
+it("shows the code of the combination the frame shows", async () => {
+  await browser.viewport(1280, 800)
+  const fetched = serving({ "/r/demos/button-demo.json": BUTTON })
+  await mount(
+    <Written
+      value={{ demoCode }}
+      lines={[
+        '<!-- ::preview item="button-demo" combinations="react/base,react/aria,vue/reka" -->',
+      ]}
+    />
+  )
+  await expect.poll(() => shows()[0]?.disabled).toBe(false)
+  const text = () => document.querySelector("figure pre")!.textContent
+  expect(text()).toBe(LONG.slice(0, 3).join("\n"))
+  expect(document.querySelector("figure pre")!.getAttribute("data-lang")).toBe(
+    "tsx"
+  )
+
+  await userEvent.click(pickers()[0]!)
+  await styled()
+  await userEvent.click(all('[role="option"]')[2]!)
+  await expect.poll(framed).toEqual(["button-demo in vue/reka"])
+  await expect
+    .poll(text)
+    .toBe("<template>\n  <Button>Save</Button>\n</template>")
+  expect(document.querySelector("figure pre")!.getAttribute("data-lang")).toBe(
+    "vue"
+  )
+  // The document holds every combination's code: it is asked for once.
+  expect(
+    fetched.mock.calls.filter(([input]) => input === demoCode("button-demo"))
+  ).toHaveLength(1)
+})
+
+it("opens the framed page alone, from the code's corner", async () => {
+  await browser.viewport(1280, 800)
+  serving({ "/r/demos/button-demo.json": BUTTON })
+  await mount(
+    <Written
+      value={{ demoCode }}
+      lines={['<!-- ::preview item="button-demo" -->']}
+    />
+  )
+  await expect.poll(() => shows()[0]?.disabled).toBe(false)
+  const alone = named(
+    "Open the preview alone, in a new tab"
+  ) as HTMLAnchorElement
+  expect(alone.href).toBe(frames()[0]!.src)
+  expect(alone.target).toBe("_blank")
+  expect(alone.rel).toBe("noreferrer")
+  expect(alone.title).toBe("Open the preview alone, in a new tab")
+  expect(alone.querySelector("svg")!.childElementCount).toBeGreaterThan(0)
+  // In the panel's far corner, and over the fade: the pointer reaches it.
+  const [panel] = panels()
+  expect(box(panel!).right - box(alone).right).toBeLessThan(12)
+  const middle = box(alone)
+  expect(
+    alone.contains(
+      document.elementFromPoint(
+        middle.left + middle.width / 2,
+        middle.top + middle.height / 2
+      )
+    )
+  ).toBe(true)
+  expect(touchSize(alone)).toEqual({ width: ["2.75rem"], height: ["2.75rem"] })
+
+  // The keyboard reaches the code's button, then the link; Enter opens the code.
+  shows()[0]!.focus()
+  await userEvent.tab()
+  expect(document.activeElement).toBe(alone)
+  await userEvent.tab({ shift: true })
+  await userEvent.keyboard("{Enter}")
+  await expect.poll(() => document.activeElement).toBe(named("Hide code"))
+  // Then the link, the fold and the copy, in the order they stand.
+  await userEvent.tab({ shift: true })
+  expect(document.activeElement).toBe(alone)
+  await userEvent.tab()
+  await userEvent.tab()
+  expect(document.activeElement).toBe(named("Copy code"))
+})
+
+it("says the code's words in a site's own language", async () => {
+  serving({ "/r/demos/tombol.json": { "react/base": "const a = 1" } })
+  await mount(
+    <Site value={{ demoCode }}>
+      <Preview
+        item="tombol"
+        words={{
+          code: "Lihat kode",
+          hide: "Sembunyikan kode",
+          alone: "Buka pratinjau",
+          copy: "Salin kode",
+        }}
+      />
+    </Site>
+  )
+  const show = () =>
+    all<HTMLButtonElement>("figure button").find(
+      (button) => button.textContent === "Lihat kode"
+    )
+  await expect.poll(() => show()?.disabled).toBe(false)
+  expect(named("Buka pratinjau")).not.toBeNull()
+  await userEvent.click(show()!)
+  await expect.poll(() => named("Sembunyikan kode")).not.toBeNull()
+  expect(named("Salin kode")).not.toBeNull()
+})
+
+it("keeps a demo's code inside a phone, readable by day and by night", async () => {
+  await browser.viewport(390, 800)
+  serving({
+    "/r/demos/wide.json": {
+      "react/base": [
+        'import { defineTokens } from "@kirana-style/core" // a line far longer than a phone is wide, to scroll',
+        "// One name for each decision.",
+        'export const theme = defineTokens("theme", { primary: "blue" })',
+        "const a = 1",
+      ].join("\n"),
+    },
+  })
+  await mount(
+    <Written value={{ demoCode }} lines={['<!-- ::preview item="wide" -->']} />
+  )
+  await expect.poll(() => shows()[0]?.disabled).toBe(false)
+  await expect
+    .poll(() => document.querySelector("figure pre .th-comment"))
+    .not.toBeNull()
+  expect(document.documentElement.scrollWidth).toBe(390)
+  await userEvent.click(shows()[0]!)
+  await expect.poll(() => named("Hide code")).not.toBeNull()
+  expect(document.documentElement.scrollWidth).toBe(390)
+  const [panel] = panels()
+  const room = panel!.querySelector("pre")!.parentElement!
+  expect(room.scrollWidth).toBeGreaterThan(room.clientWidth)
+  expect(box(named("Copy code")!).right).toBeLessThanOrEqual(370)
+  for (const scheme of ["light", "dark"]) {
+    document.documentElement.style.colorScheme = scheme
+    for (const element of [
+      panel!.querySelector("pre")!,
+      ...panel!.querySelectorAll("pre .th-token"),
+      named("Hide code")!,
+      named("Copy code")!,
+      named("Open the preview alone, in a new tab")!,
+    ])
+      await expect
+        .poll(() => contrast(element), {
+          message: `${scheme}: ${element.className} ${element.textContent!.slice(0, 30)}`,
+        })
+        .toBeGreaterThanOrEqual(4.5)
+  }
+  // The button that shows the code, on its own ground.
+  await userEvent.click(named("Hide code")!)
+  await expect.poll(() => shows()).toHaveLength(1)
+  for (const scheme of ["light", "dark"]) {
+    document.documentElement.style.colorScheme = scheme
+    await expect
+      .poll(() => contrast(shows()[0]!), { message: scheme })
+      .toBeGreaterThanOrEqual(4.5)
   }
 })

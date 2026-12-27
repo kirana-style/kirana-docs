@@ -56,8 +56,12 @@
     "files": "sha256-MjxVu8VuBT8/NufURTs9u7PyT6UGfolGW316Ul+XGDY="
   },
   "preview": {
+    "version": "0.2.0",
+    "files": "sha256-a0rkH1f50zMmBvy/mfRTg5LRII8Ou23BQzQN0d6MyWQ="
+  },
+  "demo-source": {
     "version": "0.1.0",
-    "files": "sha256-n9HIf3xs3IsLjlHrGRsVZEfSxV5YLAWPl+/jxKvOilE="
+    "files": "sha256-RhITH1/jRQIVP22VmEHSv6V8l1A0NAx5F8yRB/HDiZM="
   },
   "callout": {
     "version": "0.1.0",

@@ -312,8 +312,8 @@
       "name": "preview",
       "type": "component",
       "title": "Preview",
-      "description": "A component drawn live in a frame on the page, in the framework and base a reader chooses once for the whole site.",
-      "version": "0.1.0",
+      "description": "A component drawn live in a frame on the page, in the framework and base a reader chooses once for the whole site, with the demo's code under it.",
+      "version": "0.2.0",
       "styles": ["src/components/docs/preview.styles.ts"],
       "frameworks": {
         "react": {
@@ -325,6 +325,30 @@
           },
           "uisdk": {
             "files": ["src/components/docs/preview.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "demo-source",
+      "type": "component",
+      "title": "Demo source",
+      "description": "A demo's whole code as a titled block, read from where the site serves it for the reader's framework and base, or the files the demo imports, a block each.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/demo-source.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/demo-source.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/demo-source.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/demo-source.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/demo-source.tsx"]
           }
         }
       }
