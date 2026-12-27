@@ -63,13 +63,14 @@ it("writes the install command for each manager, in a terminal's window under th
       ]}
     />
   )
+  // Each tab says what its manager calls itself, not the command it is typed as.
   expect(tabs().map((tab) => tab.textContent)).toEqual([
     "npm",
     "pnpm",
-    "yarn",
-    "bun",
-    "vp",
-    "deno",
+    "Yarn",
+    "Bun",
+    "Vite+",
+    "Deno",
   ])
   expect(
     document.querySelector('[role="tablist"]')!.getAttribute("aria-label")
@@ -92,7 +93,7 @@ it("writes the install command for each manager, in a terminal's window under th
   await expect
     .poll(commands)
     .toEqual(["$ bun add @kirana-style/core\n$ bun add -d @kirana-style/vite"])
-  expect(chosen()).toBe("bun")
+  expect(chosen()).toBe("Bun")
   expect(
     document.querySelector('[role="tabpanel"]')!.getAttribute("aria-labelledby")
   ).toBe(tabs()[3]!.id)
@@ -137,7 +138,7 @@ it("shows how each manager runs, executes, creates and scripts", async () => {
       "$ deno run -A npm:create-vite-plus my-app --template react",
       "$ deno task lint\n$ deno task build",
     ])
-  for (const row of rows) expect(chosen(row)).toBe("deno")
+  for (const row of rows) expect(chosen(row)).toBe("Deno")
 })
 
 it("opens on the manager the reader chose before", async () => {
@@ -176,6 +177,7 @@ it("offers fewer managers to a project that runs with one, under a name of its o
       <InstallTabs
         packages="react"
         managers={["vp", "bun"]}
+        names={{ bun: "Bun 1.5" }}
         label="Pengelola paket"
       />
       <InstallTabs packages="react" />
@@ -183,10 +185,11 @@ it("offers fewer managers to a project that runs with one, under a name of its o
   )
   const [few, every] = all('[role="tablist"]')
   expect(few!.getAttribute("aria-label")).toBe("Pengelola paket")
-  expect(tabs(few!).map((tab) => tab.textContent)).toEqual(["vp", "bun"])
+  // A site's own name for one, and the manager's own for the other.
+  expect(tabs(few!).map((tab) => tab.textContent)).toEqual(["Vite+", "Bun 1.5"])
   // The reader's manager is not offered there: the first that is, and theirs where it is.
   await expect.poll(commands).toEqual(["$ vp add react", "$ pnpm add react"])
-  expect(chosen(few!)).toBe("vp")
+  expect(chosen(few!)).toBe("Vite+")
   expect(chosen(every!)).toBe("pnpm")
 })
 

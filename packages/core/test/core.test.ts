@@ -17,7 +17,11 @@ import {
   withoutTitle,
 } from "../src/generate.ts"
 import type { DocsConfig } from "../src/generate.ts"
-import { installLines } from "../src/package-managers.ts"
+import {
+  PACKAGE_MANAGERS,
+  PACKAGE_MANAGER_NAMES,
+  installLines,
+} from "../src/package-managers.ts"
 import { createDocuments, createPages, pageHeadings } from "../src/pages.ts"
 import { search } from "../src/search.ts"
 import { flattenNav, isBranch } from "../src/types.ts"
@@ -504,6 +508,14 @@ describe("a block for one chat runtime", () => {
     expect(
       plainRuntimes('<!-- ::start:runtime name="another" -->\nText.', runtimes)
     ).toBe("With another:\nText.")
+  })
+})
+
+describe("package managers", () => {
+  it("names every manager, the command's name where it has no other", () => {
+    expect(
+      PACKAGE_MANAGERS.map((manager) => PACKAGE_MANAGER_NAMES[manager])
+    ).toEqual(["npm", "pnpm", "Yarn", "Bun", "Vite+", "Deno"])
   })
 })
 

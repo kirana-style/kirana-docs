@@ -567,7 +567,7 @@
       "type": "component",
       "title": "Install tabs",
       "description": "The command that installs or runs a package, for the reader's package manager: a row of the managers over a terminal's window, the choice remembered across the site.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "styles": ["src/components/docs/install-tabs.styles.ts"],
       "frameworks": {
         "react": {

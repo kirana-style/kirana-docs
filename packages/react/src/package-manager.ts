@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react"
 import {
   PACKAGE_MANAGERS,
+  PACKAGE_MANAGER_NAMES,
   installLines,
 } from "@kirana-docs/core/package-managers"
 import type {
@@ -8,7 +9,7 @@ import type {
   PackageManager,
 } from "@kirana-docs/core/package-managers"
 
-export { PACKAGE_MANAGERS }
+export { PACKAGE_MANAGERS, PACKAGE_MANAGER_NAMES }
 export type { InstallRequest, PackageManager }
 
 /** Where the reader's package manager is kept, and the event that tells this page it changed. */
