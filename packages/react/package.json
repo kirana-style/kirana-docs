@@ -17,6 +17,7 @@
   "exports": {
     "./code": "./src/code.ts",
     "./components": "./src/components.tsx",
+    "./demo-code": "./src/demo-code.ts",
     "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
     "./layout": "./src/layout.ts",

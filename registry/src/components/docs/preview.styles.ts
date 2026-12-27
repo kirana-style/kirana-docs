@@ -1,7 +1,12 @@
 import { css } from "@kirana-style/core"
 
-import { fontSize, lineHeight, space } from "@/lib/kirana/scales"
-import { radius, theme } from "@/lib/kirana/tokens"
+import { duration, fontSize, lineHeight, space } from "@/lib/kirana/scales"
+import { alpha, radius, theme } from "@/lib/kirana/tokens"
+
+/** A finger's target, where the pointer is one. */
+const COARSE = "@media (pointer: coarse)"
+/** The code's lines, as the code block sets them: their size, and their height by it. */
+const LINE = "0.8125rem * 1.6"
 
 export const preview = {
   // A browser's own margins round a figure are taken off.
@@ -60,6 +65,58 @@ export const preview = {
     height: "100%",
     translate: "-50% 0",
   }),
+  // The demo's code, under the frame and on the same ground: the engine's colours are made for
+  // the page's own.
+  code: css({
+    position: "relative",
+    borderBlockStartWidth: "1px",
+    borderBlockStartColor: theme.border,
+  }),
+  // Three lines and the room round them, whether the code has come or not.
+  folded: css({
+    overflow: "hidden",
+    height: `calc(3 * ${LINE} + 2 * ${space["3.5"]})`,
+  }),
+  // All of it, scrolling both ways in a room of its own.
+  all: css({ maxHeight: "18rem", overflow: "auto", scrollbarWidth: "thin" }),
+  // The lines go out under the button that shows the rest.
+  fade: css({
+    position: "absolute",
+    inset: "0",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundImage: `linear-gradient(to top, ${theme.background}, color-mix(in oklab, ${theme.background} 55%, transparent))`,
+  }),
+  // In the code's far corner, over the fade, on ground of their own that runs to the corner: a
+  // line under them is cut there, with none of it left showing past them.
+  actions: css({
+    position: "absolute",
+    insetBlockStart: "0",
+    insetInlineEnd: "0",
+    display: "flex",
+    gap: space["0.5"],
+    padding: space["1.5"],
+    borderEndStartRadius: radius.md,
+    backgroundColor: theme.background,
+  }),
+  action: css({
+    flexShrink: 0,
+    display: "grid",
+    placeItems: "center",
+    width: space[7],
+    height: space[7],
+    minWidth: { [COARSE]: "2.75rem" },
+    minHeight: { [COARSE]: "2.75rem" },
+    borderWidth: 0,
+    borderRadius: radius.md,
+    color: { base: theme.mutedForeground, ":hover": theme.foreground },
+    backgroundColor: { base: "transparent", ":hover": alpha.muted50 },
+    cursor: "pointer",
+    transitionProperty: "color, background-color",
+    transitionDuration: duration[150],
+  }),
+  icon: css({ width: "0.875rem", height: "0.875rem" }),
   caption: css({
     marginBlockStart: space[3],
     textAlign: "center",
