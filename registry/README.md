@@ -49,6 +49,8 @@ item is written in it as a site will have it.
   (`@kirana-ui/react/command`), inside the site's dialog: the keys are then the same everywhere.
 - **A link is the app's** (`useDocs().Link`), never a plain anchor: the site's router follows it.
 - **What a finger presses is 44 px either way**, whatever its drawn size.
+- **A row of two keeps its two columns on a narrow screen** where each has a side, as the pager's
+  cards do: stacked, one hugs the start and one the end, and the pair reads as a zig-zag.
 - **An item lists the React bases it installs and type-checks on** (`kirana`, `base`, `aria`,
   `uisdk`), with the same file for each. Kirana UI's components are not the same on every base:
   React Aria's button takes no `title`, and its menu has another shape. An item drawn with such a
@@ -74,6 +76,10 @@ asks for it. Two things follow, and each has failed a run in CI and passed on a 
 - **A test waits for its styles**: `await mount(…)` (`test/page.tsx`) resolves once the page's
   stylesheet holds the rules of every module the test imported (`waitForStyles`). A caller that
   does not await it is a lint error.
+- **A test starts with the pointer out of the way and nothing in motion**: `mount` parks the
+  pointer in the page's corner, since the browser keeps it where the last test left it and what
+  is drawn there is then under it (a link in its hover colour, a card lifted), and waits for
+  what is moving to come to rest.
 - **A module a test loads later is waited for again**: `await styled()` after it arrives, as
   the search dialog does once it first opens.
 - **A test that answers `fetch` answers its own addresses alone** and passes the rest on: the

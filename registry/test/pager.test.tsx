@@ -16,6 +16,14 @@ const own = {
 const pagination = () => document.querySelector("nav")
 const links = () => [...document.querySelectorAll<HTMLElement>("a")]
 const box = (element: Element) => element.getBoundingClientRect()
+/** A card's words: its label, then the page's title. */
+function words(card: Element) {
+  const found = [
+    ...card.querySelectorAll(":scope > span:not([aria-hidden]) > span"),
+  ]
+  expect(found).toHaveLength(2)
+  return found as [Element, Element]
+}
 
 it("leads to the page before and the page after, side by side on a wide page", async () => {
   await page.viewport(1280, 800)
@@ -38,7 +46,9 @@ it("leads to the page before and the page after, side by side on a wide page", a
   expect(box(previous!).right).toBeLessThan(box(next!).left)
   expect(Math.abs(box(previous!).width - box(next!).width)).toBeLessThan(1)
   expect(getComputedStyle(next!).textAlign).toBe("end")
-  const [back, forward] = [...document.querySelectorAll("nav svg")]
+  const [back, forward] = [
+    ...document.querySelectorAll("nav span[aria-hidden] > svg"),
+  ]
   expect(box(back!).right).toBeLessThan(box(previous!).left + 60)
   expect(box(forward!).left).toBeGreaterThan(box(next!).right - 60)
   // Arrows that are drawn, and said by the words beside them alone.
@@ -49,20 +59,60 @@ it("leads to the page before and the page after, side by side on a wide page", a
   }
 })
 
-it("stacks the two on a narrow page, each the page's width", async () => {
+it("sets the two side by side on a narrow screen too, as words with a small arrow", async () => {
   await page.viewport(390, 800)
   await mount(
     <Docs>
-      <Pager previous={PREVIOUS} next={NEXT} />
+      <main style={{ padding: 20 }}>
+        <Pager
+          previous={PREVIOUS}
+          next={{
+            href: "/docs/theming",
+            title: "Theming the frame and its colours",
+          }}
+        />
+      </main>
     </Docs>
   )
-  await expect.poll(pagination).not.toBeNull()
   const [previous, next] = links()
-  expect(box(next!).top).toBeGreaterThan(box(previous!).bottom)
-  expect(box(previous!).width).toBe(box(pagination()!).width)
-  expect(document.documentElement.scrollWidth).toBe(
-    document.documentElement.clientWidth
-  )
+  // One line of two cards of one size, not one over the other.
+  expect(box(previous!).top).toBe(box(next!).top)
+  expect(box(previous!).height).toBe(box(next!).height)
+  expect(Math.abs(box(previous!).width - box(next!).width)).toBeLessThan(1)
+  expect(box(previous!).right).toBeLessThan(box(next!).left)
+  expect(box(next!).right).toBeLessThanOrEqual(370)
+  expect(document.documentElement.scrollWidth).toBe(390)
+  expect(box(previous!).height).toBeGreaterThanOrEqual(44)
+
+  // No tile where there is no room for one: a small arrow beside the label, on its own side.
+  const tiles = [...document.querySelectorAll("nav span[aria-hidden]")]
+  expect(tiles.map((tile) => getComputedStyle(tile).display)).toEqual([
+    "none",
+    "none",
+  ])
+  const [back, forward] = [
+    ...document.querySelectorAll("nav span:not([aria-hidden]) > svg"),
+  ]
+  for (const arrow of [back!, forward!]) {
+    expect(getComputedStyle(arrow).display).toBe("block")
+    expect(box(arrow).width).toBe(12)
+    expect(arrow.childElementCount).toBeGreaterThan(0)
+  }
+  expect(box(back!).left).toBeLessThan(box(previous!).left + 20)
+  expect(box(forward!).right).toBeGreaterThan(box(next!).right - 20)
+  // A long title goes onto a second line inside its card.
+  const [, title] = words(next!)
+  expect(box(title).height).toBeGreaterThan(30)
+  expect(box(title).left).toBeGreaterThanOrEqual(box(next!).left)
+  expect(box(title).right).toBeLessThanOrEqual(box(next!).right)
+
+  // With room, the tiles come back and the small arrows go.
+  await page.viewport(1280, 800)
+  await expect
+    .poll(() => tiles.map((tile) => getComputedStyle(tile).display))
+    .toEqual(["grid", "grid"])
+  expect(getComputedStyle(back!).display).toBe("none")
+  expect(getComputedStyle(forward!).display).toBe("none")
 })
 
 it("keeps the next page in the second column on a first page, and draws nothing for a lone one", async () => {
@@ -130,7 +180,7 @@ it("is reached by the keyboard in reading order, and readable by day and by nigh
 
   for (const scheme of ["light", "dark"]) {
     document.documentElement.style.colorScheme = scheme
-    for (const element of previous!.querySelectorAll("span > span > span"))
+    for (const element of words(previous!))
       expect(
         contrast(element),
         `${scheme}: ${element.textContent}`

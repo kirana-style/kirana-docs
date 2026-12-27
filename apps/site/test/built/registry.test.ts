@@ -35,12 +35,21 @@ it("answers with each item the index lists, its files as they were hashed", asyn
       name: string
       registryDependencies?: string[]
       styles?: RegistryFile[]
-      frameworks?: Record<string, Record<string, { files: RegistryFile[] }>>
+      files?: RegistryFile[]
+      frameworks?: Record<
+        string,
+        Record<
+          string,
+          { files: RegistryFile[]; registryDependencies?: string[] }
+        >
+      >
     }>(name)
     expect(response.status, name).toBe(200)
     expect(body.name).toBe(name)
+    // Its style modules, the plain files every project gets, and each base's markup.
     const files = [
       ...(body.styles ?? []),
+      ...(body.files ?? []),
       ...Object.values(body.frameworks ?? {}).flatMap((bases) =>
         Object.values(bases).flatMap((base) => base.files)
       ),
@@ -50,9 +59,19 @@ it("answers with each item the index lists, its files as they were hashed", asyn
       expect(file.hash, `${name}: ${file.path}`).toBe(
         `sha256-${createHash("sha256").update(file.content).digest("base64")}`
       )
-    // Drawn with the site's own design system: named in full, from its own registry.
-    for (const needed of body.registryDependencies ?? [])
-      expect(needed, name).toMatch(/^@kirana\//)
+    // What it needs is another of this registry's items, or one of the site's design system's,
+    // named in full so that it comes from its own registry.
+    const own = index.items.map((item) => item.name)
+    for (const needed of [
+      ...(body.registryDependencies ?? []),
+      ...Object.values(body.frameworks ?? {}).flatMap((bases) =>
+        Object.values(bases).flatMap((base) => base.registryDependencies ?? [])
+      ),
+    ])
+      expect(
+        own.includes(needed) || needed.startsWith("@kirana/"),
+        `${name} needs ${needed}`
+      ).toBe(true)
   }
 })
 

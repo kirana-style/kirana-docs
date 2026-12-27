@@ -14,6 +14,10 @@ export default defineConfig({
     coverage: {
       enabled: true,
       include: ["src/components/docs/**"],
+      // Two lengths and nothing to run: Kirana writes them into the styles that read them when
+      // it compiles, so the page never loads the module. What they come to is measured (the
+      // table of contents' place under the bar, test/docs-page.test.tsx).
+      exclude: ["src/components/docs/chrome.ts"],
       thresholds: {
         statements: 100,
         branches: 100,

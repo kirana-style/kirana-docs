@@ -57,8 +57,8 @@
       "name": "pager",
       "type": "component",
       "title": "Pager",
-      "description": "The pages before and after this one: two cards under an article, and two arrows for a page's tools.",
-      "version": "0.1.0",
+      "description": "The pages before and after this one: two cards side by side under an article, and two arrows for a page's tools.",
+      "version": "0.1.1",
       "styles": ["src/components/docs/pager.styles.ts"],
       "frameworks": {
         "react": {
@@ -254,6 +254,35 @@
           },
           "uisdk": {
             "files": ["src/components/docs/section-switcher.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "chrome",
+      "type": "lib",
+      "title": "Chrome",
+      "description": "The height of what stays at the top of a docs page, for what stands under it.",
+      "version": "0.1.0",
+      "files": ["src/components/docs/chrome.ts"]
+    },
+    {
+      "name": "page",
+      "type": "component",
+      "title": "Page",
+      "description": "One docs page: its breadcrumb, tools and neighbours round the article, and the table of contents beside it.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/page.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/page.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/page.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/page.tsx"]
           }
         }
       }

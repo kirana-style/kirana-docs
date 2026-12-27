@@ -54,6 +54,11 @@ const index = json<{
   items: { name: string; frameworks?: { react?: string[] } }[]
 }>(path.join(built, "index.json"))
 
+/** Whether an item installs on a base: one that lists no framework is plain files, for all. */
+const installsOn = (item: (typeof index.items)[number], base: string) =>
+  item.frameworks === undefined ||
+  (item.frameworks.react?.includes(base) ?? false)
+
 const asked = option("base")?.split(",")
 const bases = [
   ...new Set(index.items.flatMap((item) => item.frameworks?.react ?? [])),
@@ -158,7 +163,7 @@ async function install(base: string, folder: string): Promise<string[]> {
         "ui",
         "add",
         ...index.items
-          .filter((item) => item.frameworks?.react?.includes(base))
+          .filter((item) => installsOn(item, base))
           .map((item) => `@kirana-docs/${item.name}`),
       ],
     ],
@@ -207,9 +212,7 @@ try {
     }))
   )
   for (const { base, problems } of results) {
-    const items = index.items.filter((item) =>
-      item.frameworks?.react?.includes(base)
-    ).length
+    const items = index.items.filter((item) => installsOn(item, base)).length
     if (problems.length === 0) {
       console.log(`ok    react/${base}: ${items} item(s) installed and checked`)
       continue

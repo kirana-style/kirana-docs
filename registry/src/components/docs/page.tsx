@@ -1,0 +1,75 @@
+/**
+ * One docs page: where it is, what a reader can do with it and the pages beside it above the
+ * article; those two pages again under it; the table of contents beside it on a wide screen.
+ * This file puts the frame's parts together, and is the one a site changes to give a part its
+ * own look or to leave one out: each part's own props are in its own file.
+ */
+import type { ReactNode } from "react"
+import type { PageHeading, PageMeta } from "@kirana-docs/core/types"
+import { trailOf } from "@kirana-docs/react/navigation"
+import type { LinkedTab } from "@kirana-docs/react/navigation"
+import { usePreference, widePreference } from "@kirana-docs/react/preferences"
+import { useDocs } from "@kirana-docs/react/provider"
+import type { Sx } from "@kirana-style/core"
+
+import { Breadcrumb } from "./breadcrumb"
+import { PageActions } from "./page-actions"
+import { page as styles } from "./page.styles"
+import { Pager, PagerArrows } from "./pager"
+import { TableOfContents } from "./toc"
+import { WidthToggle } from "./width-toggle"
+
+export function DocsPage({
+  page,
+  headings,
+  previous,
+  next,
+  tabs = [],
+  lead,
+  railFooter,
+  children,
+  sx,
+}: {
+  page: PageMeta
+  /** The page's headings, for the table of contents (`pageHeadings`). */
+  headings: readonly PageHeading[]
+  /** The pages before and after it in the navigation (`neighbours`). */
+  previous?: PageMeta | undefined
+  next?: PageMeta | undefined
+  /** The docs' tabs, where it has any: the breadcrumb starts at the page's. */
+  tabs?: readonly LinkedTab[]
+  /** A site's own mark before the breadcrumb: the page's logo. */
+  lead?: ReactNode
+  /** A site's own part under the table of contents. */
+  railFooter?: ReactNode
+  /** The page's document. */
+  children: ReactNode
+  sx?: Sx
+}) {
+  const { nav } = useDocs()
+  const [wide] = usePreference(widePreference)
+
+  return (
+    <div sx={[styles.grid, sx]}>
+      <article sx={styles.article} data-wide={wide ? "" : undefined}>
+        <div sx={styles.top}>
+          <span sx={styles.lead}>
+            {lead}
+            <Breadcrumb crumbs={trailOf(nav, tabs, page.section)} />
+          </span>
+          <span sx={styles.tools}>
+            <WidthToggle />
+            <PageActions href={page.href} />
+            <PagerArrows previous={previous} next={next} />
+          </span>
+        </div>
+        {children}
+        <Pager previous={previous} next={next} sx={styles.pager} />
+      </article>
+      <aside sx={styles.rail}>
+        <TableOfContents headings={headings} />
+        {railFooter ? <div sx={styles.railFooter}>{railFooter}</div> : null}
+      </aside>
+    </div>
+  )
+}

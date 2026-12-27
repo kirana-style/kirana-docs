@@ -13,6 +13,7 @@ import { ThemeProvider, useTheme } from "@kirana-docs/react/theme"
 import { props as styleProps } from "@kirana-style/core"
 import { waitForStyles } from "@kirana-style/vite/client"
 import { afterEach, vi } from "vite-plus/test"
+import { userEvent } from "vite-plus/test/browser"
 
 import "@kirana-style/core/stylesheet.css"
 import "@/components/ui/reset.css"
@@ -36,11 +37,13 @@ afterEach(() => {
 
 /**
  * Draws into a new element of the page, at once; unmounted when the test ends. It resolves once the
- * page's stylesheet holds the rules of every module the test imported: the dev server compiles a
- * module when the page first asks for it, and a stylesheet fetched before that lacks its rules,
- * which a computed style would then read as missing.
+ * page's stylesheet holds the rules of every module the test imported and nothing is in motion
+ * (`styled`): the dev server compiles a module when the page first asks for it, and a stylesheet
+ * fetched before that lacks its rules, which a computed style would then read as missing. The
+ * pointer is put out of the way first (`parked`).
  */
 export async function mount(node: ReactNode) {
+  await parked()
   const container = document.createElement("div")
   document.body.append(container)
   const root = createRoot(container)
@@ -48,7 +51,7 @@ export async function mount(node: ReactNode) {
   const draw = (next: ReactNode) => flushSync(() => root.render(next))
   draw(node)
   mounted.push(() => root.unmount())
-  await waitForStyles()
+  await styled()
   return { render: draw }
 }
 
@@ -125,10 +128,33 @@ export function Docs({
 }
 
 /**
- * Resolves once the page's stylesheet holds the rules of what has been imported since `mount`:
- * a module a test loads later, as a dialog loaded when it first opens.
+ * Puts the pointer in the page's far corner, on nothing a test draws. The browser keeps it where
+ * the last test left it, and what the next test draws there is under it from the start: a link
+ * in its hover colour, a card lifted.
  */
-export const styled = () => waitForStyles()
+async function parked() {
+  const corner = document.createElement("div")
+  corner.style.cssText =
+    "position:fixed;bottom:0;right:0;width:8px;height:8px;z-index:2147483647"
+  document.body.append(corner)
+  await userEvent.hover(corner)
+  corner.remove()
+}
+
+/**
+ * Resolves once the page's stylesheet holds the rules of every module imported so far, and what
+ * is in motion has come to rest: a test that reads a colour or a place on its next line reads
+ * where it ends, not where it is on the way. Called by `mount`, and again by a test after a
+ * module it loads later, as a dialog loaded when it first opens.
+ */
+export async function styled() {
+  await waitForStyles()
+  await Promise.all(
+    document
+      .getAnimations()
+      .map((animation) => animation.finished.catch(() => {}))
+  )
+}
 
 /** The mode on `<html>`, where a site's root route writes it and the design system reads it. */
 function Mode() {

@@ -13,15 +13,21 @@ import { alpha, radius, theme } from "@/lib/kirana/tokens"
 const REDUCED = "@media (prefers-reduced-motion: reduce)"
 
 export const pager = {
+  // Two columns at every width: the page before at the line's start, the page after at its end.
   nav: css({
     display: "grid",
     gap: space[3],
-    gridTemplateColumns: { base: "minmax(0, 1fr)", [breakpoint.sm]: "1fr 1fr" },
+    gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
   }),
   // A card that lifts under the pointer. Its corner is its tile's plus the space between them.
+  // On a narrow screen it is its words alone, with a small arrow beside its label; the tile
+  // comes from `sm` up, where there is room for it.
   link: css({
     display: "grid",
-    gridTemplateColumns: "auto minmax(0, 1fr)",
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.sm]: "auto minmax(0, 1fr)",
+    },
     alignItems: "center",
     columnGap: space[4],
     borderRadius: `calc(${radius.md} + ${space[3]})`,
@@ -38,13 +44,16 @@ export const pager = {
   }),
   // The next page keeps the second column, alone there too, with its arrow at the line's end.
   next: css({
-    gridColumn: { base: "auto", [breakpoint.sm]: "2" },
-    gridTemplateColumns: "minmax(0, 1fr) auto",
+    gridColumn: "2",
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.sm]: "minmax(0, 1fr) auto",
+    },
     textAlign: "end",
   }),
   // The way the link leads: an arrow on a quiet tile.
   tile: css({
-    display: "grid",
+    display: { base: "none", [breakpoint.sm]: "grid" },
     placeItems: "center",
     width: space[10],
     height: space[10],
@@ -58,14 +67,26 @@ export const pager = {
     rotate: { base: "0deg", ":dir(rtl)": "180deg" },
   }),
   copy: css({ display: "grid", gap: space[1], minWidth: 0 }),
+  // The arrow beside the label, where the card has no tile.
+  small: css({
+    display: { base: "block", [breakpoint.sm]: "none" },
+    flexShrink: 0,
+    width: "0.75rem",
+    height: "0.75rem",
+    rotate: { base: "0deg", ":dir(rtl)": "180deg" },
+  }),
   label: css({
+    display: "flex",
+    alignItems: "center",
+    gap: space[1],
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
     color: theme.mutedForeground,
   }),
+  labelEnd: css({ justifyContent: "flex-end" }),
   title: css({
-    fontSize: fontSize.base,
-    lineHeight: lineHeight.base,
+    fontSize: { base: fontSize.sm, [breakpoint.sm]: fontSize.base },
+    lineHeight: { base: lineHeight.sm, [breakpoint.sm]: lineHeight.base },
     fontWeight: fontWeight.medium,
     letterSpacing: "-0.015em",
     color: theme.foreground,
