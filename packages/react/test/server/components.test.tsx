@@ -10,8 +10,10 @@ import {
   savedCombination,
   useCombination,
   useComponentDocs,
+  useFollowingTabs,
   usePreview,
   useSavedCombination,
+  useVariants,
 } from "../../src/components.tsx"
 import type { ComponentDocsConfig } from "../../src/components.tsx"
 
@@ -63,4 +65,24 @@ it("renders a preview with no frame yet, and asks the browser nothing", () => {
       </ComponentDocsProvider>
     )
   ).toBe("<b>true none false</b>")
+})
+
+it("renders tabs that follow on the site's first combination, and a page's variants as links", () => {
+  function Tabs() {
+    const following = useFollowingTabs([
+      { slug: "vue", name: "Vue · Reka UI" },
+      { slug: "react", name: "React · Base UI" },
+    ])
+    const { variants } = useVariants()
+    return <b>{`${following?.value} open, ${variants.length} variants`}</b>
+  }
+  expect(
+    renderToString(
+      <ComponentDocsProvider value={SITE}>
+        <Tabs />
+      </ComponentDocsProvider>
+    )
+  ).toBe("<b>react open, 0 variants</b>")
+  // Docs with no components: the group keeps its own tab.
+  expect(renderToString(<Tabs />)).toBe("<b>undefined open, 0 variants</b>")
 })

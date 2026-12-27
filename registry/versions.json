@@ -79,6 +79,10 @@
     "version": "0.1.0",
     "files": "sha256-tumbj1qg/+Yrp+29/iKQnc6b1KkIYFneoDa3fjUlpYI="
   },
+  "variant-switch": {
+    "version": "0.1.0",
+    "files": "sha256-mX7RJLjGTjfYVWtBC10J0L6+e+2NsO5LHGh1nPsqA10="
+  },
   "components-list": {
     "version": "0.1.0",
     "files": "sha256-YM0mhWudVMMEVaJ/fM0DIpSmzFjk4xzhle7mM6CRVX4="
@@ -108,8 +112,8 @@
     "files": "sha256-8XgKckeOohJhhVdEQoW4fjaB3AhX3khdgkWtyCkjLXQ="
   },
   "markdown-tabs": {
-    "version": "0.1.0",
-    "files": "sha256-0KcZRk5pA3nn0oPpncCsZEJS3E9pUW5YZR/Z2GnM75Y="
+    "version": "0.2.0",
+    "files": "sha256-JpMk8NwW1ofiSM3Kn1WhFiIwIVCeLKSFLd1gffxonVY="
   },
   "install-tabs": {
     "version": "0.1.1",

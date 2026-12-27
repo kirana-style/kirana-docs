@@ -4,9 +4,14 @@
  * search and the page's Markdown read all of it. The open tab is in the address (`?tab=`).
  * `<!-- ::start:tabs kind="select" -->` draws one picker in place of the row of tabs, for a
  * choice made once for the page.
+ *
+ * In a component library's docs, a group whose headings are all the site's combinations (a
+ * framework and base each, or several with commas between) follows the reader's: it opens the
+ * tab that names theirs, and opening another chooses it for the whole site.
  */
 import { createContext, use } from "react"
 import type { ReactNode } from "react"
+import { useFollowingTabs } from "@kirana-docs/react/components"
 import type { Directives } from "@kirana-docs/react/document"
 import { revealTab, useTabs } from "@kirana-docs/react/tabs"
 import type { ContentTab } from "@kirana-docs/react/tabs"
@@ -43,7 +48,9 @@ export function MarkdownTabs({
   children?: ReactNode
   sx?: Sx
 }) {
-  const { value, choose } = useTabs(tabs)
+  const own = useTabs(tabs)
+  // The reader's framework and base, where the group is one of those: else its own tab.
+  const { value, choose } = useFollowingTabs(tabs) ?? own
   if (kind === "select")
     return (
       <div sx={[markdownTabs.root, sx]}>
