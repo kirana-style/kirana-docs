@@ -10,7 +10,11 @@ import { expect, it } from "vite-plus/test"
 
 import { DocsDocument, usePage } from "../../src/document.tsx"
 import { useActiveHeading, useHeadingMark } from "../../src/headings.ts"
-import { useBranch, useScrollMemory } from "../../src/navigation.ts"
+import {
+  useBranch,
+  useRowPlate,
+  useScrollMemory,
+} from "../../src/navigation.ts"
 import { usePageMarkdown } from "../../src/page-markdown.ts"
 import { usePreference, widePreference } from "../../src/preferences.ts"
 import { DocsProvider } from "../../src/provider.tsx"
@@ -69,9 +73,21 @@ it("renders the sidebar's branch with the page it holds, and a scroller with not
       { label: "Frameworks", items: [{ title: "React", href: "/docs/react" }] },
       "/docs/react"
     )
-    return <nav ref={useScrollMemory("sidebar")} data-open={open} />
+    // The plate is placed in the browser alone.
+    const { list, plate } = useRowPlate<HTMLDivElement, HTMLElement>(
+      "/docs/react"
+    )
+    return (
+      <nav ref={useScrollMemory("sidebar")} data-open={open}>
+        <div ref={list}>
+          <i ref={plate} />
+        </div>
+      </nav>
+    )
   }
-  expect(renderToString(<Sidebar />)).toBe('<nav data-open="true"></nav>')
+  expect(renderToString(<Sidebar />)).toBe(
+    '<nav data-open="true"><div><i></i></div></nav>'
+  )
 })
 
 it("renders search closed, with nothing asked for, and a page's twin by its address", () => {

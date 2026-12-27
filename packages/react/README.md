@@ -47,6 +47,8 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | `/page-markdown`  | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, `copy` (never another answer), and `copied` or `failed` for a moment     |
 | `/navigation`     | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds |
 | `/navigation`     | `trailOf(nav, tabs, section)`                     | a page's breadcrumb: its tab, linked, then its section; a section named as its tab is said once               |
+| `/navigation`     | `matchParts(text, query)`                         | a title cut where a filter's words are in it, for a frame to mark                                             |
+| `/navigation`     | `useRowPlate(current)`                            | a plate behind the current page's row that slides under the pointer; `place` after a branch opens             |
 | `/navigation`     | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it  |
 | `/navigation`     | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                     |
 | `/theme`          | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                |

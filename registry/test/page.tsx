@@ -29,6 +29,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("dir")
   delete document.documentElement.dataset.mode
   localStorage.clear()
+  sessionStorage.clear()
   vi.restoreAllMocks()
   window.scrollTo(0, 0)
 })
