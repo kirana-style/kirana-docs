@@ -41,7 +41,7 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 | ----------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `/headings`       | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end |
 | `/headings`       | `useHeadingMark(active)`                          | a `list` and a `mark` ref: the mark moves to the active entry's middle, sliding only between entries          |
-| `/search`         | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, and `choose`                       |
+| `/search`         | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, `choose`, `loading` and `failed`   |
 | `/search`         | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                 |
 | `/preferences`    | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs           |
 | `/page-markdown`  | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, `copy` (never another answer), and `copied` or `failed` for a moment     |

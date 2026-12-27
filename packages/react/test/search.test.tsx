@@ -33,6 +33,9 @@ function Plain({
         onChange={(event) => search.setQuery(event.target.value)}
       />
       <output>{search.current}</output>
+      <p data-load data-open={open}>
+        {search.loading ? "loading" : search.failed ? "failed" : "ready"}
+      </p>
       {search.groups.map((group) => (
         <ul key={group.label} aria-label={group.label}>
           {group.hits.map((hit) => (
@@ -56,6 +59,7 @@ function Plain({
 }
 
 const query = () => page.getByRole("textbox", { name: "Query" })
+const loadState = () => document.querySelector("[data-load]")?.textContent
 /** Moves to a hit as a reader's arrow keys would, without choosing it. */
 const focus = (hit: string) =>
   (page.getByRole("button", { name: hit }).element() as HTMLElement).focus()
@@ -145,9 +149,43 @@ it("loads the records when it first opens, and shows them once they are there", 
   await expect.poll(() => loadSearch.mock.calls.length).toBe(1)
   await userEvent.fill(query(), "theme")
   expect(lists()).toEqual([])
+  // No hits yet, and it says why.
+  expect(loadState()).toBe("loading")
 
   arrive()
   await expect.poll(lists).toEqual([["Styling", "/docs/tokens#themes"]])
+  expect(loadState()).toBe("ready")
+})
+
+it("asks for the records again each time it opens, so a failed load is not for good", async () => {
+  const loads: { resolve: () => void; reject: (error: Error) => void }[] = []
+  const loadSearch = () =>
+    new Promise<void>((resolve, reject) => {
+      loads.push({ resolve, reject })
+    })
+  const value = config({ loadSearch })
+  const shown = (open: boolean) => (
+    <DocsProvider value={value}>
+      <Plain open={open} />
+    </DocsProvider>
+  )
+  const { render } = mount(shown(true))
+  await expect.poll(loadState).toBe("loading")
+  loads[0]!.reject(new Error("offline"))
+  await expect.poll(loadState).toBe("failed")
+
+  // Closed, nothing is on its way; opened again, the records are asked for once more.
+  render(shown(false))
+  await expect
+    .poll(() => document.querySelector('[data-open="false"]'))
+    .not.toBeNull()
+  expect(loadState()).toBe("failed")
+  expect(loads).toHaveLength(1)
+  render(shown(true))
+  await expect.poll(loadState).toBe("loading")
+  expect(loads).toHaveLength(2)
+  loads[1]!.resolve()
+  await expect.poll(loadState).toBe("ready")
 })
 
 it("renders again when the records fail to load, and asks for nothing once it is gone", async () => {
@@ -170,8 +208,10 @@ it("renders again when the records fail to load, and asks for nothing once it is
   )
   await expect.poll(() => loads.length).toBe(1)
   const before = renders
+  expect(loadState()).toBe("loading")
   loads[0]!.reject(new Error("offline"))
   await expect.poll(() => renders).toBeGreaterThan(before)
+  expect(loadState()).toBe("failed")
 
   // Another way to load: asked for again, and gone before its records arrive.
   const again = () => loadSearch()
