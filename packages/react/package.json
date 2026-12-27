@@ -27,6 +27,7 @@
     "./preferences": "./src/preferences.ts",
     "./provider": "./src/provider.tsx",
     "./reference": "./src/reference.ts",
+    "./registry-item": "./src/registry-item.ts",
     "./search": "./src/search.ts",
     "./tabs": "./src/tabs.ts",
     "./tanstack-start": "./src/tanstack-start.ts",

@@ -87,6 +87,14 @@
     "version": "0.1.0",
     "files": "sha256-PUWv29J7V6b8uhsL+kF9nZD/IqxTN2U1j+SXl2bmnlE="
   },
+  "component-code": {
+    "version": "0.1.0",
+    "files": "sha256-P3E3uWY3fU6jZ4Ff2GwgsUkR/io4Il5/qdhG6NAH1Mk="
+  },
+  "installation": {
+    "version": "0.1.0",
+    "files": "sha256-GKIbeUvRLvo5G4DI+j1JxgX+ohaBFDIVL5o9eaHzrMs="
+  },
   "code-block": {
     "version": "0.1.0",
     "files": "sha256-L5tLP28l1tCYAOz1iKMXyWs0FMJ2AVbKN5iFuhIJo1c="
