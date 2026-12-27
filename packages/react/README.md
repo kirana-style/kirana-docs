@@ -42,39 +42,44 @@ import { DocsProvider } from "@kirana-docs/react/provider"
 
 ## The hooks
 
-| Entry              | Hook                                              | Gives                                                                                                            |
-| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `/headings`        | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end    |
-| `/headings`        | `useHeadingMark(active)`                          | a `list` and a `mark` ref: the mark moves to the active entry's middle, sliding only between entries             |
-| `/search`          | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, `choose`, `loading` and `failed`      |
-| `/search`          | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                    |
-| `/preferences`     | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs              |
-| `/page-markdown`   | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, `copy` (never another answer), and `copied` or `failed` for a moment        |
-| `/code`            | `useCopy(copiedFor?)`                             | a copy button's state: `copy(text)`, and `copied` or `failed` for a moment                                       |
-| `/code`            | `commandsOf`, `lineCount`, `longestLine`          | what a reader takes from a terminal block (its commands, not what they printed), and a block's measures          |
-| `/code`            | `markupLines`, `hintsByLine`                      | an editor block's markup cut into lines, and its hints by the line each is after                                 |
-| `/package-manager` | `usePackageManager(managers?)`                    | the reader's package manager, kept, and followed by every block on the page and every tab                        |
-| `/package-manager` | `useInstall(request, managers?)`                  | an install block for that manager: its commands as the text to copy and as a terminal's markup                   |
-| `/tabs`            | `useTabs(tabs, param?)`                           | which tab of a group is open, kept in the address (`?tab=`), each group of a page on its own                     |
-| `/tabs`            | `revealTab`                                       | for a tab's `onFocus`: brings it into view in a row that scrolls                                                 |
-| `/navigation`      | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds    |
-| `/navigation`      | `trailOf(nav, tabs, section)`                     | a page's breadcrumb: its tab, linked, then its section; a section named as its tab is said once                  |
-| `/navigation`      | `sectionPages(nav, pages, section)`               | a section's pages in the sidebar's order, without its index, each with its description                           |
-| `/navigation`      | `matchParts(text, query)`                         | a title cut where a filter's words are in it, for a frame to mark                                                |
-| `/navigation`      | `useRowPlate(current)`                            | a plate behind the current page's row that slides under the pointer; `place` after a branch opens                |
-| `/navigation`      | `useTabPlate(active)`                             | a plate under the active tab that slides over from the tab it was under, with its own transition                 |
-| `/navigation`      | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it     |
-| `/navigation`      | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                        |
-| `/layout`          | `useSidebarCollapse(hotkey?)`                     | whether the sidebar is folded to a rail: kept, shared between tabs, toggled by Ctrl+B and ⌘B                     |
-| `/layout`          | `useBannerOffset()`                               | how much of a strip above a sticky bar is still on screen, written as `--docs-banner`                            |
-| `/theme`           | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                   |
-| `/theme`           | `useThemeHotkey(enabled?, key?)`                  | `D` steps the mode, unless the reader is typing, holds a modifier or keeps the key down                          |
-| `/theme`           | `modeScript`, `ThemeColorMeta`, `readThemeCookie` | the saved mode on `<html>` before the first paint, and the browser chrome's colour per scheme                    |
-| `/tanstack-start`  | `readThemeMode(cookie)`                           | the saved mode, read from the request on the server and from the page in the browser                             |
-| `/reference`       | `readProps`, `readAnatomy`, `readRest`            | a props table's rows and an anatomy's tree, read from a directive's attributes, with what could not be read said |
-| `/components`      | `ComponentDocsProvider`, `useComponentDocs`       | what only a component library's docs need: its frameworks and bases, and where a preview and its code are read   |
-| `/components`      | `useCombination(only?)`                           | the reader's framework and base, one choice for the site, kept in storage and in a cookie a server reads         |
-| `/components`      | `usePreview(item, combinations?)`                 | an item's live preview: its address once the page has hydrated, and whether it has loaded                        |
+| Entry              | Hook                                              | Gives                                                                                                                       |
+| ------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `/headings`        | `useActiveHeading(headings, offset?)`             | the id of the heading the reader is at: the last one past a line near the top, and the page's last at its end               |
+| `/headings`        | `useHeadingMark(active)`                          | a `list` and a `mark` ref: the mark moves to the active entry's middle, sliding only between entries                        |
+| `/search`          | `useSearch(open)`                                 | the query, the hits grouped by section in rank order, the hit Enter opens, `choose`, `loading` and `failed`                 |
+| `/search`          | `useSearchHotkey(toggle, enabled?)`               | ⌘K and Ctrl+K                                                                                                               |
+| `/preferences`     | `usePreference(preference)`                       | a reader's choice kept in storage: off on the server, switched after hydration, shared between tabs                         |
+| `/page-markdown`   | `usePageMarkdown(href)`                           | a page's Markdown twin: its address, `copy` (never another answer), and `copied` or `failed` for a moment                   |
+| `/code`            | `useCopy(copiedFor?)`                             | a copy button's state: `copy(text)`, and `copied` or `failed` for a moment                                                  |
+| `/code`            | `commandsOf`, `lineCount`, `longestLine`          | what a reader takes from a terminal block (its commands, not what they printed), and a block's measures                     |
+| `/code`            | `markupLines`, `hintsByLine`                      | an editor block's markup cut into lines, and its hints by the line each is after                                            |
+| `/package-manager` | `usePackageManager(managers?)`                    | the reader's package manager, kept, and followed by every block on the page and every tab                                   |
+| `/package-manager` | `useInstall(request, managers?)`                  | an install block for that manager: its commands as the text to copy and as a terminal's markup                              |
+| `/tabs`            | `useTabs(tabs, param?)`                           | which tab of a group is open, kept in the address (`?tab=`), each group of a page on its own                                |
+| `/tabs`            | `revealTab`                                       | for a tab's `onFocus`: brings it into view in a row that scrolls                                                            |
+| `/navigation`      | `sectionOf`, `tabFor`, `groupsOf`, `filterNav`    | where a page is: its section, the tab that owns it, that tab's groups, and the pages a sidebar's filter finds               |
+| `/navigation`      | `trailOf(nav, tabs, section)`                     | a page's breadcrumb: its tab, linked, then its section; a section named as its tab is said once                             |
+| `/navigation`      | `sectionPages(nav, pages, section)`               | a section's pages in the sidebar's order, without its index, each with its description                                      |
+| `/navigation`      | `matchParts(text, query)`                         | a title cut where a filter's words are in it, for a frame to mark                                                           |
+| `/navigation`      | `useRowPlate(current)`                            | a plate behind the current page's row that slides under the pointer; `place` after a branch opens                           |
+| `/navigation`      | `useTabPlate(active)`                             | a plate under the active tab that slides over from the tab it was under, with its own transition                            |
+| `/navigation`      | `useBranch(branch, current)`                      | whether a branch of the sidebar is open: when it holds the page, and again when the reader navigates into it                |
+| `/navigation`      | `useScrollMemory(key)`                            | a `ref` that keeps a scroller where the reader left it on the page before                                                   |
+| `/layout`          | `useSidebarCollapse(hotkey?)`                     | whether the sidebar is folded to a rail: kept, shared between tabs, toggled by Ctrl+B and ⌘B                                |
+| `/layout`          | `useBannerOffset()`                               | how much of a strip above a sticky bar is still on screen, written as `--docs-banner`                                       |
+| `/theme`           | `ThemeProvider`, `useTheme`                       | the colour mode, kept in a cookie, shared between tabs, read again from the back-forward cache                              |
+| `/theme`           | `useThemeHotkey(enabled?, key?)`                  | `D` steps the mode, unless the reader is typing, holds a modifier or keeps the key down                                     |
+| `/theme`           | `modeScript`, `ThemeColorMeta`, `readThemeCookie` | the saved mode on `<html>` before the first paint, and the browser chrome's colour per scheme                               |
+| `/tanstack-start`  | `readThemeMode(cookie)`                           | the saved mode, read from the request on the server and from the page in the browser                                        |
+| `/reference`       | `readProps`, `readAnatomy`, `readRest`            | a props table's rows and an anatomy's tree, read from a directive's attributes, with what could not be read said            |
+| `/components`      | `ComponentDocsProvider`, `useComponentDocs`       | what only a component library's docs need: its frameworks and bases, and where a preview and its code are read              |
+| `/components`      | `useCombination(only?)`                           | the reader's framework and base, one choice for the site, kept in storage and in a cookie a server reads                    |
+| `/components`      | `usePreview(item, combinations?)`                 | an item's live preview: its address once the page has hydrated, and whether it has loaded                                   |
+| `/components`      | `useVariants()`                                   | the bases a page is published for in the reader's framework, each with its address                                          |
+| `/components`      | `useFollowingTabs(tabs)`                          | a group of tabs named after the site's combinations: open at the reader's, and choosing one chooses it for the site         |
+| `/demo-code`       | `useDemoCode(item, combination?)`                 | a demo's code, read where the site serves it: its files, coloured in the browser, with loading and failure said             |
+| `/registry-item`   | `useComponentCode`, `useInstallation`             | a registry item's document for the reader's framework and base: the files a project gets, and the steps to add them by hand |
+| `/matrix`          | `useComponentsMatrix(section?)`                   | where each component has a page: the rows, columns and cells for one framework, or for all                                  |
 
 Search holds state and no keys. A frame gives `current` and `setCurrent` to its command menu
 (Kirana Primitives' `Command`, whose input part moves the highlight and opens a hit) and calls

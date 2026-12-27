@@ -63,10 +63,21 @@ What a page's Markdown is drawn as comes the same way, an item for each thing a 
   as a list of links;
 - `@kirana-docs/figure`: a picture with its caption, a file for the day and one for the night.
 
-For a component library's docs there is a group of its own: `@kirana-docs/preview` (an item
-live in a frame, in the reader's framework and base), `@kirana-docs/props-table` and
-`@kirana-docs/anatomy`. Installation, a component's code and the components' table are being
-built.
+For a component library's docs there is a group of its own, which follows the reader's framework
+and base, chosen once for the site:
+
+- `@kirana-docs/preview`: an item live in a frame, with its demo's code under it;
+- `@kirana-docs/demo-source`: a demo's whole code as a block;
+- `@kirana-docs/installation`: a component's Installation section, the command for each package
+  manager and the steps by hand;
+- `@kirana-docs/component-code`: the files a project gets when it adds an item;
+- `@kirana-docs/props-table`, `@kirana-docs/anatomy`: a component's props, and its parts;
+- `@kirana-docs/variant-switch`: the bases a page is published for, each a link;
+- `@kirana-docs/components-matrix`: where each component is, by framework and base.
+
+That group reads what it needs from its own provider, `ComponentDocsProvider`, beside the docs'
+own: the site's frameworks and bases, and where a preview, a demo's code and a registry item's
+document are served.
 
 Each item has a map of components or of directives, and they go to `DocsDocument` together, with
 your own in place of any of them:
