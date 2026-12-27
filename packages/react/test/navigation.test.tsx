@@ -6,10 +6,12 @@ import { page, userEvent } from "vite-plus/test/browser"
 import {
   filterNav,
   groupsOf,
+  matchParts,
   sectionOf,
   tabFor,
   trailOf,
   useBranch,
+  useRowPlate,
   useScrollMemory,
 } from "../src/navigation.ts"
 import { mount } from "./mount.tsx"
@@ -236,4 +238,147 @@ it("starts at the top, and keeps nothing, where storage is refused", async () =>
   scroller()!.scrollTop = 120
   await expect.poll(() => kept.mock.calls.length).toBeGreaterThan(0)
   expect(scrolled()).toBe(120)
+})
+
+it("cuts a title where a query's words are in it, whatever their case", () => {
+  expect(matchParts("Design tokens", "token")).toEqual([
+    { text: "Design ", match: false },
+    { text: "token", match: true },
+    { text: "s", match: false },
+  ])
+  expect(matchParts("Tokens and tokens", "TOKENS")).toEqual([
+    { text: "Tokens", match: true },
+    { text: " and ", match: false },
+    { text: "tokens", match: true },
+  ])
+  // Every word of the query, in the order the title has them.
+  expect(
+    matchParts("Install the command", "  the   install the ")
+      .filter((part) => part.match)
+      .map((part) => part.text)
+  ).toEqual(["Install", "the"])
+  // A word is read as it is typed, not as a pattern.
+  expect(matchParts("C++ (beta)", "c++ (")).toEqual([
+    { text: "C++", match: true },
+    { text: " ", match: false },
+    { text: "(", match: true },
+    { text: "beta)", match: false },
+  ])
+  expect(matchParts("Tokens", "x")).toEqual([{ text: "Tokens", match: false }])
+  expect(matchParts("Tokens", "  ")).toEqual([{ text: "Tokens", match: false }])
+  expect(matchParts("", "tokens")).toEqual([])
+  expect(matchParts("", "")).toEqual([])
+})
+
+/** A sidebar as a frame draws it: rows 30 px tall under a label, one in a branch that can close. */
+function Rows({
+  current,
+  branchOpen = true,
+  onPlace,
+}: {
+  current: string
+  branchOpen?: boolean
+  onPlace?: (place: () => void) => void
+}) {
+  const { list, plate, place, onPointerOver, onPointerLeave } = useRowPlate<
+    HTMLElement,
+    HTMLDivElement
+  >(current)
+  onPlace?.(place)
+  const row = (href: string) => (
+    <a href={href} data-row={href} style={{ display: "block", height: 30 }}>
+      <span>{href}</span>
+    </a>
+  )
+  return (
+    <nav
+      ref={list}
+      onPointerOver={onPointerOver}
+      onPointerLeave={onPointerLeave}
+      style={{ position: "relative", width: 200, marginTop: 40 }}
+    >
+      <div
+        ref={plate}
+        data-plate
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          pointerEvents: "none",
+        }}
+      />
+      <p data-label style={{ height: 20, margin: 0 }}>
+        Styling
+      </p>
+      {row("/docs/tokens")}
+      {row("/docs/themes")}
+      <div data-branch style={{ display: branchOpen ? "block" : "none" }}>
+        {row("/docs/frameworks/react")}
+      </div>
+    </nav>
+  )
+}
+
+const plateOf = () => document.querySelector<HTMLElement>("[data-plate]")!
+const rowAt = (href: string) =>
+  document.querySelector<HTMLElement>(`[data-row="${href}"]`)!
+/** Where a row is in its list, as the plate is told. */
+const placeOf = (href: string) => {
+  const list = document.querySelector("nav")!.getBoundingClientRect()
+  const row = rowAt(href).getBoundingClientRect()
+  return [`0px ${row.top - list.top}px`, `${row.height}px`]
+}
+const plateAt = () => [plateOf().style.translate, plateOf().style.height]
+
+it("rests the plate on the current page's row and slides it under the pointer", async () => {
+  const { unmount } = mount(<Rows current="/docs/tokens" />)
+  await expect.poll(() => plateOf()?.dataset.placed).toBe("")
+  expect(plateOf().dataset.shown).toBe("")
+  expect(plateAt()).toEqual(["0px 20px", "30px"])
+
+  // Over a row, and over what is inside a row.
+  await userEvent.hover(rowAt("/docs/themes").querySelector("span")!)
+  await expect.poll(plateAt).toEqual(placeOf("/docs/themes"))
+  // To another part of the same row: nothing to move.
+  await userEvent.hover(rowAt("/docs/themes"))
+  expect(plateAt()).toEqual(placeOf("/docs/themes"))
+
+  // Between rows nothing is hovered, and outside the list neither: back to the page's own.
+  await userEvent.hover(document.querySelector("[data-label]")!)
+  await expect.poll(plateAt).toEqual(placeOf("/docs/tokens"))
+  await userEvent.hover(rowAt("/docs/frameworks/react"))
+  await expect.poll(plateAt).toEqual(placeOf("/docs/frameworks/react"))
+  await userEvent.unhover(document.querySelector("nav")!)
+  await expect.poll(plateAt).toEqual(placeOf("/docs/tokens"))
+
+  unmount()
+})
+
+it("shows no plate for a page in a closed branch, and places it again when asked", async () => {
+  let place = () => {}
+  const keep = (next: () => void) => {
+    place = next
+  }
+  const { render } = mount(
+    <Rows current="/docs/frameworks/react" branchOpen={false} onPlace={keep} />
+  )
+  await expect
+    .poll(() => document.querySelector("[data-branch]"))
+    .not.toBeNull()
+  expect(plateOf().dataset.shown).toBeUndefined()
+  expect(plateOf().dataset.placed).toBeUndefined()
+
+  // The branch opens with no render of the sidebar: a collapsible's own state.
+  document.querySelector<HTMLElement>("[data-branch]")!.style.display = "block"
+  place()
+  expect(plateOf().dataset.shown).toBe("")
+  expect(plateAt()).toEqual(placeOf("/docs/frameworks/react"))
+
+  // Another page: the plate follows the render.
+  render(<Rows current="/docs/themes" onPlace={keep} />)
+  await expect.poll(plateAt).toEqual(placeOf("/docs/themes"))
+  // And a page the sidebar does not list has none.
+  render(<Rows current="/docs/elsewhere" onPlace={keep} />)
+  await expect.poll(() => plateOf().dataset.shown).toBeUndefined()
 })

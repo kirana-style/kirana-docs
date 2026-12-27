@@ -1,6 +1,8 @@
-import { useCallback, useState } from "react"
-import type { RefCallback } from "react"
+import { useCallback, useRef, useState } from "react"
+import type { PointerEvent, RefCallback, RefObject } from "react"
 import { isBranch } from "@kirana-docs/core/types"
+
+import { usePlaced } from "./placed.ts"
 import type {
   NavBranch,
   NavGroup,
@@ -93,7 +95,7 @@ export function filterNav(
   nav: readonly NavGroup[],
   query: string
 ): FoundPage[] {
-  const words = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
+  const words = wordsOf(query)
   if (words.length === 0) return []
   return nav
     .flatMap((group) =>
@@ -111,6 +113,86 @@ export function filterNav(
       const text = `${item.title} ${trail}`.toLowerCase()
       return words.every((word) => text.includes(word))
     })
+}
+
+/** The words of a query, in lower case, each once. */
+const wordsOf = (query: string) => [
+  ...new Set(query.toLowerCase().split(/\s+/).filter(Boolean)),
+]
+
+/** A stretch of a text, and whether a query's word is what it holds. */
+export type MatchPart = { readonly text: string; readonly match: boolean }
+
+/**
+ * A text cut where a query's words are in it, whatever their case, so a frame can mark them: what
+ * a filter's result shows of why it was found. The whole text, unmatched, for a query without a
+ * word.
+ */
+export function matchParts(text: string, query: string): MatchPart[] {
+  const words = wordsOf(query)
+  if (words.length === 0) return text ? [{ text, match: false }] : []
+  const escaped = words.map((word) =>
+    word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  )
+  return text
+    .split(new RegExp(`(${escaped.join("|")})`, "gi"))
+    .map((part, index) => ({ text: part, match: index % 2 === 1 }))
+    .filter((part) => part.text !== "")
+}
+
+/**
+ * A plate that rests behind the current page's row of a sidebar and slides under the pointer. The
+ * frame puts `list` on the element that holds the rows and the plate (the plate's containing
+ * block, `position: relative`), with `onPointerOver` and `onPointerLeave`; `plate` on the plate,
+ * which starts at the list's top and takes no pointer (`pointer-events: none`); and `data-row` on
+ * each row, a page's with its address.
+ *
+ * The plate is moved with `translate` and sized with `height` to the row the pointer is over,
+ * and to the current page's when it is over none: between two rows, or outside the list. It
+ * carries `data-shown` while that row is drawn (a page in a closed branch is not), and
+ * `data-placed` once it has been drawn somewhere, so a transition written under `[data-placed]`
+ * never slides into the first place. `place` puts it there again after a branch opens or closes.
+ */
+export function useRowPlate<
+  List extends HTMLElement = HTMLElement,
+  Plate extends HTMLElement = HTMLElement,
+>(
+  current: string
+): {
+  readonly list: RefCallback<List>
+  readonly plate: RefObject<Plate | null>
+  readonly place: () => void
+  readonly onPointerOver: (event: PointerEvent<HTMLElement>) => void
+  readonly onPointerLeave: () => void
+} {
+  // Kept out of state: the pointer moves the plate without the sidebar rendering again.
+  const hovered = useRef<string | undefined>(undefined)
+  const { list, mark, place } = usePlaced<List, Plate>(
+    "row",
+    () => hovered.current ?? current,
+    (plate, row, root) => {
+      const outer = root.getBoundingClientRect()
+      const inner = row.getBoundingClientRect()
+      plate.style.translate = `0 ${inner.top - outer.top}px`
+      plate.style.height = `${inner.height}px`
+    }
+  )
+  const over = (row: string | undefined) => {
+    if (hovered.current === row) return
+    hovered.current = row
+    place()
+  }
+  return {
+    list,
+    plate: mark,
+    place,
+    onPointerOver: (event) =>
+      over(
+        (event.target as Element).closest<HTMLElement>("[data-row]")?.dataset
+          .row
+      ),
+    onPointerLeave: () => over(undefined),
+  }
 }
 
 /**

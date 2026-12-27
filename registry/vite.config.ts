@@ -36,6 +36,7 @@ export default defineConfig({
             "react-dom",
             "react-dom/client",
             "@kirana-ui/react/button",
+            "@kirana-ui/react/collapsible",
             "@kirana-ui/react/command",
             "@kirana-ui/react/dialog",
             "@kirana-ui/react/menu",

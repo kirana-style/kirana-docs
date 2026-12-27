@@ -192,6 +192,27 @@
           }
         }
       }
+    },
+    {
+      "name": "sidebar",
+      "type": "component",
+      "title": "Sidebar",
+      "description": "The navigation as labelled sections, pages and branches, with a plate behind the page a reader is on and a field that filters pages by title.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/sidebar.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/sidebar.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/sidebar.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/sidebar.tsx"]
+          }
+        }
+      }
     }
   ]
 }
