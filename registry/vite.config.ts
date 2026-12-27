@@ -48,6 +48,7 @@ export default defineConfig({
             "@kirana-ui/react/select",
             "@kirana-ui/react/separator",
             "@kirana-ui/react/tabs",
+            "@kirana-ui/react/tooltip",
             "@kirana-docs/core > @tanstack/highlight/themes/github-dark",
             "@kirana-docs/core > @tanstack/highlight/themes/github-light",
             "@tanstack/markdown/extensions/docs",

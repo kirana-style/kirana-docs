@@ -20,6 +20,7 @@
     "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
     "./layout": "./src/layout.ts",
+    "./matrix": "./src/matrix.ts",
     "./navigation": "./src/navigation.ts",
     "./package-manager": "./src/package-manager.ts",
     "./page-markdown": "./src/page-markdown.ts",
