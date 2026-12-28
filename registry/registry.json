@@ -271,7 +271,7 @@
       "type": "component",
       "title": "Page",
       "description": "One docs page: its breadcrumb, tools and neighbours round the article, and the table of contents beside it.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "styles": ["src/components/docs/page.styles.ts"],
       "frameworks": {
         "react": {

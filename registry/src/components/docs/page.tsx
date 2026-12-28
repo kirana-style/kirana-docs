@@ -14,6 +14,7 @@ import type { Sx } from "@kirana-style/core"
 
 import { Breadcrumb } from "./breadcrumb"
 import { PageActions } from "./page-actions"
+import type { Assistant } from "./page-actions"
 import { page as styles } from "./page.styles"
 import { Pager, PagerArrows } from "./pager"
 import { TableOfContents } from "./toc"
@@ -27,6 +28,7 @@ export function DocsPage({
   tabs = [],
   lead,
   railFooter,
+  assistants,
   pagerTile,
   pagerTileSx,
   tocMarkSx,
@@ -46,6 +48,8 @@ export function DocsPage({
   lead?: ReactNode
   /** A site's own part under the table of contents. */
   railFooter?: ReactNode
+  /** The assistants the page's menu opens it in, with a site's logos for them; none for `[]`. */
+  assistants?: readonly Assistant[]
   /** A site's own drawing in each of the pager's tiles, and the tile's own colours. */
   pagerTile?: (side: "previous" | "next") => ReactNode
   pagerTileSx?: Sx
@@ -70,7 +74,10 @@ export function DocsPage({
           </span>
           <span sx={styles.tools}>
             <WidthToggle {...(widthToggleSx ? { sx: widthToggleSx } : {})} />
-            <PageActions href={page.href} />
+            <PageActions
+              href={page.href}
+              {...(assistants ? { assistants } : {})}
+            />
             <PagerArrows previous={previous} next={next} />
           </span>
         </div>

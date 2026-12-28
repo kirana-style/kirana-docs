@@ -226,3 +226,42 @@ it("passes a site's own marks on to the pager, the table of contents and the wid
   expect(box(width).width).toBe(32)
   expect(box(width).height).toBe(32)
 })
+
+it("passes a site's assistants on to the page's menu, or none of them", async () => {
+  await browser.viewport(1440, 900)
+  const { render } = await mount(
+    <Docs value={{ nav: NAV }}>
+      <Shown
+        assistants={[
+          {
+            name: "Helper",
+            href: "https://helper.example/?q=",
+            icon: <svg data-logo="helper" width="16" height="16" />,
+          },
+        ]}
+      />
+    </Docs>
+  )
+  const more = browser.getByRole("button", {
+    name: "More ways to use this page",
+  })
+  await userEvent.click(more)
+  await expect
+    .poll(() => document.querySelectorAll('[role="menuitem"]').length)
+    .toBe(3)
+  const last = [...document.querySelectorAll('[role="menuitem"]')].at(-1)!
+  expect(last.textContent).toContain("Open in Helper")
+  expect(last.querySelector('[data-logo="helper"]')).not.toBeNull()
+  await userEvent.keyboard("{Escape}")
+  await expect.poll(() => document.querySelector('[role="menu"]')).toBeNull()
+
+  render(
+    <Docs value={{ nav: NAV }}>
+      <Shown assistants={[]} />
+    </Docs>
+  )
+  await userEvent.click(more)
+  await expect
+    .poll(() => document.querySelectorAll('[role="menuitem"]').length)
+    .toBe(2)
+})
