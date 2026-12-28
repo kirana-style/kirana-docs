@@ -38,6 +38,8 @@ export function MarkdownTabs({
   label = "Choose one",
   children,
   sx,
+  listSx,
+  tabSx,
 }: {
   /** The block's headings, as the engine read them. */
   tabs?: readonly ContentTab[]
@@ -47,6 +49,9 @@ export function MarkdownTabs({
   label?: string
   children?: ReactNode
   sx?: Sx
+  /** The row of tabs, and a tab. */
+  listSx?: Sx
+  tabSx?: Sx
 }) {
   const own = useTabs(tabs)
   // The reader's framework and base, where the group is one of those: else its own tab.
@@ -79,12 +84,12 @@ export function MarkdownTabs({
       onValueChange={(next) => choose(String(next))}
       sx={[markdownTabs.root, sx]}
     >
-      <TabsList variant="line" sx={markdownTabs.list}>
+      <TabsList variant="line" sx={[markdownTabs.list, listSx]}>
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.slug}
             value={tab.slug}
-            sx={markdownTabs.tab}
+            sx={[markdownTabs.tab, tabSx]}
             onFocus={revealTab}
           >
             {tab.name}

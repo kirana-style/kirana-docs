@@ -64,16 +64,16 @@
     "files": "sha256-RhITH1/jRQIVP22VmEHSv6V8l1A0NAx5F8yRB/HDiZM="
   },
   "callout": {
-    "version": "0.1.0",
-    "files": "sha256-ULcvhlKlBgimx639wuf5fZY63ubeywkibm2nJX/P/Z4="
+    "version": "0.2.0",
+    "files": "sha256-QMmfxZftiK+AyRFvaWm7TUmVNCSTtR0j0HhzFy1Tkyw="
   },
   "editor-window": {
     "version": "0.1.0",
     "files": "sha256-alwIxdHLr/K7Na2u192JCEdyzgj/utSbUTvv3kmvsJI="
   },
   "prose": {
-    "version": "0.1.1",
-    "files": "sha256-afwN1kj3lWh8/Ni5lB/VsZem74UEcnPGNoOzpEOCGYA="
+    "version": "0.2.0",
+    "files": "sha256-QEIhbMJxNUptcaCqY8RH5hkSZKauPzatCUOoC0TOAeU="
   },
   "section-cards": {
     "version": "0.1.0",
@@ -116,11 +116,11 @@
     "files": "sha256-avE0/oeInt9U1mr+Z5jzCGOg8+xp2yKRjbMBOz9OCPo="
   },
   "markdown-tabs": {
-    "version": "0.2.0",
-    "files": "sha256-JpMk8NwW1ofiSM3Kn1WhFiIwIVCeLKSFLd1gffxonVY="
+    "version": "0.3.0",
+    "files": "sha256-Xb4/a6+HdKpD+EbG1dIr9o+399x4NvxGJzjoofK37xk="
   },
   "install-tabs": {
-    "version": "0.1.1",
-    "files": "sha256-vjP0fGMF1vB8S7Gb3oaSvbB9nzrbnB2Egbx7plV6aMo="
+    "version": "0.2.0",
+    "files": "sha256-SQ5zn+9q1mPR5irXtWFXeolmx4xt3sHjAWHzqypvwQw="
   }
 }

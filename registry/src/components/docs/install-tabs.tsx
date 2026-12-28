@@ -24,6 +24,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeBlock } from "./code-block"
 import { installTabs } from "./install-tabs.styles"
 
+/** What a site says of the row of managers, and gives it. */
+type ManagerRow = {
+  /** The managers offered, in order: all of them, or fewer for a project that runs with one. */
+  managers?: readonly PackageManager[]
+  /** What a manager's tab says, in place of its own name ("Vite+" for `vp`). */
+  names?: Partial<Record<PackageManager, string>>
+  /** The row's name, for a screen reader. */
+  label?: string
+  /** A manager's logo, before its name. */
+  mark?: (manager: PackageManager) => ReactNode
+  sx?: Sx
+  /** The row of tabs, a tab, and the name in it. */
+  listSx?: Sx
+  tabSx?: Sx
+  nameSx?: Sx
+}
+
 /**
  * The managers as a row of tabs, the reader's one chosen and remembered, for an install block
  * and for anything else that writes a command for it: `children` is what the choice shows, a
@@ -33,17 +50,14 @@ export function PackageManagerTabs({
   managers = PACKAGE_MANAGERS,
   names,
   label = "Package manager",
+  mark,
   children,
   sx,
-}: {
-  /** The managers offered, in order: all of them, or fewer for a project that runs with one. */
-  managers?: readonly PackageManager[]
-  /** What a manager's tab says, in place of its own name ("Vite+" for `vp`). */
-  names?: Partial<Record<PackageManager, string>>
-  /** The row's name, for a screen reader. */
-  label?: string
+  listSx,
+  tabSx,
+  nameSx,
+}: ManagerRow & {
   children?: ReactNode
-  sx?: Sx
 }) {
   const [manager, choose] = usePackageManager(managers)
   return (
@@ -52,15 +66,22 @@ export function PackageManagerTabs({
       onValueChange={(next) => choose(next as PackageManager)}
       sx={sx}
     >
-      <TabsList variant="line" aria-label={label} sx={installTabs.list}>
+      <TabsList
+        variant="line"
+        aria-label={label}
+        sx={[installTabs.list, listSx]}
+      >
         {managers.map((name) => (
           <TabsTrigger
             key={name}
             value={name}
-            sx={installTabs.tab}
+            sx={[installTabs.tab, tabSx]}
             onFocus={revealTab}
           >
-            {names?.[name] ?? PACKAGE_MANAGER_NAMES[name]}
+            {mark?.(name)}
+            <span sx={nameSx}>
+              {names?.[name] ?? PACKAGE_MANAGER_NAMES[name]}
+            </span>
           </TabsTrigger>
         ))}
       </TabsList>
@@ -77,10 +98,9 @@ export function InstallTabs({
   create = "",
   script = "",
   managers,
-  names,
-  label,
   sx,
-}: {
+  ...row
+}: ManagerRow & {
   /** The packages to add, separated by spaces. */
   packages?: string
   /** The packages to add for development. */
@@ -93,10 +113,6 @@ export function InstallTabs({
   create?: string
   /** The project's own scripts, by name, separated by spaces. */
   script?: string
-  managers?: readonly PackageManager[]
-  names?: Partial<Record<PackageManager, string>>
-  label?: string
-  sx?: Sx
 }) {
   const { manager, source, html } = useInstall(
     { packages, dev, run, exec, create, script },
@@ -104,9 +120,8 @@ export function InstallTabs({
   )
   return (
     <PackageManagerTabs
+      {...row}
       {...(managers ? { managers } : {})}
-      {...(names ? { names } : {})}
-      {...(label ? { label } : {})}
       sx={[installTabs.root, sx]}
     >
       <TabsContent value={manager} sx={installTabs.panel}>

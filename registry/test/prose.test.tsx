@@ -1,12 +1,16 @@
 import { extensions } from "@kirana-docs/core/markdown"
 import type { PageMeta } from "@kirana-docs/core/types"
 import { DocsDocument } from "@kirana-docs/react/document"
+import { css } from "@kirana-style/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import { expect, it } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
+import { Callout } from "@/components/docs/callout"
+import type { CalloutProps } from "@/components/docs/callout"
 import {
   Paragraph,
+  ProseLook,
   proseComponents,
   proseDirectives,
 } from "@/components/docs/prose"
@@ -402,4 +406,80 @@ it("keeps a phone's page from scrolling sideways, and is readable by day and by 
         })
         .toBeGreaterThanOrEqual(4.5)
   }
+})
+
+const looks = {
+  number: css({ color: "rgb(0, 0, 200)" }),
+  link: css({ color: "rgb(0, 100, 0)" }),
+  callout: css({ backgroundColor: "rgb(250, 240, 250)" }),
+  title: css({ fontSize: "20px" }),
+  body: css({ color: "rgb(1, 2, 3)" }),
+}
+
+/** A site's own callout: the item's, in a rim, with a drawing and colours of its own. */
+function Rimmed(props: CalloutProps) {
+  return (
+    <div data-rim={props.kind}>
+      <Callout
+        {...props}
+        icon={<svg data-own="" width="16" height="16" />}
+        sx={looks.callout}
+        titleSx={looks.title}
+        bodySx={looks.body}
+      />
+    </div>
+  )
+}
+
+it("takes a site's colours, its logos and its callout, with nothing written again", async () => {
+  await mount(
+    <ProseLook
+      value={{
+        numberSx: looks.number,
+        linkSx: looks.link,
+        pageIcon: (href) =>
+          href === "/docs/vite" ? <i data-logo={href} /> : null,
+        Callout: Rimmed,
+      }}
+    >
+      <Written
+        lines={[
+          "## 1. Install",
+          "",
+          "Read [Vite](/docs/vite).",
+          "",
+          "| Bundler |",
+          "| --- |",
+          "| [Vite](/docs/vite#setup) |",
+          "| [Other](/docs/other) |",
+          "",
+          "> [!TIP] Use `vp`",
+          "> It is quick.",
+        ]}
+      />
+    </ProseLook>
+  )
+  expect(style(one("h2 > span")).color).toBe("rgb(0, 0, 200)")
+  // A logo stands before a page's name in a table, and nowhere in a sentence.
+  const [sentence, logo, plain] = all('a[href^="/docs/"]')
+  expect(style(sentence!).color).toBe("rgb(0, 100, 0)")
+  expect(sentence!.querySelector("[data-logo]")).toBeNull()
+  expect(logo!.firstElementChild!.getAttribute("data-logo")).toBe("/docs/vite")
+  expect(style(logo!).display).toBe("inline-flex")
+  expect(style(logo!).color).toBe("rgb(0, 100, 0)")
+  expect(plain!.querySelector("[data-logo]")).toBeNull()
+  expect(style(plain!).display).toBe("inline")
+
+  // The site's callout is given the title as the page writes it, its code set as code.
+  const rim = one('[data-rim="tip"]')
+  const note = rim.querySelector('[role="note"]')!
+  expect(note.querySelectorAll("svg")).toHaveLength(1)
+  expect(note.querySelector("svg")!.hasAttribute("data-own")).toBe(true)
+  expect(style(note).backgroundColor).toBe("rgb(250, 240, 250)")
+  const title = note.querySelector("code")!.parentElement!
+  expect(title.textContent).toBe("Use vp")
+  expect(style(title).fontSize).toBe("20px")
+  const text = [...note.querySelectorAll("p")].at(-1)!
+  expect(text.textContent).toBe("It is quick.")
+  expect(style(text).color).toBe("rgb(1, 2, 3)")
 })

@@ -358,7 +358,7 @@
       "type": "component",
       "title": "Callout",
       "description": "A note on the page, as a quoted line that names its kind writes it: the site's alert, with a drawing for the kind.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "frameworks": {
         "react": {
           "kirana": {
@@ -405,7 +405,7 @@
       "type": "component",
       "title": "Prose",
       "description": "What a page's plain Markdown is drawn as: headings that link to themselves, text, lists, tables, callouts and numbered steps.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "styles": ["src/components/docs/prose.styles.ts"],
       "frameworks": {
         "react": {
@@ -657,7 +657,7 @@
       "type": "component",
       "title": "Markdown tabs",
       "description": "A block of a page whose headings are tabs, drawn with the site's own tabs, or as one picker: every panel stays in the page, and the open tab is in the address.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "styles": ["src/components/docs/markdown-tabs.styles.ts"],
       "frameworks": {
         "react": {
@@ -678,7 +678,7 @@
       "type": "component",
       "title": "Install tabs",
       "description": "The command that installs or runs a package, for the reader's package manager: a row of the managers over a terminal's window, the choice remembered across the site.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "styles": ["src/components/docs/install-tabs.styles.ts"],
       "frameworks": {
         "react": {
