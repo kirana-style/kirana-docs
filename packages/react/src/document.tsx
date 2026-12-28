@@ -22,6 +22,7 @@ export type UnknownDirective = ComponentType<{ name: string }>
 const Registered = createContext<{
   directives: Directives
   Unknown: UnknownDirective
+  components?: MarkdownComponents | undefined
 }>({ directives: {}, Unknown: Missing })
 
 const Page = createContext<PageMeta | undefined>(undefined)
@@ -62,6 +63,15 @@ function Directive({
   )
 }
 
+/**
+ * What a Markdown tag is drawn as in this document: the frame's component, or the tag itself. A
+ * block directive is given its content as elements, and tells a list or a link among them by it.
+ */
+export function useDrawnAs(): (tag: string) => unknown {
+  const { components } = useContext(Registered)
+  return (tag) => components?.[tag] ?? tag
+}
+
 /** The docs page being rendered, for what is drawn inside it; undefined outside one (a blog post). */
 export function usePage(): PageMeta | undefined {
   return useContext(Page)
@@ -91,8 +101,8 @@ export function DocsDocument({
     [components]
   )
   const registered = useMemo(
-    () => ({ directives, Unknown: unknown }),
-    [directives, unknown]
+    () => ({ directives, Unknown: unknown, components }),
+    [directives, unknown, components]
   )
   return (
     <Page value={page}>

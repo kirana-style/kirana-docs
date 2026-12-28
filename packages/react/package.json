@@ -15,12 +15,16 @@
     "test": "vp test run"
   },
   "exports": {
+    "./banner": "./src/banner.ts",
     "./code": "./src/code.ts",
     "./components": "./src/components.tsx",
     "./demo-code": "./src/demo-code.ts",
+    "./details": "./src/details.ts",
     "./document": "./src/document.tsx",
     "./headings": "./src/headings.ts",
+    "./image-zoom": "./src/image-zoom.ts",
     "./layout": "./src/layout.ts",
+    "./lists": "./src/lists.ts",
     "./matrix": "./src/matrix.ts",
     "./navigation": "./src/navigation.ts",
     "./package-manager": "./src/package-manager.ts",

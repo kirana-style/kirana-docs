@@ -47,6 +47,10 @@
     "version": "0.1.0",
     "files": "sha256-/DW53isEoz+4o/XrByA66BpKeVxAtmFCfHb+kFH5X34="
   },
+  "banner": {
+    "version": "0.1.0",
+    "files": "sha256-07rjTLafzHNRM4tqEAvth0DQGeuHghMtrF0v4SC4zjY="
+  },
   "page": {
     "version": "0.3.0",
     "files": "sha256-ujYPYt/I3H5/Ak7hpkrlwbk0MzhPrw+GCzx/tij4NrA="
@@ -67,6 +71,10 @@
     "version": "0.2.0",
     "files": "sha256-QMmfxZftiK+AyRFvaWm7TUmVNCSTtR0j0HhzFy1Tkyw="
   },
+  "details": {
+    "version": "0.1.0",
+    "files": "sha256-Yf1NpgOA4WCjub4F6AjlVWx9KElf66vrkjBLNxuvWds="
+  },
   "editor-window": {
     "version": "0.1.0",
     "files": "sha256-alwIxdHLr/K7Na2u192JCEdyzgj/utSbUTvv3kmvsJI="
@@ -79,6 +87,10 @@
     "version": "0.1.0",
     "files": "sha256-tumbj1qg/+Yrp+29/iKQnc6b1KkIYFneoDa3fjUlpYI="
   },
+  "cards": {
+    "version": "0.1.0",
+    "files": "sha256-f1F/OAr5nxY8E3xOj1jVvj9iRs0Y7qtX8pCM0f3yMBQ="
+  },
   "variant-switch": {
     "version": "0.1.0",
     "files": "sha256-mX7RJLjGTjfYVWtBC10J0L6+e+2NsO5LHGh1nPsqA10="
@@ -87,9 +99,17 @@
     "version": "0.1.0",
     "files": "sha256-YM0mhWudVMMEVaJ/fM0DIpSmzFjk4xzhle7mM6CRVX4="
   },
+  "image-zoom": {
+    "version": "0.1.0",
+    "files": "sha256-UTOF9jDuAqSpqfj0e8Dpqy0roSUAOdvKWuJ37tcX0/Q="
+  },
   "figure": {
     "version": "0.1.0",
     "files": "sha256-PUWv29J7V6b8uhsL+kF9nZD/IqxTN2U1j+SXl2bmnlE="
+  },
+  "file-tree": {
+    "version": "0.1.0",
+    "files": "sha256-DJ3zJTWM1WYF1dlPv0Ty3km1BW/KUyolj1Smlm/oIQU="
   },
   "component-code": {
     "version": "0.1.0",
