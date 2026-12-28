@@ -7,6 +7,8 @@ import type { StandardSchemaV1 } from "@standard-schema/spec"
 import { LineCounter, isMap, isScalar, isSeq, parseDocument } from "yaml"
 import type { Scalar, YAMLError } from "yaml"
 
+import { distance } from "./distance.ts"
+
 /** One field a collection's pages may set. */
 export type Field =
   | {
@@ -112,25 +114,6 @@ function kindOf(node: unknown): string {
       : typeof value === "boolean"
         ? "true or false"
         : "empty"
-}
-
-/** How far two names are apart, in letters added, dropped or changed. */
-function distance(one: string, other: string): number {
-  const row = Array.from({ length: other.length + 1 }, (_, index) => index)
-  for (let i = 1; i <= one.length; i++) {
-    let previous = row[0]!
-    row[0] = i
-    for (let j = 1; j <= other.length; j++) {
-      const current = row[j]!
-      row[j] = Math.min(
-        row[j]! + 1,
-        row[j - 1]! + 1,
-        previous + (one[i - 1] === other[j - 1] ? 0 : 1)
-      )
-      previous = current
-    }
-  }
-  return row[other.length]!
 }
 
 /**
