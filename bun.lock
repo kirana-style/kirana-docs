@@ -43,7 +43,7 @@
     },
     "packages/core": {
       "name": "@kirana-docs/core",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
         "@standard-schema/spec": "catalog:",
         "@tanstack/highlight": "catalog:",
@@ -59,7 +59,7 @@
     },
     "packages/create": {
       "name": "create-kirana-docs",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "bin": {
         "create-kirana-docs": "./src/cli.ts",
       },
@@ -72,7 +72,7 @@
     },
     "packages/react": {
       "name": "@kirana-docs/react",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
         "@kirana-docs/core": "workspace:*",
         "@tanstack/markdown": "catalog:",
@@ -132,8 +132,8 @@
         "vitest": "catalog:",
       },
       "peerDependencies": {
-        "@kirana-docs/core": "^0.1.1",
-        "@kirana-docs/react": "^0.1.1",
+        "@kirana-docs/core": "^0.1.2",
+        "@kirana-docs/react": "^0.1.2",
       },
     },
   },

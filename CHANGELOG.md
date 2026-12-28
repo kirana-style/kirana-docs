@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.1.2](https://github.com/kirana-style/kirana-docs/compare/v0.1.1...v0.1.2) (2026-12-28)
+
+
+### Features
+
+* a code block marks added and removed lines ([#47](https://github.com/kirana-style/kirana-docs/pull/47)) ([14cf766](https://github.com/kirana-style/kirana-docs/commit/14cf766ad577b75413b8613214370a33fd3cfc88))
+* a link that goes nowhere fails the build ([#45](https://github.com/kirana-style/kirana-docs/pull/45)) ([799ec47](https://github.com/kirana-style/kirana-docs/commit/799ec47baee692eef4cf1517a37e16e350f0e8dd))
+* a page links to its source and says when it changed ([#46](https://github.com/kirana-style/kirana-docs/pull/46)) ([ed7b55c](https://github.com/kirana-style/kirana-docs/commit/ed7b55cd54e150cb116e892aada0057c90794c26))
+* a page takes the assistants its menu opens it in ([#42](https://github.com/kirana-style/kirana-docs/pull/42)) ([5731a2c](https://github.com/kirana-style/kirana-docs/commit/5731a2cadfc8cd0f3254d62125aa83100d5b8814))
+* a site gives the markdown parts its own look ([#43](https://github.com/kirana-style/kirana-docs/pull/43)) ([8c19d61](https://github.com/kirana-style/kirana-docs/commit/8c19d61d38c464bdfa7f34bdd87973870a63f8f9))
+* cards, a file tree, details, image zoom and a banner ([#48](https://github.com/kirana-style/kirana-docs/pull/48)) ([57075fb](https://github.com/kirana-style/kirana-docs/commit/57075fb10b358d1d1631ab81b7db9ee62b40e5c2))
+* npm create kirana-docs starts a docs site ([#49](https://github.com/kirana-style/kirana-docs/pull/49)) ([27a7876](https://github.com/kirana-style/kirana-docs/commit/27a7876f55f15053b5284988651afd3f2475b24c))
+* the frame passes a site's own marks on to its parts ([#39](https://github.com/kirana-style/kirana-docs/pull/39)) ([341c61f](https://github.com/kirana-style/kirana-docs/commit/341c61fa9d338415d472894e7db2b2868d3f85dc))
+
+
+### Bug fixes
+
+* code comments and strings read clearly on a grey tile ([#44](https://github.com/kirana-style/kirana-docs/pull/44)) ([bdfd0a5](https://github.com/kirana-style/kirana-docs/commit/bdfd0a54ce43533de533241fd1489908f578d3e6))
+
+
+### Documentation
+
+* the readmes describe the new parts and checks ([#50](https://github.com/kirana-style/kirana-docs/pull/50)) ([ede666f](https://github.com/kirana-style/kirana-docs/commit/ede666fa41c98aac227ff8f010e0b84c11341df6))
+
+
+### Dependencies
+
+* kirana 0.4.12, primitives 0.4.10 ([#41](https://github.com/kirana-style/kirana-docs/pull/41)) ([f5f1208](https://github.com/kirana-style/kirana-docs/commit/f5f12082fc1e4585574c92044ae30ac7327aa410))
+
 ## [0.1.1](https://github.com/kirana-style/kirana-docs/compare/v0.1.0...v0.1.1) (2026-12-27)
 
 
