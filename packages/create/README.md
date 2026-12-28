@@ -8,7 +8,7 @@ cd my-docs
 npm run dev
 ```
 
-`pnpm create kirana-docs`, `yarn create kirana-docs` and `bun create kirana-docs` do the same with their own package manager.
+`pnpm create kirana-docs`, `yarn create kirana-docs` and `bun create kirana-docs` do the same with their own package manager. A site started with Yarn keeps its packages in `node_modules` (`.yarnrc.yml`), where TypeScript and editors read them.
 
 The site is Markdown in `content/docs`, drawn by React components that are yours to edit, on TanStack Start and Vite. It has navigation, search, light and dark, coloured code, install commands for each package manager, a Markdown copy of every page, `llms.txt` and a sitemap. `npm run build` writes it as static files, for any host that serves a folder at the root of a domain.
 

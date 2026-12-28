@@ -108,6 +108,15 @@ describe("writing a site", () => {
     expect(existsSync(join(folder, "_gitignore"))).toBe(false)
   })
 
+  it("has Yarn keep the packages where TypeScript reads them", () => {
+    const options = { template, siteName: "Acme", packageName: "acme-docs" }
+    expect(writeSite({ ...options, folder, manager: "yarn" })).toBe(7)
+    expect(read(".yarnrc.yml")).toBe("nodeLinker: node-modules\n")
+    const other = join(top, "other")
+    expect(writeSite({ ...options, folder: other, manager: "npm" })).toBe(6)
+    expect(existsSync(join(other, ".yarnrc.yml"))).toBe(false)
+  })
+
   it("takes any name as it is typed", () => {
     write('The "$&" docs')
     expect(read("site.config.ts")).toContain(

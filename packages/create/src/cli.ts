@@ -112,18 +112,19 @@ async function main(): Promise<number> {
       ? await ask("What is it called?", siteNameFrom(folder))
       : siteNameFrom(folder))
 
+  const manager = managerFrom(process.env.npm_config_user_agent)
   mkdirSync(folder, { recursive: true })
   writeSite({
     template: path.join(home, "template"),
     folder,
     siteName,
     packageName: packageNameFrom(folder),
+    manager: manager.name,
   })
   console.log(`\n${styleText("bold", siteName)} is in ${folder}`)
 
   if (values.git !== false) startRepository(folder)
 
-  const manager = managerFrom(process.env.npm_config_user_agent)
   let installed = false
   if (values.install !== false) {
     console.log(`\n${styleText("dim", manager.install)}`)
