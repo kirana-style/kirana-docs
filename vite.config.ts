@@ -73,13 +73,25 @@ export default defineConfig({
         command: "bun run --cwd registry test",
         cache: { input: SOURCES, output: [] },
       },
+      // The scaffolder: what it does to a folder, every line covered, and the command as it is run
+      // (packages/create). The site it starts is built by `pack`.
+      "test:create": {
+        command: "bun run --cwd packages/create test",
+        cache: { input: SOURCES, output: [] },
+      },
       "test:site": {
         command: "bun run --cwd apps/site test",
         cache: { input: SOURCES, output: [] },
       },
       test: {
         command: "echo Tests passed.",
-        dependsOn: ["test:core", "test:react", "test:registry", "test:site"],
+        dependsOn: [
+          "test:core",
+          "test:react",
+          "test:create",
+          "test:registry",
+          "test:site",
+        ],
         cache: false,
       },
       // The site as it is built, served by `vp preview` in the Worker's runtime and read by
@@ -100,10 +112,12 @@ export default defineConfig({
         dependsOn: ["registry"],
         cache: false,
       },
-      // The packages as they would be published (dist-packages/), then used from an empty
-      // project: installed, every export loaded, the generator run, the declarations type-checked.
+      // The packages as they would be published (dist-packages/), the scaffolder's with the frame
+      // as the registry is built here, then used from an empty project: installed, every export
+      // loaded, the generator run, the declarations type-checked, and a new site started and built.
       pack: {
         command: "bun scripts/pack.ts && bun scripts/consume.ts",
+        dependsOn: ["registry"],
         cache: false,
       },
       // The release path, tried against a registry of its own: `scripts/publish.ts` with a
@@ -190,6 +204,9 @@ export default defineConfig({
       "dist-packages/**",
       "**/routeTree.gen.ts",
       "**/vite.config.*.timestamp-*.*",
+      // A site without its components, which packing adds: `vp run pack` type-checks and builds
+      // the site it becomes.
+      "packages/create/template/**",
     ],
     rules: {
       // Type-aware rules that only find deliberate patterns, turned off for the reasons the Kirana

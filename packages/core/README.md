@@ -20,7 +20,7 @@ minor one, and the changelog says what changed.
 Each module is an entry of its own, so a page in the browser loads the page lookup or the search
 and never the generator: `@kirana-docs/core/generate`, `/pages`, `/search`, `/types`, `/highlight`,
 `/markdown`, `/variants`, `/frontmatter`, `/package-managers`, `/changelog`, `/feed`, `/sitemap`,
-`/stale-build`, `/highlight-css`.
+`/stale-build`, `/highlight-css`, `/vite`.
 
 ## What it produces
 
@@ -65,6 +65,18 @@ await generate({
     llms: ["# Example", ""],
   },
 })
+```
+
+In a Vite app the generator is a plugin instead, `docs` from `@kirana-docs/core/vite`, given the same
+configuration. It writes the content before a build and before the dev server answers, and again
+whenever a file of the content folder changes: the open page then reloads. A mistake stops a build;
+in development it is shown over the page until the file is mended.
+
+```ts
+// vite.config.ts
+import { docs } from "@kirana-docs/core/vite"
+
+export default defineConfig({ plugins: [docs(config), react()] })
 ```
 
 With `check: true` nothing is written: the call fails and names the files that are out of date.

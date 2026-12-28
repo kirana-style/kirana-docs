@@ -81,6 +81,15 @@ export async function lastChanged(
     return { unknown: "git finds no repository around the content" }
   if (shallow.trim() !== "false")
     return { unknown: "a shallow clone has no dates for them" }
+  // Before a repository's first commit nothing has a day, and that is no failure.
+  if (
+    (await git(
+      folder,
+      ["rev-parse", "-q", "--verify", "HEAD"],
+      () => false
+    )) !== "done"
+  )
+    return { days: new Map() }
 
   const wanted = new Set(files)
   const days = new Map<string, string>()

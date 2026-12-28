@@ -10,6 +10,9 @@
  * is rewritten to name the compiled files and real versions; then `npm pack` makes the tarball.
  * Every export is then checked: its code and its declarations are in the tarball's files.
  *
+ * The scaffolder carries a whole site: its template is completed here (`scripts/template.ts`), from
+ * the registry as built, which `vp run pack` builds first, and with the versions packed beside it.
+ *
  * The declarations are written by the workspace's own TypeScript compiler (`tsrs`), the one
  * `vp check` type-checks with, so what a project is told the types are is what was checked.
  */
@@ -25,10 +28,12 @@ import {
 } from "node:fs"
 import path from "node:path"
 
+import { completeTemplate, refuseLocalPaths } from "./template.ts"
+
 const root = path.resolve(import.meta.dirname, "..")
 const out = path.join(root, "dist-packages")
 /** The packages a release publishes, each a folder of `packages/`. */
-export const PUBLISHED = ["core", "react"]
+export const PUBLISHED = ["core", "create", "react"]
 const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall", "prepare"]
 const REPOSITORY = "kirana-style/kirana-docs"
 
@@ -36,7 +41,9 @@ interface Manifest {
   name: string
   version: string
   private?: boolean
-  exports: Record<string, string | Record<string, string>>
+  exports?: Record<string, string | Record<string, string>>
+  /** Commands, each the file that runs. */
+  bin?: Record<string, string>
   dependencies?: Record<string, string> | undefined
   peerDependencies?: Record<string, string> | undefined
   devDependencies?: Record<string, string>
@@ -70,11 +77,7 @@ function files(directory: string): string[] {
 }
 
 /** `workspace:*` is the version this package is released with; `catalog:` the catalog's range. */
-function resolved(
-  dependencies: Record<string, string> | undefined,
-  version: string
-) {
-  if (!dependencies) return undefined
+function resolved(dependencies: Record<string, string>, version: string) {
   return Object.fromEntries(
     Object.entries(dependencies).map(([name, range]) => {
       if (range.startsWith("workspace:")) return [name, version]
@@ -172,12 +175,30 @@ async function pack(name: string): Promise<string> {
     if (renamed !== text) writeFileSync(at, renamed)
   }
 
-  const exports: Manifest["exports"] = {}
-  for (const [entry, target] of Object.entries(manifest.exports)) {
+  const exports: NonNullable<Manifest["exports"]> = {}
+  for (const [entry, target] of Object.entries(manifest.exports ?? {})) {
     if (typeof target !== "string")
       throw new Error(`${manifest.name} ${entry}: not a file`)
     exports[entry] = { types: declared(target), default: compiled(target) }
   }
+
+  const bin = manifest.bin
+    ? Object.fromEntries(
+        Object.entries(manifest.bin).map(([command, target]) => [
+          command,
+          compiled(target),
+        ])
+      )
+    : undefined
+  for (const [command, file] of Object.entries(bin ?? {}))
+    if (!readFileSync(path.join(stage, file), "utf8").startsWith("#!"))
+      throw new Error(`${manifest.name}: ${command} does not say what runs it`)
+
+  const carriesTemplate = existsSync(path.join(source, "template"))
+  if (carriesTemplate)
+    await completeTemplate(path.join(stage, "template"), (dependencies) =>
+      resolved(dependencies, manifest.version)
+    )
 
   // Its page on npm: a package with no README has an empty one.
   if (!existsSync(path.join(source, "README.md")))
@@ -207,9 +228,18 @@ async function pack(name: string): Promise<string> {
     },
     bugs: { url: `https://github.com/${REPOSITORY}/issues` },
     publishConfig: { access: "public" },
-    files: ["src", "README.md", "LICENSE", "CHANGELOG.md"],
+    files: [
+      "src",
+      ...(carriesTemplate ? ["template"] : []),
+      "README.md",
+      "LICENSE",
+      "CHANGELOG.md",
+    ],
+    ...(bin ? { bin } : {}),
     exports: { ...exports, "./package.json": "./package.json" },
-    dependencies: resolved(manifest.dependencies, manifest.version),
+    dependencies:
+      manifest.dependencies &&
+      resolved(manifest.dependencies, manifest.version),
     peerDependencies: manifest.peerDependencies,
   }
   writeFileSync(
@@ -238,9 +268,26 @@ async function pack(name: string): Promise<string> {
     if (/^(workspace|catalog):/.test(range))
       throw new Error(`${manifest.name} depends on ${dependency} as ${range}`)
 
-  const [{ filename, size, entryCount }] = JSON.parse(
+  refuseLocalPaths(stage)
+
+  const [{ filename, size, entryCount, files: packed }] = JSON.parse(
     run("npm", ["pack", "--pack-destination", out, "--json"], stage)
-  ) as [{ filename: string; size: number; entryCount: number }]
+  ) as [
+    {
+      filename: string
+      size: number
+      entryCount: number
+      files: { path: string }[]
+    },
+  ]
+  // npm leaves files out by rules of its own (a `.gitignore` and what it names, an `.npmrc`): what
+  // is staged is what a project gets, or nothing is.
+  const inside = new Set(packed.map((file) => file.path))
+  const lost = files(stage).filter(
+    (file) => !inside.has(file.split(path.sep).join("/"))
+  )
+  if (lost.length > 0)
+    throw new Error(`${manifest.name}: npm leaves out ${lost.join(", ")}`)
   console.log(
     `packed  ${manifest.name}@${manifest.version}  ${Object.keys(exports).length} exports, ${entryCount} files, ${(size / 1024).toFixed(1)} KB  ${filename}`
   )
