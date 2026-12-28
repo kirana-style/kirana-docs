@@ -46,56 +46,52 @@ export function whenNested<Value>(
     ...(state.base
       ? {
           [state.base]: value((inner, v) =>
-            pairs(state, state.base as string, inner, v)
+            pairs(state, state.base!, inner, v)
           ),
         }
       : {}),
     ...(state.aria
       ? {
           [state.aria]: value((inner, v) =>
-            pairs(state, state.aria as string, inner, v)
+            pairs(state, state.aria!, inner, v)
           ),
         }
       : {}),
     ...(state.ark
       ? {
-          [state.ark]: value((inner, v) =>
-            pairs(state, state.ark as string, inner, v)
-          ),
+          [state.ark]: value((inner, v) => pairs(state, state.ark!, inner, v)),
         }
       : {}),
     ...(state.ng
       ? {
-          [state.ng]: value((inner, v) =>
-            pairs(state, state.ng as string, inner, v)
-          ),
+          [state.ng]: value((inner, v) => pairs(state, state.ng!, inner, v)),
         }
       : {}),
     ...(state.reka
       ? {
           [state.reka]: value((inner, v) =>
-            pairs(state, state.reka as string, inner, v)
+            pairs(state, state.reka!, inner, v)
           ),
         }
       : {}),
     ...(state.bits
       ? {
           [state.bits]: value((inner, v) =>
-            pairs(state, state.bits as string, inner, v)
+            pairs(state, state.bits!, inner, v)
           ),
         }
       : {}),
     ...(state.uisdk
       ? {
           [state.uisdk]: value((inner, v) =>
-            pairs(state, state.uisdk as string, inner, v)
+            pairs(state, state.uisdk!, inner, v)
           ),
         }
       : {}),
     ...(state.kirana
       ? {
           [state.kirana]: value((inner, v) =>
-            pairs(state, state.kirana as string, inner, v)
+            pairs(state, state.kirana!, inner, v)
           ),
         }
       : {}),

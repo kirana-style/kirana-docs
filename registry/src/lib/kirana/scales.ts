@@ -1,8 +1,5 @@
-/**
- * The Tailwind vocabulary the styles are written in: plain constants that the compiler inlines, so
- * they emit no CSS until a style uses them. Most come from `@kirana-style/preset-scales`, generated
- * from Tailwind's own theme; the rest are this design system's own.
- */
+import { font } from "./tokens"
+
 export {
   blur,
   breakpoint,
@@ -10,7 +7,6 @@ export {
   containerSize,
   duration,
   fontFamily,
-  fontSize,
   fontWeight,
   leading,
   letterSpacing,
@@ -19,6 +15,14 @@ export {
   space,
   spacing,
 } from "@kirana-style/preset-scales"
+
+export { fontSize } from "./tokens"
+
+/**
+ * A text size between the scale's steps, on the scale: `fontSizeOf("0.625rem")` is 0.625rem times
+ * `font.scale`, so it grows and shrinks with the `fontSize` steps around it.
+ */
+export const fontSizeOf = (size: string) => `calc(${size} * ${font.scale})`
 
 /**
  * Curves. `inOut` is Tailwind's default transition curve; `ease` is the CSS keyword that

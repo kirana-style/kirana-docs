@@ -5,6 +5,7 @@ import { ctx, menuCtx } from "@/lib/kirana/context"
 import {
   blur,
   fontSize,
+  fontSizeOf,
   fontWeight,
   leading,
   letterSpacing,
@@ -252,7 +253,7 @@ export const menuSeparator = css({
 
 export const menuShortcut = css({
   marginInlineStart: "auto",
-  fontSize: { base: fontSize.xs, [mira]: "0.625rem" },
+  fontSize: { base: fontSize.xs, [mira]: fontSizeOf("0.625rem") },
   lineHeight: { base: lineHeight.xs, [mira]: "inherit" },
   letterSpacing: letterSpacing.widest,
   color: {

@@ -1,15 +1,41 @@
 import { defineTokens } from "@kirana-style/core"
 
+import { on } from "./axes"
+import { baseColorWhen } from "./base-colors"
+import { chartColorWhen } from "./chart-colors"
 import { FONT_INFO, RADIUS_VALUES } from "./config"
 import { neutral } from "./neutral"
+import { fontWhen, headingWhen, radiusWhen } from "./root"
+import { themeWhen } from "./themes"
 
-export const theme = defineTokens("theme", neutral, { variable: true })
+const hues = defineTokens("themeHue", neutral.theme, {
+  variable: true,
+  when: themeWhen,
+})
 
-/** The one radius every corner derives from; the radius axis reassigns it. */
+const surfaces = defineTokens("theme", neutral.baseColor, {
+  variable: true,
+  when: {
+    ...baseColorWhen,
+    [on.menuAccent.bold]: {
+      accent: hues.primary,
+      accentForeground: hues.primaryForeground,
+    },
+  },
+})
+
+const charts = defineTokens("themeChart", neutral.chartColor, {
+  variable: true,
+  when: chartColorWhen,
+})
+
+export const theme = { ...surfaces, ...hues, ...charts }
+
+/** The one radius every corner derives from, which the radius axis and the styles change (`root.ts`). */
 export const radiusBase = defineTokens(
   "radiusBase",
   { value: RADIUS_VALUES.default },
-  { variable: true }
+  { variable: true, when: radiusWhen }
 )
 
 export const radius = defineTokens(
@@ -27,12 +53,43 @@ export const radius = defineTokens(
   { variable: true }
 )
 
-/** The body and heading families; the font axes reassign them. */
-export const font = defineTokens(
+const body = defineTokens(
   "font",
+  { sans: FONT_INFO.inter.family, scale: "1" },
+  { variable: true, when: fontWhen }
+)
+
+const headings = defineTokens(
+  "fontHeading",
+  { heading: body.sans },
+  { variable: true, when: headingWhen }
+)
+
+/** The families and the text's scale, as one group: `font.sans`, `font.heading`, `font.scale`. */
+export const font = { ...body, ...headings }
+
+/**
+ * The type scale: each step a size times `font.scale`, so one value rescales every component's
+ * text. Each stays a `calc()` over the ratio, which a theme of `font` reaches wherever it is
+ * applied; at 1 it computes to the size itself. The line height paired with a step (`lineHeight`
+ * in `scales.ts`) is a ratio, so it follows.
+ */
+export const fontSize = defineTokens(
+  "fontSize",
   {
-    sans: FONT_INFO.inter.family,
-    heading: FONT_INFO.inter.family,
+    xs: `calc(0.75rem * ${font.scale})`,
+    sm: `calc(0.875rem * ${font.scale})`,
+    base: `calc(1rem * ${font.scale})`,
+    lg: `calc(1.125rem * ${font.scale})`,
+    xl: `calc(1.25rem * ${font.scale})`,
+    "2xl": `calc(1.5rem * ${font.scale})`,
+    "3xl": `calc(1.875rem * ${font.scale})`,
+    "4xl": `calc(2.25rem * ${font.scale})`,
+    "5xl": `calc(3rem * ${font.scale})`,
+    "6xl": `calc(3.75rem * ${font.scale})`,
+    "7xl": `calc(4.5rem * ${font.scale})`,
+    "8xl": `calc(6rem * ${font.scale})`,
+    "9xl": `calc(8rem * ${font.scale})`,
   },
   { variable: true }
 )
