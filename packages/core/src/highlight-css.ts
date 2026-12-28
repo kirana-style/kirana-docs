@@ -13,6 +13,12 @@ type Theme = {
   tokens: Record<string, string>
 }
 
+/**
+ * Two of GitHub's light colours, darker. It chose them for white, and on the grey a code block or
+ * inline code often stands on, a comment and a string fall below WCAG AA's 4.5 : 1.
+ */
+const DAY = { comment: "#57606a", string: "#08745b" }
+
 const ROOT = '[data-slot="code-block-source"]'
 /** Where token colours apply: code blocks, and inline code in prose and tables. */
 const SCOPE = `${ROOT}, [data-slot="code-inline"]`
@@ -27,7 +33,8 @@ export function highlightCss(
   generatedBy = "@kirana-docs/core",
   regenerateCommand = "the site's content command"
 ): string {
-  const light = githubLightTheme as Theme
+  const github = githubLightTheme as Theme
+  const light: Theme = { ...github, tokens: { ...github.tokens, ...DAY } }
   const dark = githubDarkTheme as Theme
   const names = Object.keys(light.tokens).sort()
   const missing = names.filter((name) => !dark.tokens[name])
