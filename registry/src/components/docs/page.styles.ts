@@ -37,7 +37,12 @@ export const page = {
   }),
   lead: css({ display: "flex", alignItems: "center", gap: space[3] }),
   tools: css({ display: "flex", alignItems: "center", gap: space[2] }),
-  pager: css({ marginBlockStart: space[14] }),
+  // What follows the article; no space for it on a page with nothing there.
+  foot: css({
+    display: "grid",
+    gap: space[6],
+    marginBlockStart: { base: space[14], ":empty": "0" },
+  }),
   // Under the bar as the page scrolls, with a scroll of its own for a long list of headings.
   rail: css({
     display: { base: "none", [breakpoint.xl]: "block" },

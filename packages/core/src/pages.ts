@@ -13,6 +13,17 @@ export function pageHeadings(document: MarkdownDocument): PageHeading[] {
 }
 
 /**
+ * The day a page last changed, `YYYY-MM-DD`, from the generated `UPDATED` (`updated.gen.ts`); none
+ * for a page that is not committed yet.
+ */
+export function updatedDay(
+  updated: Readonly<Record<string, string>>,
+  page: PageMeta
+): string | undefined {
+  return updated[page.href] ?? updated[page.variant?.of ?? page.href]
+}
+
+/**
  * A page's parsed document, loaded on demand, for an app that generated its content with
  * `generate()`. The app passes its own `import.meta.glob` of the generated documents, never eager,
  * and keeps the module that calls this out of its first chunk (a route's loader imports it): the

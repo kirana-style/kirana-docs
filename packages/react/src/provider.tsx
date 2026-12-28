@@ -37,6 +37,12 @@ export type DocsConfig = {
   site: { url: string; name: string }
   /** The address the docs answer under. Default `/docs`. */
   basePath?: string
+  /**
+   * Where a page's source is edited (`editHref`, `source.ts`): the address of the app's root in
+   * the repository's editor, `https://github.com/acme/site/edit/main/apps/docs`, which the page's
+   * `file` is added to; or a page's own address, none for a page nobody edits by hand.
+   */
+  editUrl?: string | ((page: PageMeta) => string | undefined)
 }
 
 const Context = createContext<DocsConfig | null>(null)

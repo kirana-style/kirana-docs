@@ -4,10 +4,11 @@
  * (`search.gen.ts`), each variant source's variants (`links.gen.ts`) and
  * `highlight.css` into `generatedDir`, and `llms.txt`, `llms-full.txt` and the
  * `docs/*.md` twins into `publicDir`. `check: true` writes nothing and fails
- * when a committed file is stale.
+ * when a committed file is stale. With `lastModified`, the day each page last
+ * changed (`updated.gen.ts`), which a check does not compare.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
-import { dirname, join, relative } from "node:path"
+import { dirname, join, relative, sep } from "node:path"
 import type { StandardSchemaV1 } from "@standard-schema/spec"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import type { MarkdownDocument } from "@tanstack/markdown"
@@ -22,6 +23,7 @@ import { highlightCss } from "./highlight-css.ts"
 import type { HighlightOptions } from "./highlight.ts"
 import { createExtensions } from "./markdown.ts"
 import { PACKAGE_MANAGERS, installLines } from "./package-managers.ts"
+import { byAddress, lastChanged, readDays, updatedModule } from "./updated.ts"
 import { narrow, variantHref } from "./variants.ts"
 import type { Variant } from "./variants.ts"
 import type {
@@ -85,6 +87,13 @@ export type DocsConfig = {
     docs?: StandardSchemaV1
     blog?: StandardSchemaV1
   }
+  /**
+   * Writes the day each docs page last changed, as git has it, to `updated.gen.ts` in
+   * `generatedDir`. Default false. Git knows a day only once the change is committed, so `check`
+   * never compares the days, only that the file is there; and where git cannot tell (a shallow
+   * clone, no repository, no git) the days already in the file stay.
+   */
+  lastModified?: boolean
   /** Verify instead of write. */
   check?: boolean
   /**
@@ -466,6 +475,7 @@ export async function generate(config: DocsConfig): Promise<void> {
       }
       const meta: PageMeta = {
         href: variant ? variantHref(variant.of, variant.id) : href(file),
+        file: where.split(sep).join("/"),
         title: front.title,
         description: front.description,
         section,
@@ -704,6 +714,41 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
 `
   }
 
+  /**
+   * Writes the days the pages last changed, and returns the file when it is new or other than it
+   * was. A page that is gone loses its entry, also where git has nothing to say.
+   */
+  async function emitDays(pages: readonly Built[]): Promise<string[]> {
+    const path = join(generatedDir, "updated.gen.ts")
+    const where = relative(root, path)
+    const current = await readFile(path, "utf8").catch(() => undefined)
+    if (check) return current === undefined ? [where] : []
+
+    const docs = join(contentDir, "docs")
+    const metas = pages.map((page) => page.meta)
+    const nameOf = (meta: PageMeta) =>
+      relative(docs, join(root, meta.file!)).split(sep).join("/")
+    const found = await lastChanged(docs, [...new Set(metas.map(nameOf))])
+    let days: Record<string, string>
+    if ("days" in found)
+      days = byAddress(metas, (meta) => found.days.get(nameOf(meta)))
+    else {
+      const addresses = new Set(
+        metas.flatMap((meta) => [meta.href, meta.variant?.of])
+      )
+      days = Object.fromEntries(
+        Object.entries(readDays(current ?? "")).filter(([address]) =>
+          addresses.has(address)
+        )
+      )
+      console.warn(
+        `content: the days in ${where} stay as they were: ${found.unknown}`
+      )
+    }
+    const changed = await emit(path, updatedModule(days, config.generatedBy))
+    return changed ? [where] : []
+  }
+
   function pageFile(path: string): string {
     return join(generatedDir, "pages", `${slugOf(path)}.json`)
   }
@@ -755,6 +800,7 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
   if (await emit(join(generatedDir, "links.gen.ts"), linksModule(pages))) {
     stale.push(relative(root, join(generatedDir, "links.gen.ts")))
   }
+  if (config.lastModified) stale.push(...(await emitDays(pages)))
   if (
     await emit(
       join(generatedDir, "highlight.css"),

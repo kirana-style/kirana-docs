@@ -4,6 +4,11 @@
 export type PageMeta = {
   /** Route path, `/docs/styling/conditions`. */
   readonly href: string
+  /**
+   * The Markdown file the page comes from, relative to the app's root, `content/docs/cli.md`: for
+   * a variant's page its override, where it has one. Absent on a page the engine did not write.
+   */
+  readonly file?: string
   readonly title: string
   readonly description: string
   /** The sidebar group this page belongs to. */

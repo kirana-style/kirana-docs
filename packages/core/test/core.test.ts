@@ -736,7 +736,8 @@ describe("generate", () => {
     expect(manifest).not.toContain("SEARCH")
     // What only search reads stays out of the manifest every page loads.
     expect(manifest).not.toContain("monorepo")
-    expect(manifest).not.toContain('"file": "content/docs')
+    // Where a page's source is, for a link to edit it.
+    expect(manifest).toContain('"file": "content/docs/start/install.md"')
     // The nav lists a page by its title; its description is its page's alone.
     expect(manifest.slice(manifest.indexOf("export const NAV"))).not.toContain(
       "Get it."
@@ -841,10 +842,10 @@ describe("generate", () => {
       '"shared":{"title":"Button","section":"start","order":3}'
     )
     expect(manifest).toContain(
-      '["react/base","/docs/start/react/base/button",{"description":"React\'sown."}]'
+      '["react/base","/docs/start/react/base/button",{"file":"content/docs/start/button/react-base.md","description":"React\'sown."}]'
     )
     expect(manifest).toContain(
-      '["vue/ark","/docs/start/vue/ark/button",{"description":"AboutButton.","new":true}]'
+      '["vue/ark","/docs/start/vue/ark/button",{"file":"content/docs/start/button/vue-ark.md","description":"AboutButton.","new":true}]'
     )
     const twin = await readFile(
       join(root, "public/docs/start/vue/ark/button.md"),
