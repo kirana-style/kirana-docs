@@ -70,14 +70,18 @@ What a page's Markdown is drawn as comes the same way, an item for each thing a 
 - `@kirana-docs/prose`: headings that link to themselves, text, lists, tables, numbered steps;
 - `@kirana-docs/callout`: a note, a tip, a warning;
 - `@kirana-docs/code-block`: a file under its name, commands in a terminal's window, a rule's
-  two sides;
+  two sides, the lines a change adds and removes;
 - `@kirana-docs/editor-window`: code in an editor's window, with a hint after a line;
 - `@kirana-docs/markdown-tabs`: a block whose headings are tabs, the open one in the address;
 - `@kirana-docs/install-tabs`: one install line as the command of each package manager, the
   reader's own remembered;
 - `@kirana-docs/section-cards`, `@kirana-docs/components-list`: a section's pages as cards or
   as a list of links;
-- `@kirana-docs/figure`: a picture with its caption, a file for the day and one for the night.
+- `@kirana-docs/cards`: a list of the writer's own as cards, each a link;
+- `@kirana-docs/file-tree`: a nested list as a tree of files whose folders fold;
+- `@kirana-docs/details`: a part of the page a reader unfolds;
+- `@kirana-docs/figure`: a picture with its caption, a file for the day and one for the night;
+- `@kirana-docs/image-zoom`: a picture that opens as large as the window allows.
 
 For a component library's docs there is a group of its own, which follows the reader's framework
 and base, chosen once for the site:
@@ -105,6 +109,10 @@ your own in place of any of them:
   directives={{ ...proseDirectives, ...tabsDirectives }}
 />
 ```
+
+A page ends with a link to edit its source and the day it last changed, once the docs provider has
+`editUrl` and the page is given `updated`. `@kirana-docs/banner` is a strip above the whole site
+for a notice, which a reader dismisses for good.
 
 Code is coloured by the stylesheet the engine writes beside the content
 (`src/generated/highlight.css`): load it once, in the app's root.
