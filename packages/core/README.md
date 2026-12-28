@@ -26,15 +26,16 @@ and never the generator: `@kirana-docs/core/generate`, `/pages`, `/search`, `/ty
 
 From `content/docs/**.md` (plus `sections.json`) and `content/blog/*.md`:
 
-| Output                                    | For                                                      |
-| ----------------------------------------- | -------------------------------------------------------- |
-| `src/generated/content.gen.ts`            | the manifest: `PAGES`, `NAV`, `ORDER`, `POSTS`           |
-| `src/generated/search.gen.ts`             | the search records, one per heading: `SEARCH`            |
-| `src/generated/links.gen.ts`              | each variant source's variants, for links from elsewhere |
-| `src/generated/pages/**.json`             | one parsed document per page, loaded when asked          |
-| `src/generated/highlight.css`             | code colours as `--th-*` light-dark pairs                |
-| `public/llms.txt`, `public/llms-full.txt` | the docs for language models                             |
-| `public/docs/<slug>.md`                   | a Markdown twin of every page                            |
+| Output                                    | For                                                            |
+| ----------------------------------------- | -------------------------------------------------------------- |
+| `src/generated/content.gen.ts`            | the manifest: `PAGES`, `NAV`, `ORDER`, `POSTS`                 |
+| `src/generated/search.gen.ts`             | the search records, one per heading: `SEARCH`                  |
+| `src/generated/links.gen.ts`              | each variant source's variants, for links from elsewhere       |
+| `src/generated/pages/**.json`             | one parsed document per page, loaded when asked                |
+| `src/generated/highlight.css`             | code colours as `--th-*` light-dark pairs                      |
+| `src/generated/updated.gen.ts`            | the day each page last changed, with `lastModified`: `UPDATED` |
+| `public/llms.txt`, `public/llms-full.txt` | the docs for language models                                   |
+| `public/docs/<slug>.md`                   | a Markdown twin of every page                                  |
 
 The manifest is what every page loads, so it holds only what the navigation, the pager and a page's
 header read. A page's keywords are in its search record, and its headings travel with its own
@@ -45,7 +46,7 @@ fails on a page whose canonical link is not its own address, and `writeFeeds` (`
 RSS feeds: the releases `changelog.ts` reads from a `CHANGELOG.md`, and the blog's posts.
 
 It fails the build on an unknown section or group, on missing frontmatter, on a `{{fact:name}}` no
-fact answers to, and on `sx=` in prose, which nothing would compile.
+fact answers to, on `sx=` in prose, which nothing would compile, and on a link that goes nowhere.
 
 ## Use
 
@@ -84,6 +85,8 @@ What a site tells the engine about itself. Each has a default, so a site sets on
 | `facts`                            | none           | the values prose names as `{{fact:name}}`                                                                          |
 | `plain`                            | none           | the plain Markdown of the site's own components, for the twins                                                     |
 | `variants`, `defaultVariant`       | none, first    | the variants a page may be published in, and the one a shared URL leads to                                         |
+| `links`                            | on             | what the link check cannot see of the site (`addresses`, `ids`), or `false` to turn it off                         |
+| `lastModified`                     | `false`        | writes the day each page last changed, from git                                                                    |
 | `contentDir`, `generatedDir`       | under the root | where the content is read and the generated modules are written                                                    |
 | `generatedBy`, `regenerateCommand` | required       | what the generated files name in their header, and what a stale check tells the writer to run                      |
 
@@ -191,8 +194,50 @@ await generate({
 Without a schema, a key the engine does not know fails the build, so a misspelt `order` is never
 ignored.
 
+## Links
+
+Every link, image and directive's `href` of the docs and the blog is checked once the pages are
+written, and all that go nowhere are told together, each with its file and its line:
+
+```console
+Links that go nowhere:
+  content/docs/start/install.md:12: /docs/start/setpu: no such page; did you mean /docs/start/setup?
+  content/docs/index.md:8: /docs/start/setup#frist-run: the page has no heading "frist-run"; did you mean first-run?
+```
+
+A page is linked to from the site's root (`/docs/start/setup`), never by its file or a relative
+path. Nothing is fetched: another site's address is never judged. Two things only the site knows:
+
+```ts
+await generate({
+  // …
+  links: {
+    // The addresses beside the docs and the blog. Once any is named, one that is not here is broken.
+    addresses: ["/pricing", "/tags/*"],
+    // Ids a component draws, which no heading of the Markdown has.
+    ids: { "/docs/errors": ["E001", "E002"] },
+  },
+})
+```
+
+## Where a page comes from
+
+A page's `file` in the manifest is its source, from the app's root: a frame makes the address it is
+edited at from it. With `lastModified: true` the generator also asks git for the day each page last
+changed, and `updatedDay(UPDATED, page)` (`/pages`) gives a page its own:
+
+- the day is the last commit's, in UTC, so an edit has one once it is committed;
+- a shallow clone cannot tell, nor can a folder without git: the days already in the file stay, and
+  the build says so. In CI, fetch the whole history (`fetch-depth: 0` in GitHub's checkout action);
+- `check` compares every generated file but this one's days.
+
 ## Markdown
 
+- A fence names the lines a change takes out and puts in, by the block's own lines from 1:
+  `add={3-4} remove={2}`, beside `file="…"` and the highlighted `{6}`. The Markdown twin has them
+  as a diff. A line the block does not have, or a list that is none, fails the build. The marks are
+  read out as "added line" and "removed line"; `--th-say-added` and `--th-say-removed` hold a
+  site's own words.
 - `<!-- ::name attr="…" -->` is a comment component; the site registers what each one renders.
   `install` (`packages`, `dev`) is built in, and the Markdown twins expand it into `npm install`
   lines.
