@@ -64,6 +64,25 @@ export function checkFolder(folder: string, shown = folder): void {
   )
 }
 
+/**
+ * What Yarn is told in a site it starts. Its default keeps the packages in archives, where
+ * TypeScript and editors find no types without a set-up of their own.
+ */
+const YARN = "nodeLinker: node-modules\n"
+
+/**
+ * Every file under a folder, by its path from there. Folder by folder and by name alone: Yarn runs
+ * this package from inside its archive, where a recursive listing gives every entry the parent `.`.
+ */
+function filesIn(folder: string, from = ""): string[] {
+  return readdirSync(path.join(folder, from)).flatMap((name) => {
+    const file = path.join(from, name)
+    return statSync(path.join(folder, file)).isDirectory()
+      ? filesIn(folder, file)
+      : [file]
+  })
+}
+
 /** Writes the site's files, and returns how many. */
 export function writeSite(options: {
   /** The completed template, as the published package holds it. */
@@ -71,8 +90,10 @@ export function writeSite(options: {
   folder: string
   siteName: string
   packageName: string
+  /** The package manager the site starts with. */
+  manager?: Manager
 }): number {
-  const { template, folder, siteName, packageName } = options
+  const { template, folder, siteName, packageName, manager } = options
   // The repository's own copy has neither the components nor real versions in it.
   if (!existsSync(path.join(template, "kirana-style.lock.json")))
     throw new Refusal(
@@ -109,11 +130,7 @@ export function writeSite(options: {
     ],
   ])
 
-  const files = readdirSync(template, { withFileTypes: true, recursive: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      path.relative(template, path.join(entry.parentPath, entry.name))
-    )
+  const files = filesIn(template)
   for (const file of files) {
     const name = path.basename(file)
     const to = path.join(folder, path.dirname(file), RENAMED[name] ?? name)
@@ -124,7 +141,9 @@ export function writeSite(options: {
       copyFileSync(path.join(template, file), to, constants.COPYFILE_EXCL)
     else writeFileSync(to, text, { flag: "wx" })
   }
-  return files.length
+  if (manager !== "yarn") return files.length
+  writeFileSync(path.join(folder, ".yarnrc.yml"), YARN, { flag: "wx" })
+  return files.length + 1
 }
 
 export type Manager = "npm" | "pnpm" | "yarn" | "bun"

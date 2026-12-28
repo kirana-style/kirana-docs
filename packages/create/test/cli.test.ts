@@ -61,6 +61,34 @@ describe("create-kirana-docs", () => {
     )
   })
 
+  it("writes the whole site when Yarn runs it from inside its archive", () => {
+    // What Yarn's file system answers there: a recursive listing whose entries all have the parent ".".
+    const archive = join(top, "archive.cjs")
+    writeFileSync(
+      archive,
+      `const fs = require("node:fs")
+const list = fs.readdirSync
+fs.readdirSync = (folder, options) => {
+  const entries = list(folder, options)
+  if (options?.recursive && options.withFileTypes)
+    for (const entry of entries) entry.parentPath = "."
+  return entries
+}
+require("node:module").syncBuiltinESMExports()
+`
+    )
+    const { status, said } = run(["acme-docs", "--no-install"], work, {
+      NODE_OPTIONS: `--require "${archive}"`,
+      npm_config_user_agent: "yarn/4.19.0 npm/? node/v24.11.0 linux x64",
+    })
+    expect(status).toBe(0)
+    expect(said).toContain("  yarn install\n  yarn dev\n")
+    const site = join(work, "acme-docs")
+    for (const file of [".gitignore", ".yarnrc.yml", "content/docs/index.md"])
+      expect(existsSync(join(site, file)), file).toBe(true)
+    expect(readdirSync(work)).toEqual(["acme-docs"])
+  })
+
   it("takes the defaults where nobody can answer", () => {
     expect(run(["--no-install", "--no-git"]).status).toBe(0)
     expect(readdirSync(work)).toEqual(["my-docs"])
