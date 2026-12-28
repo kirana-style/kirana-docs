@@ -588,7 +588,7 @@
       "type": "component",
       "title": "Code block",
       "description": "A page's code as the engine coloured it: a file under its name, numbered and folded when long; commands in a terminal's window, whose copy takes the commands alone; a rule's two sides.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/code-block.styles.ts"],
       "frameworks": {
         "react": {

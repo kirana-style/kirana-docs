@@ -3,7 +3,7 @@
  * a reader copies. A file or a snippet is a frame with its name over it, folded to sixteen lines'
  * height when it is `collapsible` and longer. Commands and sessions are a terminal's window,
  * whose copy takes the commands and leaves what they printed. A rule's two sides carry a tick or
- * a cross, and a pair stands them side by side.
+ * a cross, and a pair stands them side by side. A change's copy takes the code as it is after it.
  *
  * The colours and the line numbers are the engine's stylesheet (`@kirana-docs/core/highlight-css`),
  * which finds the code by `data-slot="code-block-source"` and numbers the lines the engine marked
@@ -16,6 +16,7 @@ import {
   lineCount,
   longestLine,
   useCopy,
+  withoutRemoved,
 } from "@kirana-docs/react/code"
 import { props as styleProps } from "@kirana-style/core"
 import type { Sx } from "@kirana-style/core"
@@ -190,7 +191,7 @@ export function CodeSource({
 export type CodeBlockProps = {
   /** The engine's markup for the code. */
   html: string
-  /** The text a reader copies. */
+  /** The code itself: the text a reader copies, without the lines in `removed`. */
   source: string
   lang: string
   /** The file the code is of, shown as the block's name. */
@@ -203,6 +204,8 @@ export type CodeBlockProps = {
   variant?: string
   pairHtml?: string
   pairSource?: string
+  /** The lines a change removes, from 1, as the engine writes them (`2,5`). */
+  removed?: string
   /** Folded to sixteen lines' height until the reader opens it, when it is longer. */
   collapsible?: boolean
   /** The block's words, each in place of the default's. */
@@ -219,6 +222,7 @@ export function CodeBlock({
   variant,
   pairHtml,
   pairSource,
+  removed,
   collapsible = false,
   words,
   sx,
@@ -294,6 +298,7 @@ export function CodeBlock({
     )
   }
 
+  const after = withoutRemoved(source, removed)
   const folds = collapsible && lineCount(source) > FOLD_LINES
   const folded = folds && !open
   const toggle = () => setOpen((value) => !value)
@@ -315,11 +320,14 @@ export function CodeBlock({
             <span sx={codeBlock.rule} aria-hidden="true" />
           </>
         ) : null}
-        <CopyButton
-          source={source}
-          words={words}
-          sx={folds ? undefined : codeBlock.end}
-        />
+        {/* A block that only removes has nothing to take. */}
+        {removed !== undefined && after === "" ? null : (
+          <CopyButton
+            source={after}
+            words={words}
+            sx={folds ? undefined : codeBlock.end}
+          />
+        )}
       </figcaption>
       <div sx={[codeBlock.panel, folded ? codeBlock.folded : null]}>
         <CodeSource html={html} lang={lang} source={source} />

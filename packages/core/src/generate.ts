@@ -21,6 +21,7 @@ import {
 } from "./frontmatter.ts"
 import { highlightCss } from "./highlight-css.ts"
 import type { HighlightOptions } from "./highlight.ts"
+import { lineMarks } from "./line-marks.ts"
 import { createExtensions } from "./markdown.ts"
 import { brokenLinks } from "./links.ts"
 import type { LinkRules, LinkedPage } from "./links.ts"
@@ -185,6 +186,15 @@ export async function generate(config: DocsConfig): Promise<void> {
   /** Every page and post with its source, for the links between them. */
   const linked: LinkedPage[] = []
 
+  /** A page's document. What a writer got wrong in a code block is told with the page's file. */
+  function parsed(source: string, where: string): MarkdownDocument {
+    try {
+      return parseMarkdown(source, { extensions })
+    } catch (error) {
+      throw new Error(`${where}: ${(error as Error).message}`, { cause: error })
+    }
+  }
+
   /** Every `.md` file under `dir`, sorted so output never depends on the file system. */
   async function markdownFiles(dir: string): Promise<string[]> {
     const entries = await readdir(dir, { withFileTypes: true, recursive: true })
@@ -296,7 +306,7 @@ export async function generate(config: DocsConfig): Promise<void> {
         config.facts ?? {},
         where
       )
-      const document = parseMarkdown(source, { extensions })
+      const document = parsed(source, where)
       const { values: front, own } = readFrontmatter(
         document.frontmatter ?? "",
         where,
@@ -458,7 +468,7 @@ export async function generate(config: DocsConfig): Promise<void> {
             `Use a component from the markdown map instead.`
         )
       }
-      const document = parseMarkdown(source, { extensions })
+      const document = parsed(source, where)
       const { values: front, own } = readFrontmatter(
         document.frontmatter ?? "",
         where,
@@ -837,8 +847,11 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
         plainRuntimes(
           plainComponents(
             plainInstall(
-              withoutTitle(
-                page.source.replace(/^---\n[\s\S]*?\n---\n/, "").trim()
+              // Before the rest: a mark names a line of the block as it was written.
+              plainChanges(
+                withoutTitle(
+                  page.source.replace(/^---\n[\s\S]*?\n---\n/, "").trim()
+                )
               )
             ),
             config.plain ?? {}
@@ -1008,6 +1021,71 @@ export function stripNotes(markdown: string): string {
  */
 export function withoutTitle(markdown: string): string {
   return markdown.replace(/^# [^\n]*\n+/, "")
+}
+
+/** A fence's first line: what stands before it (a quote's marks, a list item's), its ticks, its info. */
+const FENCE =
+  /^((?:[ \t>]|(?:[-+*]|\d{1,9}[.)])[ \t]+)*)(`{3,}|~{3,})[ \t]*([\w.#+-]*)(.*)$/
+
+/**
+ * A block with added and removed lines (`add={3} remove={2}`) becomes a `diff` block, each line
+ * after its sign: the twin has no colours, so unmarked, both sides would read as one text. The rest
+ * of the fence is kept, its file with it. Any other block stays as it is written, and so does a
+ * fence shown inside another.
+ */
+export function plainChanges(markdown: string): string {
+  const lines = markdown.split("\n")
+  const out: string[] = []
+  for (let at = 0; at < lines.length; at++) {
+    const opening = lines[at]!
+    out.push(opening)
+    const fence = FENCE.exec(opening)
+    if (!fence) continue
+    const [, before = "", ticks = "", lang = "", meta = ""] = fence
+    // What stands before a line, as far in as the fence itself, is the page's and not the code's.
+    const cut = (line: string) => {
+      const outer = /^[ \t>]*/.exec(line)![0].slice(0, before.length)
+      return { outer, code: line.slice(outer.length) }
+    }
+    const closes = (line: string) => {
+      const { code } = cut(line)
+      return code.includes(ticks) && /^ {0,3}(?:`+|~+)\s*$/.test(code)
+    }
+    let end = at + 1
+    while (end < lines.length && !closes(lines[end]!)) end++
+    const block = lines.slice(at + 1, end)
+    const body = block.map(cut)
+    const marks = marksIn(
+      lang,
+      meta.trim(),
+      body.map((line) => line.code).join("\n")
+    )
+    if (marks) {
+      out[out.length - 1] = `${before}${ticks}diff ${marks.rest}`.trimEnd()
+      for (const [index, { outer, code }] of body.entries()) {
+        const sign = marks.added.includes(index + 1)
+          ? "+"
+          : marks.removed.includes(index + 1)
+            ? "-"
+            : " "
+        // An empty line may stop short of the block's own place: its sign stands there still.
+        const place = code ? outer : before.replace(/[^ \t>]/g, " ")
+        out.push(`${place}${sign} ${code}`.trimEnd())
+      }
+    } else out.push(...block)
+    if (end < lines.length) out.push(lines[end]!)
+    at = end
+  }
+  return out.join("\n")
+}
+
+/** A block's marks. The page's own parse has refused a wrong one: what is left is no block. */
+function marksIn(lang: string, meta: string, source: string) {
+  try {
+    return lineMarks(lang, meta, source)
+  } catch {
+    return undefined
+  }
 }
 
 /**

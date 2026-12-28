@@ -10,6 +10,7 @@ import type {
   MarkdownExtension,
 } from "@tanstack/markdown"
 import { docsMarkdownExtensions } from "@tanstack/markdown/extensions/docs"
+import { parseMarkdown } from "@tanstack/markdown/parser"
 
 import {
   createInline,
@@ -18,16 +19,59 @@ import {
   splitHints,
 } from "./highlight.ts"
 import type { HighlightOptions } from "./highlight.ts"
+import { lineMarks } from "./line-marks.ts"
 
 /** Languages shown as a terminal: every line a command (`bash`), or a session (`console`). */
 const COMMANDS = new Set(["sh", "shell", "bash", "zsh"])
 const SESSION = new Set(["console", "terminal"])
+
+/** Blocks whose lines carry no mark of a change, and why, as the writer is told. */
+function unmarkable(lang: string, meta: string): string | undefined {
+  if (SESSION.has(lang) || COMMANDS.has(lang))
+    return "a terminal's lines are not added or removed"
+  if (lang === "diff") return "a diff marks its own lines, with + and -"
+  const kind = /(?:^|\s)(editor|do|dont)(?:\s|$)/.exec(meta)?.[1]
+  return kind && `a block marked ${kind} has no added or removed lines`
+}
+
+/**
+ * The lines a fence's meta highlights once its marks are taken out, as the parser reads them. Its
+ * own reading takes the first braces it meets, which are a mark's in `add={3} {5}`.
+ */
+function highlightedIn(meta: string): number[] {
+  const bare = meta.replace(/"[^"]*"|'[^']*'/g, "")
+  const [block] = parseMarkdown(`\`\`\`x ${bare}\n\`\`\``).children
+  return (block?.type === "code" && block.highlightLines) || []
+}
+
+/** A block with added or removed lines, or undefined for any other. */
+function changeProperties(
+  node: Extract<BlockNode, { type: "code" }>,
+  lang: string
+): Record<string, string> | undefined {
+  const meta = node.meta ?? ""
+  const marks = lineMarks(lang, meta, node.value)
+  if (!marks) return undefined
+  const why = unmarkable(lang, meta)
+  if (why) throw new Error(`\`\`\`${lang} ${meta}: ${why}`)
+  return {
+    html: highlightSource(node.value, lang, {
+      highlightLines: highlightedIn(marks.rest),
+      added: marks.added,
+      removed: marks.removed,
+    }),
+    // What the copy button leaves out: the source stays whole.
+    ...(marks.removed.length > 0 ? { removed: marks.removed.join(",") } : {}),
+  }
+}
 
 /** A code block's markup and the variant it renders as. */
 function codeProperties(
   node: Extract<BlockNode, { type: "code" }>,
   lang: string
 ): Record<string, string> {
+  const change = changeProperties(node, lang)
+  if (change) return change
   if (SESSION.has(lang) || COMMANDS.has(lang))
     return {
       html: highlightTerminal(node.value, COMMANDS.has(lang)),

@@ -8,6 +8,7 @@ import {
   longestLine,
   markupLines,
   useCopy,
+  withoutRemoved,
 } from "../src/code.ts"
 import { mount } from "./mount.tsx"
 
@@ -89,6 +90,17 @@ it("takes a session's commands and leaves what they printed", () => {
   // A shell block is all commands, a `$` inside it its own: given whole, without its last newline.
   expect(commandsOf("echo $ HOME\nls\n", "bash")).toBe("echo $ HOME\nls")
   expect(commandsOf("$ literal", "sh")).toBe("$ literal")
+})
+
+it("takes a changed block's code as it is after the change", () => {
+  const source = "one\ntwo\nthree\n\nfive"
+  expect(withoutRemoved(source, "2,4")).toBe("one\nthree\nfive")
+  expect(withoutRemoved(source, [1])).toBe("two\nthree\n\nfive")
+  // A line the block does not have takes nothing away.
+  expect(withoutRemoved(source, "9")).toBe(source)
+  // A block that removes nothing is given whole, and one that removes everything as nothing.
+  expect(withoutRemoved(source)).toBe(source)
+  expect(withoutRemoved("one\ntwo", "1,2")).toBe("")
 })
 
 it("counts a block's lines without the empty ones at its end", () => {

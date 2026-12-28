@@ -4,7 +4,11 @@
  * `--th-*` variables in `highlight.css`. `enrich` also colours the names the
  * grammars leave plain (calls, members, keys, JSX attributes, command-line flags).
  */
-import { createHighlighter } from "@tanstack/highlight/core"
+import {
+  createHighlighter,
+  renderNodesToHtml,
+  renderTokens,
+} from "@tanstack/highlight/core"
 import { createTanStackMarkdownHighlighter } from "@tanstack/highlight/markdown"
 import { css } from "@tanstack/highlight/languages/css"
 import { diff } from "@tanstack/highlight/languages/diff"
@@ -45,9 +49,27 @@ const SHELL = new Set(["sh", "shell", "bash", "zsh"])
 export function highlightSource(
   source: string,
   lang: string,
-  options: { meta?: string; highlightLines?: number[] } = {}
+  options: {
+    meta?: string
+    highlightLines?: number[]
+    /** The lines a change adds and removes, from 1: each has a class the stylesheet draws. */
+    added?: number[]
+    removed?: number[]
+  } = {}
 ): string {
-  return enrich(highlight(source, lang, options), lang)
+  const { highlightLines = [], added = [], removed = [] } = options
+  if (added.length + removed.length === 0)
+    return enrich(highlight(source, lang, options), lang)
+  // The Markdown highlighter marks highlighted lines alone, so the lines are marked out here.
+  const marked = (name: string, lines: number[]) =>
+    lines.map((line) => ({ className: `th-line--${name}`, lines: line }))
+  const { tokens } = highlighter.tokenize(source, { lang })
+  const decorations = [
+    ...marked("highlighted", highlightLines),
+    ...marked("added", added),
+    ...marked("removed", removed),
+  ]
+  return enrich(renderNodesToHtml(renderTokens(tokens, { decorations })), lang)
 }
 
 const span = (kind: string, text: string) =>
@@ -101,13 +123,17 @@ function names(text: string, lang: string, previous: string): string {
 export function enrich(html: string, lang: string): string {
   let previous = ""
   return html.replace(
-    /(<span\b[^>]*>([\s\S]*?)<\/span>)|([^<]+)/g,
+    // A line's own span is stepped over, not read with the first token in it: the names between
+    // the two are plain as well.
+    /(<span class="th-token[^>]*>([\s\S]*?)<\/span>)|(<[^>]*>)|([^<]+)/g,
     (
       _,
       tag: string | undefined,
       inner: string | undefined,
+      line: string | undefined,
       text: string | undefined
     ) => {
+      if (line) return line
       if (tag) {
         previous = /[A-Za-z_$][\w$]*$/.exec(inner!)?.[0] ?? previous
         return tag
