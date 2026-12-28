@@ -21,6 +21,8 @@ import {
 import { highlightCss } from "./highlight-css.ts"
 import type { HighlightOptions } from "./highlight.ts"
 import { createExtensions } from "./markdown.ts"
+import { brokenLinks } from "./links.ts"
+import type { LinkRules, LinkedPage } from "./links.ts"
 import { PACKAGE_MANAGERS, installLines } from "./package-managers.ts"
 import { narrow, variantHref } from "./variants.ts"
 import type { Variant } from "./variants.ts"
@@ -87,6 +89,12 @@ export type DocsConfig = {
   }
   /** Verify instead of write. */
   check?: boolean
+  /**
+   * A link, an image or a directive's `href` that goes nowhere fails the build: a page or a post
+   * that does not exist, a heading its page does not have, a file the site does not serve. This
+   * says what the engine cannot see of the site; `false` turns the check off.
+   */
+  links?: LinkRules | false
   /**
    * Plain markdown for the app's comment components, in the twins language
    * models read: `<!-- ::name … -->` becomes what the function returns. The
@@ -165,6 +173,8 @@ export async function generate(config: DocsConfig): Promise<void> {
   }
 
   const files = new Map<string, string>()
+  /** Every page and post with its source, for the links between them. */
+  const linked: LinkedPage[] = []
 
   /** Every `.md` file under `dir`, sorted so output never depends on the file system. */
   async function markdownFiles(dir: string): Promise<string[]> {
@@ -291,9 +301,11 @@ export async function generate(config: DocsConfig): Promise<void> {
         "frontmatter.blog"
       )
       const words = source.split(/\s+/).length
+      const address = `${blog}/${relative(dir, file).replace(/\.md$/, "")}`
+      linked.push({ file: where, href: address, document })
       posts.push({
         meta: {
-          href: `${blog}/${relative(dir, file).replace(/\.md$/, "")}`,
+          href: address,
           file: where,
           title: front.title,
           summary: front.summary,
@@ -485,6 +497,12 @@ export async function generate(config: DocsConfig): Promise<void> {
           ? records({ ...meta, href: variant.of }, document, keywords)
           : []
       pages.push({ meta, document, records: found, source })
+      linked.push({
+        file: where,
+        href: meta.href,
+        ...(variant ? { of: variant.of } : {}),
+        document,
+      })
     }
 
     // A sub-group sits where its first page sits, and its pages stay together, so
@@ -881,6 +899,22 @@ export const VARIANT_LINKS: Readonly<Record<string, readonly string[]>> = ${JSON
       }
     }
   }
+
+  // After the files are written, so a page that links to one not written yet can still be read
+  // while it is worked on. Told together, every page's.
+  const broken =
+    config.links === false
+      ? []
+      : await brokenLinks(linked, {
+          root,
+          publicDir,
+          base,
+          blog,
+          origin: config.site.url,
+          rules: config.links ?? {},
+        })
+  if (broken.length > 0)
+    throw new Error(`Links that go nowhere:\n  ${broken.join("\n  ")}`)
 
   if (check && stale.length > 0) {
     console.error(
