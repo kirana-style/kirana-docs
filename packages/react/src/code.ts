@@ -51,6 +51,25 @@ export function commandsOf(source: string, lang: string): string {
     .join("\n")
 }
 
+/**
+ * What a reader takes from a block that shows a change: the code as it is after it, without the
+ * lines it removes. `removed` is the engine's, the lines' numbers from 1 (`2,5`), or a list of
+ * them; a block with none is given whole.
+ */
+export function withoutRemoved(
+  source: string,
+  removed?: string | readonly number[]
+): string {
+  if (removed === undefined) return source
+  const gone = new Set(
+    typeof removed === "string" ? removed.split(",").map(Number) : removed
+  )
+  return source
+    .split("\n")
+    .filter((_, index) => !gone.has(index + 1))
+    .join("\n")
+}
+
 /** How many lines a block of code has; the empty lines at its end are not counted. */
 export function lineCount(source: string): number {
   return source.trimEnd().split("\n").length
