@@ -291,6 +291,30 @@
       "files": ["src/components/docs/chrome.ts"]
     },
     {
+      "name": "banner",
+      "type": "component",
+      "title": "Banner",
+      "description": "One strip above the whole site for a notice, with a link, which a reader dismisses for good.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/banner.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/banner.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/banner.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/banner.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/banner.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "page",
       "type": "component",
       "title": "Page",
@@ -401,6 +425,30 @@
       }
     },
     {
+      "name": "details",
+      "type": "component",
+      "title": "Details",
+      "description": "A part of a page a reader unfolds, its first line the title. It opens for the browser's search and for a link to a heading inside it.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/details.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/details.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/details.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/details.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/details.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "editor-window",
       "type": "component",
       "title": "Editor window",
@@ -470,6 +518,30 @@
       }
     },
     {
+      "name": "cards",
+      "type": "component",
+      "title": "Cards",
+      "description": "A list a writer chose as a grid of cards, each its title and what it is about, the whole card one link.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/cards.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/cards.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/cards.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/cards.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/cards.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "variant-switch",
       "type": "component",
       "title": "Variant switch",
@@ -518,6 +590,30 @@
       }
     },
     {
+      "name": "image-zoom",
+      "type": "component",
+      "title": "Image zoom",
+      "description": "A picture of the text that opens as large as the window allows, where its file is larger than it is drawn.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/image-zoom.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/image-zoom.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/image-zoom.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/image-zoom.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/image-zoom.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "figure",
       "type": "component",
       "title": "Figure",
@@ -537,6 +633,30 @@
           },
           "uisdk": {
             "files": ["src/components/docs/figure.tsx"]
+          }
+        }
+      }
+    },
+    {
+      "name": "file-tree",
+      "type": "component",
+      "title": "File tree",
+      "description": "A nested list as a tree of files: folders that fold, an icon for each entry, what is said of it beside its name, and the one the text is about marked.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/file-tree.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/file-tree.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/file-tree.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/file-tree.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/file-tree.tsx"]
           }
         }
       }
