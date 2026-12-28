@@ -173,6 +173,32 @@ describe("the dev server", { timeout: 20_000 }, () => {
     expect(sent.filter(({ type }) => type === "update")).toEqual([])
   })
 
+  it("reloads the page once all of it is written, however long that takes", async () => {
+    await start()
+    await server.transformRequest("/src/generated/content.gen.ts")
+    const sent = await openPage()
+    const { generate } =
+      await vi.importActual<typeof generator>("../src/generate.ts")
+    let finish = () => {}
+    vi.mocked(generator.generate).mockImplementation(async (given) => {
+      const written = await generate(given)
+      await new Promise<void>((done) => (finish = done))
+      return written
+    })
+    write(
+      "content/docs/index.md",
+      page("Second words.").replace("How to start.", "Another way.")
+    )
+    await vi.waitFor(() => expect(twin()).toContain("Second words."), 5000)
+    // Vite has seen the files by now, and the generator is not done.
+    await quiet()
+    expect(reloads(sent)).toBe(0)
+    finish()
+    await vi.waitFor(() => expect(reloads(sent)).toBe(1), 5000)
+    await quiet()
+    expect(reloads(sent)).toBe(1)
+  })
+
   it("takes many changes as one, and leaves other files alone", async () => {
     await start()
     for (const name of ["a", "b", "c", "d"])

@@ -103,6 +103,7 @@ export function docs(config: DocsConfig): DocsPlugin {
       let failure: Failure | undefined
       let running: Promise<void> | undefined
       let again = false
+      let reloads = false
 
       /**
        * To the pages that are open. With none, Vite keeps a message for the first to come: a page
@@ -146,12 +147,18 @@ export function docs(config: DocsConfig): DocsPlugin {
           } while (again)
         })().finally(() => {
           running = undefined
+          if (!reloads) return
+          reloads = false
+          reload()
         })
         return running
       }
 
+      // Vite tells of the first files while the last are still being written: a page that came back
+      // then would read some of each.
       reload = settled(() => {
-        if (!failure) tell({ type: "full-reload" })
+        if (running) reloads = true
+        else if (!failure) tell({ type: "full-reload" })
       })
       const changed = settled(() => void run())
       server.watcher.add(contentDir)
