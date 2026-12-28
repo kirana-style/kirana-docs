@@ -1,8 +1,8 @@
 import { css, select } from "@kirana-style/core"
 
 import { axes } from "./axes"
-import { root } from "./root"
-import { font, theme } from "./tokens"
+import { brand } from "@/lib/brand"
+import { font, fontSize, theme } from "./tokens"
 
 const html = css({
   colorScheme: {
@@ -13,11 +13,7 @@ const html = css({
   backgroundColor: theme.background,
   color: theme.foreground,
   fontFamily: font.sans,
-  [select.child("body")]: {
-    backgroundColor: theme.background,
-    color: theme.foreground,
-    fontFamily: font.sans,
-  },
+  [select.child("body")]: { fontSize: fontSize.base },
 })
 
-export const htmlStyles = [html, root, axes.anchor]
+export const htmlStyles = [html, axes.anchor, brand]

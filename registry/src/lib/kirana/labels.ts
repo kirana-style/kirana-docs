@@ -40,6 +40,12 @@ export const LABELS = {
   combobox: {
     clear: "Clear",
   },
+  command: {
+    title: "Command Palette",
+    description: "Search for a command to run...",
+    list: "Suggestions",
+    search: "Search",
+  },
   copyButton: {
     copy: "Copy",
     copied: "Copied",
@@ -78,6 +84,11 @@ export const LABELS = {
     skip: "Skip",
     next: "Next",
     submit: "Submit",
+    progressLabel: "Questionnaire progress",
+    progress: (current: number, total: number) =>
+      `Question ${current} of ${total}`,
+    requiredError: "Choose an answer to continue.",
+    optionalError: "Choose an answer or skip this question.",
   },
   rating: {
     item: (value: number, count: number) => `${value} of ${count}`,

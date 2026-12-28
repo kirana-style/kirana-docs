@@ -4,6 +4,7 @@ import { axes } from "@/lib/kirana/axes"
 import { ctx } from "@/lib/kirana/context"
 import {
   fontSize,
+  fontSizeOf,
   fontWeight,
   leading,
   letterSpacing,
@@ -253,7 +254,7 @@ export const command = {
 
   shortcut: css({
     marginInlineStart: "auto",
-    fontSize: { base: fontSize.xs, [mira]: "0.625rem" },
+    fontSize: { base: fontSize.xs, [mira]: fontSizeOf("0.625rem") },
     lineHeight: { base: lineHeight.xs, [mira]: "inherit" },
     letterSpacing: letterSpacing.widest,
     color: {
