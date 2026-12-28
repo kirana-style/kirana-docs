@@ -7,11 +7,16 @@ import {
   chooseCombination,
 } from "@kirana-docs/react/components"
 import { DocsDocument } from "@kirana-docs/react/document"
+import { css } from "@kirana-style/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import { afterEach, expect, it } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
-import { tabsComponents, tabsDirectives } from "@/components/docs/markdown-tabs"
+import {
+  MarkdownTabs,
+  tabsComponents,
+  tabsDirectives,
+} from "@/components/docs/markdown-tabs"
 import { proseComponents, proseDirectives } from "@/components/docs/prose"
 import { Docs, contrast, mount } from "./page.tsx"
 
@@ -373,4 +378,25 @@ it("draws a group of the site's own names as its own in docs with no components"
   await expect.poll(() => shown(panels())).toEqual(["A single file takes :sx."])
   expect(named()).toBe("vue")
   expect(localStorage.getItem(COMBINATION_STORAGE)).toBeNull()
+})
+
+const looks = {
+  list: css({ backgroundColor: "rgb(240, 240, 240)" }),
+  tab: css({ letterSpacing: "1px" }),
+}
+
+it("draws its row as the site does", async () => {
+  await mount(
+    <Docs>
+      <MarkdownTabs
+        tabs={[{ slug: "npm", name: "npm" }]}
+        listSx={looks.list}
+        tabSx={looks.tab}
+      />
+    </Docs>
+  )
+  expect(style(all('[role="tablist"]')[0]!).backgroundColor).toBe(
+    "rgb(240, 240, 240)"
+  )
+  expect(style(tabs()[0]!).letterSpacing).toBe("1px")
 })

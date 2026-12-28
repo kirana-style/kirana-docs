@@ -2,13 +2,15 @@
  * What a page's plain Markdown is drawn as: its headings, each a link to itself, its paragraphs,
  * links, lists, inline code, quotes, pictures, rules and tables, its callouts, and a block of
  * numbered steps. `proseComponents` goes to `DocsDocument` as its `components`, with a site's own
- * in place of any of them; `proseDirectives` as its `directives`.
+ * in place of any of them; `proseDirectives` as its `directives`. What a site gives these parts
+ * without writing them again (its colours, its logos, its callout) is `ProseLook`, round the document.
  */
 import { Children, createContext, use } from "react"
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps, ComponentType, ReactNode } from "react"
 import { usePage } from "@kirana-docs/react/document"
 import type { Directives } from "@kirana-docs/react/document"
 import { useDocs } from "@kirana-docs/react/provider"
+import type { Sx } from "@kirana-style/core"
 import type { MarkdownComponents } from "@tanstack/markdown/react"
 
 import { Separator } from "@/components/ui/separator"
@@ -22,7 +24,21 @@ import {
 } from "@/components/ui/table"
 
 import { Callout, InCallout } from "./callout"
+import type { CalloutProps } from "./callout"
 import { prose } from "./prose.styles"
+
+/** What a site gives its prose: `<ProseLook value={{ … }}>` round `DocsDocument`. */
+export type ProseLookProps = {
+  /** The disc of a numbered heading. */
+  numberSx?: Sx
+  /** A link in the text. */
+  linkSx?: Sx
+  /** A page's logo by its address, before a link to it in a table's cell. */
+  pageIcon?: (href: string) => ReactNode
+  /** The site's own callout, given its kind, its title and its text. */
+  Callout?: ComponentType<CalloutProps>
+}
+export const ProseLook = createContext<ProseLookProps>({})
 
 /** A heading's text as a link to itself; plain where the heading has no id. */
 function Anchor({
@@ -60,6 +76,7 @@ function H1(props: ComponentProps<"h1">) {
 const NUMBERED = /^(\d+)\.\s+/
 
 function H2({ children, ...props }: ComponentProps<"h2">) {
+  const { numberSx } = use(ProseLook)
   // The renderer gives the text as a list beside what else the heading holds.
   const parts = Children.toArray(children)
   const first = parts[0]
@@ -72,7 +89,7 @@ function H2({ children, ...props }: ComponentProps<"h2">) {
     )
   return (
     <h2 {...props} sx={[prose.h2, prose.numbered]}>
-      <span sx={prose.number}>{number[1]}</span>
+      <span sx={[prose.number, numberSx]}>{number[1]}</span>
       <Anchor id={props.id}>
         {(first as string).slice(number[0].length)}
         {parts.slice(1)}
@@ -138,8 +155,15 @@ export function ProseLink({
   ...props
 }: ComponentProps<"a">) {
   const { Link } = useDocs()
+  const { linkSx, pageIcon } = use(ProseLook)
+  const icon = use(InCell) ? pageIcon?.(href.split("#")[0]!) : null
   return (
-    <Link {...props} href={href} sx={prose.a}>
+    <Link
+      {...props}
+      href={href}
+      sx={[prose.a, icon ? prose.withIcon : null, linkSx]}
+    >
+      {icon}
       {children}
     </Link>
   )
@@ -158,9 +182,10 @@ function TitledCallout({
   title?: string
   children?: ReactNode
 }) {
+  const { Callout: Drawn = Callout } = use(ProseLook)
   const named = title !== undefined && title.toLowerCase() !== kind
   return (
-    <Callout
+    <Drawn
       kind={kind}
       title={
         named
@@ -177,7 +202,7 @@ function TitledCallout({
       }
     >
       {children}
-    </Callout>
+    </Drawn>
   )
 }
 

@@ -1,6 +1,7 @@
 import { highlightCss } from "@kirana-docs/core/highlight-css"
 import { extensions } from "@kirana-docs/core/markdown"
 import { DocsDocument } from "@kirana-docs/react/document"
+import { css } from "@kirana-style/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import { afterEach, beforeAll, expect, it, vi } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
@@ -269,4 +270,35 @@ it("is readable by day and by night", async () => {
         })
         .toBeGreaterThanOrEqual(4.5)
   }
+})
+
+const looks = {
+  list: css({ backgroundColor: "rgb(240, 240, 240)" }),
+  tab: css({ letterSpacing: "1px" }),
+  name: css({ color: "rgb(0, 0, 200)" }),
+}
+
+it("draws a site's logo before each manager's name, and its row as the site does", async () => {
+  await browser.viewport(1280, 800)
+  await mount(
+    <Docs>
+      <InstallTabs
+        packages="react"
+        mark={(manager) => <svg data-mark={manager} width="14" />}
+        listSx={looks.list}
+        tabSx={looks.tab}
+        nameSx={looks.name}
+      />
+    </Docs>
+  )
+  const list = document.querySelector('[role="tablist"]')!
+  expect(style(list).backgroundColor).toBe("rgb(240, 240, 240)")
+  expect(list.querySelectorAll("[data-mark]")).toHaveLength(6)
+  const [npm] = tabs()
+  const [logo, name] = [...npm!.children]
+  expect(logo!.getAttribute("data-mark")).toBe("npm")
+  expect(name!.textContent).toBe("npm")
+  expect(style(npm!).letterSpacing).toBe("1px")
+  expect(style(name!).color).toBe("rgb(0, 0, 200)")
+  expect(commands()).toEqual(["$ npm install react"])
 })

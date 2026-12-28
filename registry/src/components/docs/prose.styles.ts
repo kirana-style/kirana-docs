@@ -161,6 +161,13 @@ export const prose = {
     transitionProperty: "text-decoration-color",
     transitionDuration: "150ms",
   }),
+  // A logo and its name are one label: a name of two words never breaks under its logo.
+  withIcon: css({
+    display: "inline-flex",
+    alignItems: "center",
+    gap: space["1.5"],
+    whiteSpace: "nowrap",
+  }),
   // One column that may be narrower than its content, so a long item wraps and does not widen
   // the page on a phone.
   list: css({

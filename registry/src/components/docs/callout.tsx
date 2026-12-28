@@ -68,18 +68,27 @@ function Mark({ kind }: { kind: string }) {
   )
 }
 
-export function Callout({
-  kind,
-  title,
-  children,
-  sx,
-}: {
+export type CalloutProps = {
   /** `note`, `tip`, `important`, `warning` or `caution`; any other is drawn as a note. */
   kind: string
   title?: ReactNode
   children?: ReactNode
+  /** A site's own drawing for the kind, in place of this one's. */
+  icon?: ReactNode
   sx?: Sx
-}) {
+  titleSx?: Sx
+  bodySx?: Sx
+}
+
+export function Callout({
+  kind,
+  title,
+  children,
+  icon: drawing,
+  sx,
+  titleSx,
+  bodySx,
+}: CalloutProps) {
   return (
     // A note on the page, not an announcement: the alert's own role would read it out at once.
     <Alert
@@ -87,9 +96,11 @@ export function Callout({
       variant={kind === "caution" ? "destructive" : "default"}
       sx={[styles.callout, sx]}
     >
-      <Mark kind={kind} />
-      {title ? <AlertTitle>{title}</AlertTitle> : null}
-      <AlertDescription>
+      {drawing ?? <Mark kind={kind} />}
+      {title ? (
+        <AlertTitle {...(titleSx ? { sx: titleSx } : {})}>{title}</AlertTitle>
+      ) : null}
+      <AlertDescription {...(bodySx ? { sx: bodySx } : {})}>
         <InCallout value>{children}</InCallout>
       </AlertDescription>
     </Alert>
