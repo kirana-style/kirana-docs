@@ -1,0 +1,42 @@
+{
+  "name": "my-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build && node scripts/after-build.ts",
+    "preview": "vite preview",
+    "generate": "node scripts/generate.ts",
+    "typecheck": "node scripts/generate.ts && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@kirana-docs/core": "workspace:*",
+    "@kirana-docs/react": "workspace:*",
+    "@kirana-style/core": "catalog:",
+    "@kirana-style/preset-scales": "catalog:",
+    "@kirana-style/states": "catalog:",
+    "@kirana-ui/react": "catalog:",
+    "@tanstack/markdown": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@kirana-style/registry": "catalog:",
+    "@kirana-style/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "kirana-style": "catalog:",
+    "typescript": "^7.1.0",
+    "vite": "^8.4.5"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  }
+}

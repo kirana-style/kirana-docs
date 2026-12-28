@@ -69,6 +69,11 @@
         },
         {
           "type": "json",
+          "path": "packages/create/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
           "path": "packages/react/package.json",
           "jsonpath": "$.version"
         },

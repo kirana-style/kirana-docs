@@ -351,9 +351,17 @@ export async function generate(config: DocsConfig): Promise<void> {
   }
 
   async function build(): Promise<{ sections: Section[]; pages: Built[] }> {
-    const sections = JSON.parse(
-      await readFile(join(contentDir, "docs/sections.json"), "utf8")
-    ) as Section[]
+    const list = join(contentDir, "docs/sections.json")
+    const written = await readFile(list, "utf8")
+    let sections: Section[]
+    try {
+      sections = JSON.parse(written) as Section[]
+    } catch (error) {
+      // What JSON says of a slip names no file.
+      throw new Error(`${relative(root, list)}: ${(error as Error).message}`, {
+        cause: error,
+      })
+    }
 
     const pages: Built[] = []
     const variants = config.variants ?? []

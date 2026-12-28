@@ -1,0 +1,7 @@
+/*
+ * The site's plain CSS: its font, the reset, and the code colours, which are written beside the
+ * content. Everything else is styled in the components (`css({ ... })`).
+ */
+@import "@fontsource-variable/inter";
+@import "../components/ui/reset.css";
+@import "../generated/highlight.css";

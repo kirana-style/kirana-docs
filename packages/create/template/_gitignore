@@ -1,0 +1,14 @@
+node_modules
+.DS_Store
+*.local
+.env*
+
+# What a build makes.
+dist
+.tanstack
+
+# What is written from content/ each time the site starts or is built.
+src/generated
+public/docs
+public/llms.txt
+public/llms-full.txt

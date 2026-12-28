@@ -3,7 +3,8 @@
  * an empty folder, loads every export in Node, runs the generator on a small site and reads what
  * it wrote, type-checks a file against the packages' declarations, and builds a small TanStack
  * Start app on the behaviour package, to see its adapter split into the server's half and the
- * browser's when it comes from `node_modules`.
+ * browser's when it comes from `node_modules`. Last, it starts a site with the scaffolder,
+ * type-checks it, builds it and reads the files a host would serve.
  *
  *   bun scripts/pack.ts && bun scripts/consume.ts   # the tarballs in dist-packages/
  *   bun scripts/consume.ts --version 0.1.0          # that release, from the registry
@@ -63,9 +64,17 @@ const packedName = (file: string) => {
   if (read.status !== 0) throw new Error(`cannot read ${file}: ${read.stderr}`)
   return (JSON.parse(read.stdout) as { name: string }).name
 }
-// What the project depends on: each tarball, or each package at the released version.
+// What the project depends on: each tarball, or each package at the released version. A rehearsal's
+// registry is npm's to know by the packages' scope, and the scaffolder has none: it is asked for by
+// its address there.
 const names = released
-  ? PUBLISHED.map((folder) => ({ name: nameOf(folder), spec: released }))
+  ? PUBLISHED.map(nameOf).map((name) => ({
+      name,
+      spec:
+        registry === NPM || name.startsWith("@")
+          ? released
+          : `${registry}/${name}/-/${name}-${released}.tgz`,
+    }))
   : tarballs.map((file) => ({
       name: packedName(file),
       spec: `file:${path.join(packed, file)}`,
@@ -109,8 +118,8 @@ async function served(version: string) {
 if (released) await served(released)
 
 const project = mkdtempSync(path.join(tmpdir(), "kirana-docs-consume-"))
-function run(command: string, args: string[]) {
-  const done = spawnSync(command, args, { cwd: project, encoding: "utf8" })
+function run(command: string, args: string[], cwd = project) {
+  const done = spawnSync(command, args, { cwd, encoding: "utf8" })
   if (done.status !== 0) {
     throw new Error(
       `${command} ${args.join(" ")} failed\n${done.stdout}\n${done.stderr}`
@@ -155,11 +164,11 @@ try {
     )
   )
   // Another registry holds this family's packages alone: everything else is npm's.
-  if (registry !== NPM)
-    write(
-      ".npmrc",
-      `@kirana-docs:registry=${registry}/\n//${new URL(registry).host}/:_authToken=rehearsal\n`
-    )
+  const npmrc =
+    registry !== NPM
+      ? `@kirana-docs:registry=${registry}/\n//${new URL(registry).host}/:_authToken=rehearsal\n`
+      : undefined
+  if (npmrc) write(".npmrc", npmrc)
   run("npm", ["install", "--no-audit", "--no-fund", "--loglevel", "error"])
 
   // 1. Every export of every package loads, and none ships its source.
@@ -442,6 +451,63 @@ console.log(JSON.stringify(tags))
   console.log(
     "ok    a TanStack Start app builds on the behaviour package, its adapter split in two"
   )
+
+  // 5. A new site, as a stranger starts one: its files from the scaffolder, its packages from the
+  // same place as the ones above, its types, its build, and what a host would then serve.
+  run(path.join(project, "node_modules/.bin/create-kirana-docs"), [
+    "acme-docs",
+    "--yes",
+    "--no-install",
+    "--no-git",
+  ])
+  const site = path.join(project, "acme-docs")
+  if (npmrc) write("acme-docs/.npmrc", npmrc)
+  if (!released) {
+    const file = path.join(site, "package.json")
+    const manifest = JSON.parse(readFileSync(file, "utf8")) as {
+      dependencies: Record<string, string>
+    }
+    for (const { name, spec } of names)
+      if (name in manifest.dependencies) manifest.dependencies[name] = spec
+    writeFileSync(file, JSON.stringify(manifest, null, 2))
+  }
+  run(
+    "npm",
+    ["install", "--no-audit", "--no-fund", "--loglevel", "error"],
+    site
+  )
+  run("npm", ["run", "typecheck"], site)
+  // The router writes its list of routes as it builds. A site is given one, so it type-checks
+  // before it has ever run, and that one has to be what the build would write.
+  const routes = () =>
+    readFileSync(path.join(site, "src/routeTree.gen.ts"), "utf8")
+  const given = routes()
+  run("npm", ["run", "build"], site)
+  must(
+    routes() === given,
+    "the template's routeTree.gen.ts is what its routes make: copy it from a built site"
+  )
+  const page = (file: string) =>
+    readFileSync(path.join(site, "dist/client", file), "utf8")
+  must(
+    page("index.html").includes("Acme docs"),
+    "the new site's home page has its name"
+  )
+  must(
+    page("docs/add-a-page/index.html").includes("From an empty file"),
+    "a page is written whole, before any script runs"
+  )
+  must(page("404.html").includes("Page not found"), "a missing address")
+  must(
+    page("sitemap.xml").includes("https://example.com/docs/add-a-page"),
+    "the sitemap lists the pages"
+  )
+  must(
+    page("docs/add-a-page.md").startsWith("# Add a page"),
+    "a page has its Markdown copy"
+  )
+  must(page("llms.txt").startsWith("# Acme docs"), "llms.txt")
+  console.log("ok    a new site is started, type-checked and built")
   console.log(
     `consumed ${names.map((each) => each.name).join(", ")}${released ? `@${released} from ${registry}` : " from the tarballs"}`
   )

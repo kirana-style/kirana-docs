@@ -142,7 +142,7 @@ jobs:
 
   # The packages as npm will get them, and the check that is about them: installed into an empty
   # project, every export loaded, the generator run on a small site, the declarations
-  # type-checked. The tarballs are kept: `publish` uploads these, not a second build.
+  # type-checked, a new site started and built. The tarballs are kept: `publish` uploads these, not a second build.
   pack:
     needs: release-please
     if: >-

@@ -3,12 +3,17 @@
 A documentation framework for React, styled with [Kirana](https://kirana.style). Plain Markdown in,
 a site for people and agents out.
 
-**The engine, the behaviour and the frame are here; the command is being built.**
+```bash
+npm create kirana-docs@latest my-docs
+```
+
+**The engine, the behaviour, the frame and the scaffolder are here; the command is being built.**
 `@kirana-docs/core` is the engine that runs [kirana.style](https://kirana.style), with what
 [ui.kirana.style](https://ui.kirana.style) added to its own copy. `@kirana-docs/react` is the
 behaviour a docs frame is drawn on, on npm from the release after 0.1.0. The frame itself is in
-the registry `@kirana-docs`, installed into a site as source. The command and the scaffolder
-follow; their names are held on npm by placeholders that throw when they are imported.
+the registry `@kirana-docs`, installed into a site as source. `create-kirana-docs` starts a site
+with all three. The command follows; its name is held on npm by a placeholder that throws when it
+is imported.
 
 ## What it will be
 
@@ -20,7 +25,7 @@ Three layers, each with one owner:
 | Behaviour | `@kirana-docs/react`, from npm       | providers, hooks and the document renderer, with no styles               |
 | Frame     | source in your site, from a registry | the layout and the Markdown components, drawn with your own components   |
 
-Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a site.
+Beside them, `npm create kirana-docs` starts a site, and `kirana-docs` will be the command.
 
 - **The engine is a package, the interface is yours.** The layout is installed into your site as
   source with `kirana-style ui add`, and `kirana-style ui update` keeps it in step.
@@ -28,6 +33,17 @@ Beside them, `kirana-docs` is the command and `npm create kirana-docs` starts a 
   build time. It reads correctly on GitHub and in any editor.
 - **The build fails when the docs stop being true.** A number in prose comes from data, a
   command's output from a real run, and a link from a page that exists.
+
+## Start a site
+
+`npm create kirana-docs@latest my-docs` writes a whole site into a new folder: pages in Markdown,
+the frame and its components as source, search, light and dark, a Markdown copy of every page,
+`llms.txt` and a sitemap, built to static files with TanStack Start and Vite. Its own pages say how
+to write, configure and publish it. The options are in
+[`packages/create`](packages/create/README.md).
+
+A site of your own takes the same pieces one at a time: the engine
+([`packages/core`](packages/core/README.md)), then the frame, as follows.
 
 ## The frame
 
@@ -98,12 +114,13 @@ address is the site's for now, before it has its own.
 
 ## The repository
 
-| Path             | What                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/core`  | `@kirana-docs/core`, the engine: no UI framework, plain data                                             |
-| `packages/react` | `@kirana-docs/react`, the behaviour: the docs provider and the hooks a frame is drawn on, with no styles |
-| `registry`       | the registry `@kirana-docs`'s sources, built by `kirana-style ui build`: the docs frame and its parts    |
-| `apps/site`      | the product's own site, the Cloudflare Worker `docs`; it serves the registry at `/r/{name}.json`         |
+| Path              | What                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `packages/core`   | `@kirana-docs/core`, the engine: no UI framework, plain data                                             |
+| `packages/react`  | `@kirana-docs/react`, the behaviour: the docs provider and the hooks a frame is drawn on, with no styles |
+| `packages/create` | `create-kirana-docs`, the scaffolder: `npm create kirana-docs`, and the site it writes (`template`)      |
+| `registry`        | the registry `@kirana-docs`'s sources, built by `kirana-style ui build`: the docs frame and its parts    |
+| `apps/site`       | the product's own site, the Cloudflare Worker `docs`; it serves the registry at `/r/{name}.json`         |
 
 ## Working here
 
@@ -112,12 +129,12 @@ The toolchain is [Vite+](https://viteplus.dev) (`vp`), with Bun as the package m
 ```bash
 vp install          # first, and after bun.lock changes; installs the git hooks
 vp check            # format, lint with the Kirana rules, types
-vp run test         # the engine's and the site's tests; the behaviour package's and the registry's in Chromium
+vp run test         # the engine's, the scaffolder's and the site's tests; the behaviour package's and the registry's in Chromium
 vp run registry     # the registry, built and validated into apps/site/public/r
 vp run build        # the registry, then the site
 vp run test:built   # the built site, served in the Worker's runtime and read by Chromium
 vp run test:installed # the registry's items in a new project on each React base
-vp run pack         # the packages as npm would get them, used from an empty project
+vp run pack         # the packages as npm would get them, used from an empty project, and a new site built
 vp run rehearse     # the release, tried against a registry of its own
 vp run prepush      # all of the above: what is run before a change is handed over, and in CI
 ```

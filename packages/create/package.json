@@ -1,0 +1,29 @@
+{
+  "name": "create-kirana-docs",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Starts a documentation site with Kirana Docs: npm create kirana-docs@latest.",
+  "license": "MIT",
+  "author": "The Kirana authors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kirana-style/kirana-docs.git",
+    "directory": "packages/create"
+  },
+  "type": "module",
+  "bin": {
+    "create-kirana-docs": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "vp test run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  }
+}

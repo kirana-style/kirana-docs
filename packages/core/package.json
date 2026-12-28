@@ -29,7 +29,8 @@
     "./sitemap": "./src/sitemap.ts",
     "./stale-build": "./src/stale-build.ts",
     "./types": "./src/types.ts",
-    "./variants": "./src/variants.ts"
+    "./variants": "./src/variants.ts",
+    "./vite": "./src/vite.ts"
   },
   "dependencies": {
     "@standard-schema/spec": "catalog:",

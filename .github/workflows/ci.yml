@@ -97,7 +97,8 @@ jobs:
         run: vp run test:installed
 
       # The packages as they would be published, installed into an empty project: every export
-      # loads, the generator runs on a small site, and the declarations type-check.
+      # loads, the generator runs on a small site, the declarations type-check, and the site
+      # the scaffolder starts type-checks and builds.
       - name: Packages
         run: vp run pack
 

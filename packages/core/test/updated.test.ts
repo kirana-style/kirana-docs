@@ -293,20 +293,22 @@ describe("where git cannot tell the day", () => {
     expect(await days(clone)).toEqual({ "/docs": "2026-03-01" })
   })
 
-  it("keeps them with no repository, no commit, and no git", async () => {
+  it("keeps them with no repository, and with no git", async () => {
     await dated()
     const kept = { "/docs": "2026-03-01" }
     await rename(join(site, ".git"), join(top, "away"))
     expect((await run()).said).toContain("git finds no repository")
     expect(await days()).toEqual(kept)
 
-    git(["init", "--quiet"])
-    expect((await run()).said).toContain("git could not read its log")
-    expect(await days()).toEqual(kept)
-
     vi.stubEnv("PATH", join(top, "nothing"))
     expect((await run()).said).toContain("git is not installed")
     expect(await days()).toEqual(kept)
+  })
+
+  it("has no day for anything before the first commit, and nothing to say of it", async () => {
+    git(["init", "--quiet"])
+    expect((await run()).said).toBe("")
+    expect(await days()).toEqual({})
   })
 
   it("writes a file with no days where there was none, so the site's import resolves", async () => {

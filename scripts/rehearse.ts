@@ -95,7 +95,7 @@ function registry() {
           ? json({ message: "no trusted publisher matches" }, 404)
           : json({ token: "granted" })
       }
-      const file = /^(@[^/]+\/[^/]+)\/-\/(.+\.tgz)$/.exec(parts)
+      const file = /^((?:@[^/]+\/)?[^/]+)\/-\/(.+\.tgz)$/.exec(parts)
       if (file) {
         const found = [...(held.get(file[1]!)?.values() ?? [])].find(
           // npm names the file with its scope (`-/@kirana-docs/core-0.1.0.tgz`).
@@ -109,7 +109,8 @@ function registry() {
             )
           : json({}, 404)
       }
-      const [, name, version] = /^(@[^/]+\/[^/]+)(?:\/(.+))?$/.exec(parts) ?? []
+      const [, name, version] =
+        /^((?:@[^/]+\/)?[^/]+)(?:\/(.+))?$/.exec(parts) ?? []
       if (!name) return json({}, 404)
       if (request.method === "PUT") {
         const body = (await request.json()) as {
@@ -239,8 +240,10 @@ function publish(
 }
 
 const count = tarballs.length
-/** What waits for the engine: every package but it. */
-const after = (name: string) => name !== ENGINE
+/** Carries a site's files and depends on nothing, so it goes with the engine. */
+const SCAFFOLDER = "create-kirana-docs"
+/** What waits for the engine: the packages that depend on it. */
+const after = (name: string) => name !== ENGINE && name !== SCAFFOLDER
 const first = (target: ReturnType<typeof registry>, name: string) =>
   target.uploads.find((each) => each.name === name)!.at
 
@@ -259,6 +262,10 @@ try {
   expect(
     run.output.includes(`plan     level 1  ${DEPENDENT}`),
     "what depends on it in the second"
+  )
+  expect(
+    run.output.includes(`plan     level 0  ${SCAFFOLDER}`),
+    "the scaffolder, which depends on nothing, in the first"
   )
   target.refused.add(DEPENDENT)
   run = await publish(target)
