@@ -30,6 +30,7 @@
     "./reference": "./src/reference.ts",
     "./registry-item": "./src/registry-item.ts",
     "./search": "./src/search.ts",
+    "./source": "./src/source.ts",
     "./tabs": "./src/tabs.ts",
     "./tanstack-start": "./src/tanstack-start.ts",
     "./theme": "./src/theme.tsx"

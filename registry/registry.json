@@ -78,6 +78,30 @@
       }
     },
     {
+      "name": "page-source",
+      "type": "component",
+      "title": "Page source",
+      "description": "Where a page comes from: a link to edit its source, and the day it last changed.",
+      "version": "0.1.0",
+      "styles": ["src/components/docs/page-source.styles.ts"],
+      "frameworks": {
+        "react": {
+          "kirana": {
+            "files": ["src/components/docs/page-source.tsx"]
+          },
+          "base": {
+            "files": ["src/components/docs/page-source.tsx"]
+          },
+          "aria": {
+            "files": ["src/components/docs/page-source.tsx"]
+          },
+          "uisdk": {
+            "files": ["src/components/docs/page-source.tsx"]
+          }
+        }
+      }
+    },
+    {
       "name": "theme-toggle",
       "type": "component",
       "title": "Theme toggle",
@@ -271,7 +295,7 @@
       "type": "component",
       "title": "Page",
       "description": "One docs page: its breadcrumb, tools and neighbours round the article, and the table of contents beside it.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "styles": ["src/components/docs/page.styles.ts"],
       "frameworks": {
         "react": {
