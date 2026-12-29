@@ -5,25 +5,25 @@
 
 ### Features
 
-* a site gives previews, installs and the matrix its own parts ([#58](https://github.com/kirana-style/kirana-docs/issues/58)) ([3e393f2](https://github.com/kirana-style/kirana-docs/commit/3e393f237b32682c94ec3a34eb91bce2a61ae3db))
+* a site gives previews, installs and the matrix its own parts ([#58](https://github.com/kirana-style/kirana-docs/pull/58)) ([3e393f2](https://github.com/kirana-style/kirana-docs/commit/3e393f237b32682c94ec3a34eb91bce2a61ae3db))
 
 
 ### Bug fixes
 
-* the dev server reloads a page once all of it is written ([#52](https://github.com/kirana-style/kirana-docs/issues/52)) ([37907a9](https://github.com/kirana-style/kirana-docs/commit/37907a9003d7a2c07b173079ff99668db510ac31))
-* the last tab keeps clear of the search field ([#57](https://github.com/kirana-style/kirana-docs/issues/57)) ([472fcc8](https://github.com/kirana-style/kirana-docs/commit/472fcc819c6724758ee75423b19567339f3096c5))
-* yarn create starts a docs site ([#51](https://github.com/kirana-style/kirana-docs/issues/51)) ([6fcfc19](https://github.com/kirana-style/kirana-docs/commit/6fcfc19518da773049f146d2a89c1425f5b6e35b))
+* the dev server reloads a page once all of it is written ([#52](https://github.com/kirana-style/kirana-docs/pull/52)) ([37907a9](https://github.com/kirana-style/kirana-docs/commit/37907a9003d7a2c07b173079ff99668db510ac31))
+* the last tab keeps clear of the search field ([#57](https://github.com/kirana-style/kirana-docs/pull/57)) ([472fcc8](https://github.com/kirana-style/kirana-docs/commit/472fcc819c6724758ee75423b19567339f3096c5))
+* yarn create starts a docs site ([#51](https://github.com/kirana-style/kirana-docs/pull/51)) ([6fcfc19](https://github.com/kirana-style/kirana-docs/commit/6fcfc19518da773049f146d2a89c1425f5b6e35b))
 
 
 ### Performance
 
-* the components entry loads without the markdown renderer ([#59](https://github.com/kirana-style/kirana-docs/issues/59)) ([85b0f9c](https://github.com/kirana-style/kirana-docs/commit/85b0f9cdd2981b57d48c218477dbc3bcb78df75a))
+* the components entry loads without the markdown renderer ([#59](https://github.com/kirana-style/kirana-docs/pull/59)) ([85b0f9c](https://github.com/kirana-style/kirana-docs/commit/85b0f9cdd2981b57d48c218477dbc3bcb78df75a))
 
 
 ### Dependencies
 
-* bump @hugeicons/core-free-icons from 4.5.1 to 4.5.2 in the minor-and-patch group ([#54](https://github.com/kirana-style/kirana-docs/issues/54)) ([e823092](https://github.com/kirana-style/kirana-docs/commit/e82309264f9dcae2aec03dc37869eafec742cb3e))
-* bump the major group across 1 directory with 3 updates ([#55](https://github.com/kirana-style/kirana-docs/issues/55)) ([cb8b2a4](https://github.com/kirana-style/kirana-docs/commit/cb8b2a4c7cf61cf86a3bdbb65f4ac311cee346ae))
+* bump @hugeicons/core-free-icons from 4.5.1 to 4.5.2 in the minor-and-patch group ([#54](https://github.com/kirana-style/kirana-docs/pull/54)) ([e823092](https://github.com/kirana-style/kirana-docs/commit/e82309264f9dcae2aec03dc37869eafec742cb3e))
+* bump the major group across 1 directory with 3 updates ([#55](https://github.com/kirana-style/kirana-docs/pull/55)) ([cb8b2a4](https://github.com/kirana-style/kirana-docs/commit/cb8b2a4c7cf61cf86a3bdbb65f4ac311cee346ae))
 
 ## [0.1.2](https://github.com/kirana-style/kirana-docs/compare/v0.1.1...v0.1.2) (2026-12-28)
 
