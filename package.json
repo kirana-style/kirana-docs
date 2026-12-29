@@ -34,9 +34,9 @@
     ],
     "catalog": {
       "@cloudflare/vite-plugin": "^2.2.3",
-      "@fontsource-variable/geist": "^5.3.1",
-      "@fontsource-variable/jetbrains-mono": "^5.3.1",
-      "@fontsource-variable/oxanium": "^5.3.1",
+      "@fontsource-variable/geist": "^6.0.1",
+      "@fontsource-variable/jetbrains-mono": "^6.0.1",
+      "@fontsource-variable/oxanium": "^6.0.0",
       "@hugeicons/core-free-icons": "^4.5.2",
       "@kirana-style/core": "0.4.12",
       "@kirana-style/eslint-plugin": "0.4.12",
