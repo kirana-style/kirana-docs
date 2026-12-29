@@ -207,6 +207,35 @@ it("folds the sidebar to a rail and opens it again, by its edge, its button and 
   await expect.poll(() => box(column()).width).toBe(272)
 })
 
+it("keeps the last tab whole and clear of the search where the bar is full", async () => {
+  const tabs = ["Docs", "Components", "AI Elements", "Kirana", "Registry"].map(
+    (label): LinkedTab => ({ id: label, label, href: "/docs", sections: [] })
+  )
+  const actions = (width: number) => (
+    <button type="button" style={{ width, flexShrink: 0 }}>
+      Source
+    </button>
+  )
+  await browser.viewport(1280, 800)
+  const { render } = await mount(<Shown tabs={tabs} actions={actions(200)} />)
+  const row = named("navigation", "Documentation sections")!
+  const last = () => box(row.querySelector("li:last-child, a:last-child")!)
+  expect(box(field()).width).toBe(240)
+
+  // The search gives way first.
+  render(<Shown tabs={tabs} actions={actions(360)} />)
+  expect(box(field()).width).toBeLessThan(240)
+  expect(last().right - box(row).right).toBeLessThan(0.5)
+  expect(box(field()).left - box(row).right).toBe(16)
+
+  // Then the tabs, which scroll in their own row; the page never does.
+  render(<Shown tabs={tabs} actions={actions(560)} />)
+  expect(box(field()).width).toBe(128)
+  expect(row.scrollWidth).toBeGreaterThan(row.clientWidth)
+  expect(box(field()).left - box(row).right).toBe(16)
+  expect(document.documentElement.scrollWidth).toBe(1280)
+})
+
 it("moves the search to an icon where the bar is narrower", async () => {
   await browser.viewport(1100, 800)
   await mount(<Shown />)
