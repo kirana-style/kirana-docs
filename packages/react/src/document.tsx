@@ -9,6 +9,10 @@ import type { MarkdownDocument } from "@tanstack/markdown"
 import { Markdown } from "@tanstack/markdown/react"
 import type { MarkdownComponents } from "@tanstack/markdown/react"
 
+import { Page } from "./page.ts"
+
+export { usePage } from "./page.ts"
+
 /**
  * What `<!-- ::name attr="…" -->` renders, by name: a component that takes the directive's
  * attributes as props, and its content as children for a block (`<!-- ::start:name -->` …
@@ -24,8 +28,6 @@ const Registered = createContext<{
   Unknown: UnknownDirective
   components?: MarkdownComponents | undefined
 }>({ directives: {}, Unknown: Missing })
-
-const Page = createContext<PageMeta | undefined>(undefined)
 
 /** Says so on the page: a directive that rendered nothing would be a hole nobody sees. */
 function Missing({ name }: { name: string }) {
@@ -70,11 +72,6 @@ function Directive({
 export function useDrawnAs(): (tag: string) => unknown {
   const { components } = useContext(Registered)
   return (tag) => components?.[tag] ?? tag
-}
-
-/** The docs page being rendered, for what is drawn inside it; undefined outside one (a blog post). */
-export function usePage(): PageMeta | undefined {
-  return useContext(Page)
 }
 
 export function DocsDocument({

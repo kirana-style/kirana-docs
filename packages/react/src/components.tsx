@@ -13,7 +13,7 @@ import {
 } from "react"
 import type { ReactNode } from "react"
 
-import { usePage } from "./document.tsx"
+import { usePage } from "./page.ts"
 
 /**
  * A framework and base a component can be shown in: its id (`vue/reka`), its label where it
