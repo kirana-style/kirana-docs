@@ -82,18 +82,21 @@ export const layout = {
     fontWeight: fontWeight.medium,
     color: theme.mutedForeground,
   }),
-  // The sections, from `lg` up; below it the menu lists them.
+  // The sections, from `lg` up; below it the menu lists them. The room at their end is kept where
+  // the bar is full: the plate under the last one would otherwise touch the search.
   tabs: css({
     display: { base: "none", [breakpoint.lg]: "flex" },
     flex: "0 1 auto",
     minWidth: 0,
     alignItems: "center",
+    marginInlineEnd: space[4],
   }),
-  // The search field, from `xl` up; below it an icon among the actions.
+  // The search field, from `xl` up; below it an icon among the actions. In a full bar it narrows
+  // before the tabs do, which would cut the last one.
   search: css({
     display: { base: "none", [breakpoint.xl]: "block" },
-    flex: "0 1 15rem",
-    minWidth: 0,
+    flex: "0 10000 15rem",
+    minWidth: "8rem",
     marginInlineStart: "auto",
   }),
   searchIcon: css({ display: { [breakpoint.xl]: "none" } }),

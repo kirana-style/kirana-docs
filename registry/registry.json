@@ -340,7 +340,7 @@
       "type": "component",
       "title": "Layout",
       "description": "The docs frame: a bar kept at the top, a sidebar that folds to a rail, and a menu for the sections and pages on a small screen.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "styles": ["src/components/docs/layout.styles.ts"],
       "frameworks": {
         "react": {
