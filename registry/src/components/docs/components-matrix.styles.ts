@@ -28,15 +28,18 @@ export const componentsMatrix = {
   // way makes the other scroll too, and a pixel of it would move under the open tab's line.
   list: css({
     maxWidth: "100%",
+    // From its start: centred, a row wider than its room would hide its first tab for good.
+    justifyContent: "flex-start",
     overflowX: "auto",
     overflowY: "hidden",
     scrollbarWidth: "none",
   }),
   tab: css({ flexShrink: 0 }),
-  panel: css({ paddingBlockStart: space[4] }),
+  // With the tabs' own gap, the two rows of choices stand as far apart as the table under them.
+  panel: css({ paddingBlockStart: space[2] }),
   // The table's frame: it scrolls sideways in its own box, never the page.
   frame: css({
-    marginBlockStart: space[4],
+    marginBlockStart: space[2],
     overflow: "hidden",
     borderWidth: "1px",
     borderColor: theme.border,
@@ -96,7 +99,9 @@ export const componentsMatrix = {
     display: "inline-flex",
     alignItems: "center",
     gap: space["1.5"],
-    whiteSpace: "nowrap",
+    // A name of two words takes two lines where the columns are many, so they all stay in view.
+    whiteSpace: "normal",
+    textAlign: "start",
   }),
   // A framework's name in the overview: pressing it shows that framework's bases by name.
   headButton: css({
@@ -177,10 +182,28 @@ export const componentsMatrix = {
     backgroundColor: theme.foreground,
     color: theme.background,
   }),
+  // A site's own mark for a base, its logo say: no box, and faint where the component has no page.
+  logo: css({
+    display: "inline-grid",
+    placeItems: "center",
+    flexShrink: 0,
+    width: space[4],
+    height: space[4],
+    color: theme.foreground,
+  }),
+  logoOff: css({ opacity: 0.28 }),
+  // The same after a component's name, for the one base it is on.
+  logoOnly: css({
+    width: space[3],
+    height: space[3],
+    marginInlineStart: space[2],
+  }),
   // The bases behind a framework's marks, in the tooltip over its name.
   key: css({ display: "grid", gap: space[1], textAlign: "start" }),
   keyLine: css({ display: "flex", alignItems: "center", gap: space[2] }),
   keyMark: css({ fontFamily: fontFamily.mono, opacity: 0.8 }),
+  // On the tooltip's ground a logo takes its words' colour.
+  keyLogo: css({ color: "inherit" }),
   empty: css({
     marginBlock: "0",
     paddingInline: space[4],

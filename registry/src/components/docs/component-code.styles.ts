@@ -11,6 +11,8 @@ export const componentCode = {
   // makes the other scroll too, and a pixel of it would move under the open file's line.
   list: css({
     maxWidth: "100%",
+    // From its start: centred, a row wider than its room would hide its first tab for good.
+    justifyContent: "flex-start",
     overflowX: "auto",
     overflowY: "hidden",
     scrollbarWidth: "none",

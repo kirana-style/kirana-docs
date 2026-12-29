@@ -361,7 +361,7 @@
       "type": "component",
       "title": "Preview",
       "description": "A component drawn live in a frame on the page, in the framework and base a reader chooses once for the whole site, with the demo's code under it.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "styles": ["src/components/docs/preview.styles.ts"],
       "frameworks": {
         "react": {
@@ -546,7 +546,7 @@
       "type": "component",
       "title": "Variant switch",
       "description": "Under the title of a page published once per variant: a switch between the variants it has in its framework, each a real link, the one followed saved as the reader's choice.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/variant-switch.styles.ts"],
       "frameworks": {
         "react": {
@@ -666,7 +666,7 @@
       "type": "component",
       "title": "Component code",
       "description": "The files a project gets when it installs an item, a tab each, read from the registry for the reader's framework and base.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/component-code.styles.ts"],
       "frameworks": {
         "react": {
@@ -687,7 +687,7 @@
       "type": "component",
       "title": "Installation",
       "description": "A component's Installation section: the command that adds it, for each package manager, and the steps to add it by hand, read from the registry.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/installation.styles.ts"],
       "frameworks": {
         "react": {
@@ -756,7 +756,7 @@
       "type": "component",
       "title": "Components matrix",
       "description": "Where each component of a library is: a table read one framework at a time, a tick a component's page on a base, and an overview of every framework at once.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "styles": ["src/components/docs/components-matrix.styles.ts"],
       "frameworks": {
         "react": {
@@ -801,7 +801,7 @@
       "type": "component",
       "title": "Markdown tabs",
       "description": "A block of a page whose headings are tabs, drawn with the site's own tabs, or as one picker: every panel stays in the page, and the open tab is in the address.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "styles": ["src/components/docs/markdown-tabs.styles.ts"],
       "frameworks": {
         "react": {
@@ -822,7 +822,7 @@
       "type": "component",
       "title": "Install tabs",
       "description": "The command that installs or runs a package, for the reader's package manager: a row of the managers over a terminal's window, the choice remembered across the site.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "styles": ["src/components/docs/install-tabs.styles.ts"],
       "frameworks": {
         "react": {

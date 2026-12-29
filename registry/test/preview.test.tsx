@@ -456,6 +456,110 @@ it("says its words in a site's own language", async () => {
   expect(all("article > p").at(-1)!.textContent).toBe("Tidak ada pratinjau.")
 })
 
+it("asks it of an address that asks for nothing yet", async () => {
+  await mount(
+    <Site value={{ previewSrc: (item) => `/preview/${item}.html` }}>
+      <Preview item="button-demo" query="lang=ar" framedQuery="width=1280" />
+    </Site>
+  )
+  await expect
+    .poll(() => frames()[0]?.getAttribute("src"))
+    .toBe("/preview/button-demo.html?lang=ar&width=1280")
+})
+
+it("asks more of the item's page, and holds a site's own choices round it", async () => {
+  await browser.viewport(1280, 800)
+  serving({ "/r/demos/button-demo.json": BUTTON })
+  const frameRef = { current: null as HTMLIFrameElement | null }
+  const drawn = (query: string, combinations = "react/base,vue/reka") => (
+    <Site
+      value={{
+        demoCode,
+        previewSrc: (item, combination) =>
+          `/preview/${item}.html${combination ? `?on=${combination}` : ""}`,
+      }}
+    >
+      <Preview
+        item="button-demo"
+        combinations={combinations}
+        query={query}
+        framedQuery="width=1280"
+        frameRef={frameRef}
+        beside={<button type="button">Large</button>}
+        bar={<p data-bar="">Read from right to left</p>}
+        codeNote={<span data-note="">Kept in English.</span>}
+      />
+    </Site>
+  )
+  const { render } = await mount(drawn("size=lg"))
+  await expect.poll(() => shows()[0]?.disabled).toBe(false)
+  const [frame] = frames()
+  const asked = () => frames()[0]!.getAttribute("src")
+  const alone = () =>
+    named("Open the preview alone, in a new tab")!.getAttribute("href")
+  expect(frameRef.current).toBe(frame)
+  // The frame alone is told what only a frame needs.
+  expect(asked()).toBe(
+    "/preview/button-demo.html?on=react/base&size=lg&width=1280"
+  )
+  expect(alone()).toBe("/preview/button-demo.html?on=react/base&size=lg")
+
+  // The site's choice shares the picker's row, at its far end; its bar is over the item, in the
+  // same box.
+  const beside = all("figure button").find(
+    (button) => button.textContent === "Large"
+  )!
+  const middle = (element: Element) =>
+    box(element).top + box(element).height / 2
+  expect(Math.abs(middle(beside) - middle(pickers()[0]!))).toBeLessThan(1)
+  expect(box(beside).right).toBe(box(document.querySelector("figure")!).right)
+  const bar = document.querySelector("[data-bar]")!.parentElement!
+  expect(style(bar).borderBottomWidth).toBe("1px")
+  expect(box(bar).bottom).toBe(box(frame!).top)
+  expect(box(bar).left).toBe(box(frame!).left)
+
+  // The note is said with the code, clear of the actions in its corner.
+  expect(document.querySelector("[data-note]")).toBeNull()
+  await userEvent.click(shows()[0]!)
+  await expect.poll(() => named("Copy code")).not.toBeNull()
+  const note = document.querySelector("[data-note]")!
+  expect(box(note).bottom).toBeLessThanOrEqual(
+    box(document.querySelector("figure pre")!).top
+  )
+  for (const scheme of ["light", "dark"]) {
+    document.documentElement.style.colorScheme = scheme
+    await expect.poll(() => contrast(note)).toBeGreaterThanOrEqual(4.5)
+  }
+
+  // Asked for something else, it is a new page; a site's choice stands where there is no picker.
+  render(drawn("", "react/base"))
+  await expect
+    .poll(asked)
+    .toBe("/preview/button-demo.html?on=react/base&width=1280")
+  expect(pickers()).toHaveLength(0)
+  expect(frameRef.current).toBe(frames()[0])
+  expect(box(beside).right).toBe(box(document.querySelector("figure")!).right)
+})
+
+it("cuts a whole page read from right to left at its left", async () => {
+  await browser.viewport(1280, 800)
+  await mount(
+    <Written
+      lines={[
+        '<!-- ::preview item="sidebar" block="true" -->',
+        "",
+        '<!-- ::preview item="sidebar" block="true" direction="rtl" -->',
+      ]}
+    />
+  )
+  const [english, arabic] = frames()
+  const room = (frame: Element) => box(frame.parentElement!)
+  expect(box(english!).width).toBe(1600)
+  expect(box(english!).left).toBe(room(english!).left)
+  expect(box(arabic!).width).toBe(1600)
+  expect(box(arabic!).right).toBe(room(arabic!).right)
+})
+
 it("fits a phone, and is readable by day and by night", async () => {
   await browser.viewport(390, 800)
   await mount(

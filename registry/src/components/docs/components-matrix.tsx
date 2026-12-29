@@ -11,6 +11,7 @@
  * `section` it is the section of the page it is on. `links="hydrated"` draws the ticks as links
  * only once the page runs, for a site whose build follows every link a page holds.
  */
+import type { ReactNode } from "react"
 import type { Directives } from "@kirana-docs/react/document"
 import {
   ALL_FRAMEWORKS,
@@ -19,7 +20,11 @@ import {
   pagesIn,
   useComponentsMatrix,
 } from "@kirana-docs/react/matrix"
-import type { Matrix, MatrixFilter } from "@kirana-docs/react/matrix"
+import type {
+  Matrix,
+  MatrixColumn,
+  MatrixFilter,
+} from "@kirana-docs/react/matrix"
 import { useDocs } from "@kirana-docs/react/provider"
 import { revealTab } from "@kirana-docs/react/tabs"
 import { props as styleProps } from "@kirana-style/core"
@@ -104,19 +109,69 @@ function Tick() {
   )
 }
 
+/** Beside a component one base has alone: that base's own mark, or the words. */
+function Only({ words, own }: { words: string; own: ReactNode }) {
+  return own ? (
+    <>
+      <span sx={visuallyHidden}> {words}</span>
+      <span
+        sx={[componentsMatrix.logo, componentsMatrix.logoOnly]}
+        aria-hidden="true"
+        title={words}
+      >
+        {own}
+      </span>
+    </>
+  ) : (
+    <span sx={componentsMatrix.only}>{words}</span>
+  )
+}
+
+/** A base's mark: the site's own where it gives one, else the first letters of its name. */
+function Mark({
+  column,
+  own,
+  on,
+}: {
+  column: MatrixColumn
+  own: ReactNode
+  on: boolean
+}) {
+  return own ? (
+    <span sx={[componentsMatrix.logo, on ? null : componentsMatrix.logoOff]}>
+      {own}
+    </span>
+  ) : (
+    <span sx={[componentsMatrix.mark, on ? componentsMatrix.markOn : null]}>
+      {markOf(column.base)}
+    </span>
+  )
+}
+
 export function ComponentsMatrix({
   section,
   links,
+  mark = () => null,
   words,
   sx,
+  listSx,
+  tabSx,
 }: {
   /** The section's slug; the page's own section where none is named. */
   section?: string
   /** `hydrated` to draw the ticks as links only once the page runs. */
   links?: string
+  /**
+   * A base's own mark, its logo say, in place of the first letters of its name; nothing for a base
+   * that has none. It also follows the name of a component that base has alone, in place of the words.
+   */
+  mark?: (column: MatrixColumn) => ReactNode
   /** The matrix's words, each in place of the default's. */
   words?: Words
   sx?: Sx
+  /** The two rows of choices, and a choice in them. */
+  listSx?: Sx
+  tabSx?: Sx
 }) {
   const { Link } = useDocs()
   const {
@@ -133,6 +188,13 @@ export function ComponentsMatrix({
 
   const linked = links !== "hydrated" || hydrated
   const shown = matrix.frameworks.find((each) => each.id === framework)
+  /** The mark of the one base a component is on. */
+  const sole = (row: Matrix["rows"][number]) => {
+    const column = matrix.frameworks
+      .flatMap((each) => each.columns)
+      .find((each) => each.id in row.pages)!
+    return mark(column)
+  }
   return (
     <div sx={[componentsMatrix.root, sx]}>
       <p sx={componentsMatrix.summary}>{said.summary(matrix)}</p>
@@ -143,13 +205,13 @@ export function ComponentsMatrix({
         <TabsList
           variant="line"
           aria-label={said.frameworks}
-          sx={componentsMatrix.list}
+          sx={[componentsMatrix.list, listSx]}
         >
           {matrix.frameworks.map((each) => (
             <TabsTrigger
               key={each.id}
               value={each.id}
-              sx={componentsMatrix.tab}
+              sx={[componentsMatrix.tab, tabSx]}
               onFocus={revealTab}
             >
               {each.label}
@@ -157,7 +219,7 @@ export function ComponentsMatrix({
           ))}
           <TabsTrigger
             value={ALL_FRAMEWORKS}
-            sx={componentsMatrix.tab}
+            sx={[componentsMatrix.tab, tabSx]}
             onFocus={revealTab}
           >
             {said.all}
@@ -168,16 +230,19 @@ export function ComponentsMatrix({
             value={filter}
             onValueChange={(next) => chooseFilter(next as MatrixFilter)}
           >
-            <TabsList aria-label={said.shown} sx={componentsMatrix.list}>
-              <TabsTrigger value="all" sx={componentsMatrix.tab}>
+            <TabsList
+              aria-label={said.shown}
+              sx={[componentsMatrix.list, listSx]}
+            >
+              <TabsTrigger value="all" sx={[componentsMatrix.tab, tabSx]}>
                 {said.every}
               </TabsTrigger>
               {matrix.exclusive > 0 ? (
-                <TabsTrigger value="only" sx={componentsMatrix.tab}>
+                <TabsTrigger value="only" sx={[componentsMatrix.tab, tabSx]}>
                   {said.only(matrix.sole)}
                 </TabsTrigger>
               ) : null}
-              <TabsTrigger value="partial" sx={componentsMatrix.tab}>
+              <TabsTrigger value="partial" sx={[componentsMatrix.tab, tabSx]}>
                 {said.partial}
               </TabsTrigger>
             </TabsList>
@@ -202,14 +267,8 @@ export function ComponentsMatrix({
                             sx={componentsMatrix.head}
                           >
                             <span sx={componentsMatrix.headName}>
-                              <span
-                                sx={[
-                                  componentsMatrix.mark,
-                                  componentsMatrix.markOn,
-                                ]}
-                                aria-hidden="true"
-                              >
-                                {markOf(column.base)}
+                              <span aria-hidden="true">
+                                <Mark column={column} own={mark(column)} on />
                               </span>
                               {column.base}
                             </span>
@@ -247,9 +306,20 @@ export function ComponentsMatrix({
                                       key={column.id}
                                       sx={componentsMatrix.keyLine}
                                     >
-                                      <span sx={componentsMatrix.keyMark}>
-                                        {markOf(column.base)}
-                                      </span>
+                                      {mark(column) ? (
+                                        <span
+                                          sx={[
+                                            componentsMatrix.logo,
+                                            componentsMatrix.keyLogo,
+                                          ]}
+                                        >
+                                          {mark(column)}
+                                        </span>
+                                      ) : (
+                                        <span sx={componentsMatrix.keyMark}>
+                                          {markOf(column.base)}
+                                        </span>
+                                      )}
                                       {column.base}
                                     </span>
                                   ))}
@@ -281,9 +351,7 @@ export function ComponentsMatrix({
                           </>
                         ) : null}
                         {row.only ? (
-                          <span sx={componentsMatrix.only}>
-                            {said.only(row.only)}
-                          </span>
+                          <Only words={said.only(row.only)} own={sole(row)} />
                         ) : null}
                       </TableHead>
                       {shown
@@ -337,17 +405,12 @@ export function ComponentsMatrix({
                                     aria-hidden="true"
                                   >
                                     {each.columns.map((column) => (
-                                      <span
+                                      <Mark
                                         key={column.id}
-                                        sx={[
-                                          componentsMatrix.mark,
-                                          column.id in row.pages
-                                            ? componentsMatrix.markOn
-                                            : null,
-                                        ]}
-                                      >
-                                        {markOf(column.base)}
-                                      </span>
+                                        column={column}
+                                        own={mark(column)}
+                                        on={column.id in row.pages}
+                                      />
                                     ))}
                                   </span>
                                   <span aria-hidden="true">

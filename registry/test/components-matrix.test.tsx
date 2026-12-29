@@ -5,6 +5,7 @@ import type { NavGroup, PageMeta } from "@kirana-docs/core/types"
 import { ComponentDocsProvider } from "@kirana-docs/react/components"
 import type { Combination } from "@kirana-docs/react/components"
 import { DocsDocument } from "@kirana-docs/react/document"
+import { css } from "@kirana-style/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import { expect, it } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
@@ -530,6 +531,10 @@ it("scrolls a wide table in its own box on a phone, the names staying in view", 
   // More frameworks than fit are swiped through, the last brought into view by the keyboard.
   const list = one('[role="tablist"][aria-label="Framework"]')
   expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+  // It starts at its first tab, whole, not in the middle of the row.
+  expect(
+    list.querySelector('[role="tab"]')!.getBoundingClientRect().left
+  ).toBeGreaterThanOrEqual(list.getBoundingClientRect().left)
   tabs("Framework")[0]!.focus()
   await userEvent.keyboard("{End}")
   await expect
@@ -581,6 +586,63 @@ it("says its words in a site's own language", async () => {
   )
 })
 
+const looks = {
+  list: css({ backgroundColor: "rgb(240, 240, 255)" }),
+  tab: css({ letterSpacing: "1px" }),
+}
+
+it("takes a site's own marks for the bases, and its look for the choices", async () => {
+  await browser.viewport(1280, 800)
+  await mount(
+    <Site>
+      <ComponentsMatrix
+        section="components"
+        mark={(column) =>
+          column.id === "vue/reka" ? null : <i data-mark={column.id} />
+        }
+        listSx={looks.list}
+        tabSx={looks.tab}
+      />
+    </Site>
+  )
+  const marks = (within: string) =>
+    all(`${within} [data-mark]`).map((mark) => mark.dataset.mark)
+  expect(marks("thead")).toEqual(["react/base", "react/aria"])
+  // After the name of a component one base has alone, that base's mark, and the words for a
+  // screen reader.
+  const calendar = 'tbody tr:nth-child(2) th[scope="row"]'
+  expect(marks(calendar)).toEqual(["react/aria"])
+  expect(one(calendar).textContent).toBe("Calendar React Aria only")
+  for (const list of all('[role="tablist"]'))
+    expect(style(list).backgroundColor).toBe("rgb(240, 240, 255)")
+  for (const tab of all('[role="tab"]'))
+    expect(style(tab).letterSpacing).toBe("1px")
+
+  await press("Framework", "All frameworks")
+  await expect
+    .poll(() => marks("tbody tr:first-child td"))
+    .toEqual(["react/base", "react/aria"])
+  // A base the site has no mark for keeps its letters.
+  const vue = one("tbody tr:first-child td:last-child [aria-hidden] > span")
+  expect(vue.textContent).toBe("RU")
+  // Faint where the component has no page, with no box in either place.
+  const drawn = all("tbody tr:nth-child(3) td:nth-child(2) [data-mark]").map(
+    (each) => style(each.parentElement!)
+  )
+  expect(drawn.map((each) => Number(each.opacity) < 1)).toEqual([false, true])
+  expect(drawn.map((each) => each.boxShadow)).toEqual(["none", "none"])
+
+  // The tooltip over a framework's name has them too, and letters for the one without.
+  const said = () => document.querySelector('[data-slot="tooltip-content"]')
+  await userEvent.hover(all("thead button")[0]!)
+  await expect
+    .poll(() => said()?.querySelectorAll("[data-mark]").length)
+    .toBe(2)
+  expect(said()!.textContent).toBe("Base UIReact Aria")
+  await userEvent.hover(all("thead button")[1]!)
+  await expect.poll(() => said()?.textContent).toBe("RUReka UI")
+})
+
 it("is readable by day and by night", async () => {
   await browser.viewport(1280, 800)
   await mount(<Written lines={["<!-- ::components-matrix -->"]} />)
@@ -607,7 +669,7 @@ it("is readable by day and by night", async () => {
       one("article > div > div > div > p"),
     ])
     // A filled mark is read on its own ground, and so is what one base has alone.
-    const mark = one("thead th [aria-hidden]")
+    const mark = one("thead th [aria-hidden] > span")
     await read(scheme, [mark], mark)
     const only = all('tbody th[scope="row"] > span').find(
       (each) => each.textContent === "React Aria only"

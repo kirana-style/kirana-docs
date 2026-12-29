@@ -20,17 +20,22 @@ const named = (framework: string | undefined) =>
 export function VariantSwitch({
   label = named,
   sx,
+  listSx,
+  linkSx,
 }: {
   /** The switch's name, from the framework's; `undefined` where the variants name none. */
   label?: (framework: string | undefined) => string
   sx?: Sx
+  /** The switch's frame, and a link in it: the page's own is `"[aria-current]"`. */
+  listSx?: Sx
+  linkSx?: Sx
 }) {
   const { Link } = useDocs()
   const { framework, variants, choose } = useVariants()
   if (variants.length < 2) return null
   return (
     <nav aria-label={label(framework)} sx={[variantSwitch.root, sx]}>
-      <ul sx={variantSwitch.list}>
+      <ul sx={[variantSwitch.list, listSx]}>
         {variants.map((variant) => (
           <li key={variant.id} sx={variantSwitch.item}>
             <Link
@@ -39,6 +44,7 @@ export function VariantSwitch({
               sx={[
                 variantSwitch.link,
                 variant.current ? variantSwitch.current : null,
+                linkSx,
               ]}
               onClick={() => choose(variant.id)}
               onFocus={revealTab}

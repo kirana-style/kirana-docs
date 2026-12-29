@@ -12,7 +12,8 @@ import { radius, theme } from "@/lib/kirana/tokens"
 
 export const installation = {
   root: css({ marginBlockEnd: space[5] }),
-  panel: css({ paddingBlockStart: space[4] }),
+  // The tabs' own gap is part of the room over it.
+  panel: css({ paddingBlockStart: space[2] }),
   // What a site offers beside its command, under it.
   more: css({ marginBlockStart: space[4] }),
   // The picker stands over the steps, at its own width.
