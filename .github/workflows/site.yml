@@ -2,7 +2,7 @@ name: site
 
 # The `docs` Cloudflare Worker (apps/site/cloudflare.config.ts): deployed on every push to main,
 # and uploaded as a preview version, with its own URL, for every pull request from a branch of this
-# repository.
+# repository but Dependabot's.
 #
 # Why here and not Cloudflare's Git integration (Workers Builds): this deploys exactly the build CI
 # tested, without a third-party app on the organization, the same way the family's other sites
@@ -60,9 +60,13 @@ jobs:
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" deploy.log | head -1 || true)
           echo "url=${url}" >> "$GITHUB_OUTPUT"
 
-  # A pull request from a fork gets no secrets, so it gets no preview.
+  # A pull request from a fork gets no secrets, nor does one of Dependabot's, so neither gets a
+  # preview.
   preview:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     concurrency:
