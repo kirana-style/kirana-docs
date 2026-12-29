@@ -37,6 +37,8 @@ export function ComponentCode({
   folders,
   words,
   sx,
+  listSx,
+  tabSx,
 }: {
   /** The item's name, as the registry has it. */
   name?: string
@@ -47,6 +49,9 @@ export function ComponentCode({
   /** The embed's words, each in place of the default's. */
   words?: Words
   sx?: Sx
+  /** The row of files, and a file's tab. */
+  listSx?: Sx
+  tabSx?: Sx
 }) {
   const { state, files, available, current, choose } = useComponentCode(
     name,
@@ -104,13 +109,13 @@ export function ComponentCode({
         <TabsList
           variant="line"
           aria-label={said.files}
-          sx={componentCode.list}
+          sx={[componentCode.list, listSx]}
         >
           {files.map((file) => (
             <TabsTrigger
               key={file.file}
               value={file.file}
-              sx={componentCode.tab}
+              sx={[componentCode.tab, tabSx]}
               onFocus={revealTab}
             >
               {file.file.split("/").pop()}

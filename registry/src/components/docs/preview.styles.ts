@@ -17,6 +17,15 @@ export const preview = {
   }),
   // The picker stands over the frame's start, at its own width.
   picker: css({ marginBlockEnd: space[2] }),
+  // The picker with a site's own choice in its row, which goes under it where there is no room.
+  choices: css({
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: space[2],
+    marginBlockEnd: space[2],
+  }),
+  beside: css({ marginInlineStart: "auto" }),
   // The item in a frame on the page's own ground: the framed page draws on it.
   box: css({
     overflow: "hidden",
@@ -24,6 +33,17 @@ export const preview = {
     borderColor: theme.border,
     borderRadius: radius.xl,
     backgroundColor: theme.background,
+  }),
+  // A site's own row, on the same ground as the item under it.
+  bar: css({
+    display: "flex",
+    alignItems: "center",
+    gap: space[2],
+    minHeight: space[16],
+    paddingInline: space[4],
+    paddingBlock: space[2],
+    borderBlockEndWidth: "1px",
+    borderBlockEndColor: theme.border,
   }),
   stage: css({ position: "relative" }),
   frame: css({
@@ -48,11 +68,13 @@ export const preview = {
   blockFrame: css({
     position: "absolute",
     insetBlock: "0",
-    insetInlineStart: "0",
+    left: "0",
     width: "1600px",
     maxWidth: "none",
     height: "100%",
   }),
+  // Read from right to left, a page starts at its right.
+  blockFromRight: css({ left: "auto", right: "0" }),
   // An item whose own breakpoints must read the window: the frame as wide as the window, its
   // middle in the box's middle, cut by the box.
   wideStage: css({ overflow: "hidden" }),
@@ -71,6 +93,15 @@ export const preview = {
     position: "relative",
     borderBlockStartWidth: "1px",
     borderBlockStartColor: theme.border,
+  }),
+  // Clear of the actions in the code's corner.
+  note: css({
+    paddingInlineStart: space[4],
+    paddingInlineEnd: "7rem",
+    paddingBlockStart: space["3.5"],
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: theme.mutedForeground,
   }),
   // Three lines and the room round them, whether the code has come or not.
   folded: css({

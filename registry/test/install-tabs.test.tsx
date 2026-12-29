@@ -220,6 +220,12 @@ it("keeps a phone's page from scrolling sideways, the row and the command each i
     />
   )
   expect(document.documentElement.scrollWidth).toBe(320)
+  // The managers' row, wider than its room, starts at its first tab.
+  const row = document.querySelector('[role="tablist"]')!
+  expect(row.scrollWidth).toBeGreaterThan(row.clientWidth)
+  expect(
+    row.querySelector('[role="tab"]')!.getBoundingClientRect().left
+  ).toBeGreaterThanOrEqual(row.getBoundingClientRect().left)
   const list = document.querySelector<HTMLElement>('[role="tablist"]')!
   expect(style(list).overflowX).toBe("auto")
   expect(box(list).right).toBeLessThanOrEqual(300)

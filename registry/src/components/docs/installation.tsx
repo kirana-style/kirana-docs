@@ -9,10 +9,11 @@
  * What names a site is given here, as props: the command its items are added with (`command`;
  * without one the steps by hand are all there is), another way it offers under that (`more`),
  * the step that sets a project up (`setup`) and what that step installs (`provided`,
- * `skipPackage`), and a used component's page (`pageOf`).
+ * `skipPackage`), a used component's page (`pageOf`), and the site's own install block, where it
+ * draws one (`Install`).
  */
 import { useState } from "react"
-import type { ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 import type { Combination } from "@kirana-docs/react/components"
 import type { Directives } from "@kirana-docs/react/document"
 import type { InstallRequest } from "@kirana-docs/react/package-manager"
@@ -70,8 +71,11 @@ export function Installation({
   skipPackage,
   pageOf,
   folders,
+  Install = InstallTabs,
   words,
   sx,
+  listSx,
+  tabSx,
 }: {
   /** The item's name as the registry has it, or several separated by spaces. */
   name?: string
@@ -94,9 +98,14 @@ export function Installation({
   pageOf?: (name: string) => string | undefined
   /** Where each type of file is written in a project, where a site's projects differ. */
   folders?: Readonly<Record<string, string>>
+  /** The site's own block for a command, given what the command asks for. */
+  Install?: ComponentType<InstallRequest & { sx?: Sx }>
   /** The section's words, each in place of the default's. */
   words?: Words
   sx?: Sx
+  /** The row of the two ways, and each one's tab. */
+  listSx?: Sx
+  tabSx?: Sx
 }) {
   const { Link } = useDocs()
   const [way, setWay] = useState("command")
@@ -132,7 +141,7 @@ export function Installation({
         <ol sx={installation.steps}>
           {setup ? (
             <Step title={setup.title}>
-              <InstallTabs {...setup.request} sx={installation.block} />
+              <Install {...setup.request} sx={installation.block} />
             </Step>
           ) : null}
           {steps.uses.length > 0 ? (
@@ -161,7 +170,7 @@ export function Installation({
           ) : null}
           {steps.packages.length > 0 ? (
             <Step title={said.packages}>
-              <InstallTabs
+              <Install
                 packages={steps.packages.join(" ")}
                 sx={installation.block}
               />
@@ -192,12 +201,16 @@ export function Installation({
       onValueChange={(next) => setWay(String(next))}
       sx={[installation.root, sx]}
     >
-      <TabsList variant="line" aria-label={said.ways}>
-        <TabsTrigger value="command">{said.command}</TabsTrigger>
-        <TabsTrigger value="manual">{said.manual}</TabsTrigger>
+      <TabsList variant="line" aria-label={said.ways} sx={listSx}>
+        <TabsTrigger value="command" sx={tabSx}>
+          {said.command}
+        </TabsTrigger>
+        <TabsTrigger value="manual" sx={tabSx}>
+          {said.manual}
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="command" sx={installation.panel}>
-        <InstallTabs {...command(steps.names)} sx={installation.block} />
+        <Install {...command(steps.names)} sx={installation.block} />
         {more ? (
           <div sx={installation.more}>
             {more({ names: steps.names, combination: steps.current })}

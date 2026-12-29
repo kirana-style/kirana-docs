@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react"
+import { css } from "@kirana-style/core"
 import { afterEach, beforeAll, expect, it, vi } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
@@ -19,6 +20,11 @@ import {
 
 beforeAll(coloured)
 afterEach(() => localStorage.clear())
+
+const looks = {
+  list: css({ backgroundColor: "rgb(240, 240, 255)" }),
+  tab: css({ letterSpacing: "1px" }),
+}
 
 type Props = ComponentProps<typeof Installation>
 
@@ -324,6 +330,38 @@ it("says its words in a site's own language", async () => {
     ])
   expect(picker()!.getAttribute("aria-label")).toBe("Kerangka dan dasar")
   expect(files()[0]).toBe("komponen/button.tsx")
+})
+
+it("takes a site's own look for its two ways, and the site's own install block", async () => {
+  registry()
+  await mount(
+    <Site>
+      <Installation
+        name="button"
+        {...ACME}
+        listSx={looks.list}
+        tabSx={looks.tab}
+        Install={({ packages, dev, exec }) => (
+          <p data-install="">
+            {[packages, dev, exec].filter(Boolean).join(" then ")}
+          </p>
+        )}
+      />
+    </Site>
+  )
+  const blocks = () => all("[data-install]").map((each) => each.textContent)
+  expect(
+    style(document.querySelector('[role="tablist"]')!).backgroundColor
+  ).toBe("rgb(240, 240, 255)")
+  for (const way of ways()) expect(style(way).letterSpacing).toBe("1px")
+  expect(blocks()).toEqual(["acme add button"])
+
+  // Every command of the steps is drawn with it too.
+  await userEvent.click(ways()[1]!)
+  await expect
+    .poll(blocks)
+    .toEqual(["@acme/cli then acme init", "clsx @base-ui/react"])
+  expect(terminals()).toEqual([])
 })
 
 it("keeps a phone's page from scrolling sideways, each number before its step", async () => {

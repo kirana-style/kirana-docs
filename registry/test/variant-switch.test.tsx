@@ -8,6 +8,7 @@ import {
 } from "@kirana-docs/react/components"
 import type { Combination } from "@kirana-docs/react/components"
 import { DocsDocument } from "@kirana-docs/react/document"
+import { css } from "@kirana-style/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import { afterEach, expect, it } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
@@ -227,6 +228,46 @@ it("says its name in a site's own language", async () => {
       .slice(0, 2)
       .map((link) => link.textContent)
   ).toEqual(["Versi 1", "Versi 2"])
+})
+
+const looks = {
+  list: css({ backgroundColor: "rgb(240, 240, 255)" }),
+  link: css({
+    backgroundColor: { "[aria-current]": "rgb(255, 255, 0)" },
+    letterSpacing: "1px",
+  }),
+}
+
+it("takes a site's own look for the switch and the link the reader is on", async () => {
+  await mount(
+    <Docs>
+      <ComponentDocsProvider value={{ combinations: COMBINATIONS }}>
+        <article>
+          <DocsDocument
+            document={parseMarkdown("<!-- ::frameworks -->", { extensions })}
+            components={proseComponents}
+            directives={{
+              frameworks: () => (
+                <VariantSwitch listSx={looks.list} linkSx={looks.link} />
+              ),
+            }}
+            page={button("react/base")}
+          />
+        </article>
+      </ComponentDocsProvider>
+    </Docs>
+  )
+  expect(style(document.querySelector("article nav ul")!).backgroundColor).toBe(
+    "rgb(240, 240, 255)"
+  )
+  expect(links().map((link) => style(link).letterSpacing)).toEqual([
+    "1px",
+    "1px",
+    "1px",
+    "1px",
+  ])
+  expect(style(links()[1]!).backgroundColor).toBe("rgb(255, 255, 0)")
+  expect(style(links()[0]!).backgroundColor).not.toBe("rgb(255, 255, 0)")
 })
 
 it("lets more variants than a phone is wide be swiped, and never the page", async () => {

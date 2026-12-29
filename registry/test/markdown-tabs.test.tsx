@@ -225,6 +225,10 @@ it("lets more tabs than a phone is wide be swiped, and never the page", async ()
   expect(document.documentElement.scrollWidth).toBe(390)
   const list = document.querySelector<HTMLElement>('[role="tablist"]')!
   expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+  // It starts at its first tab, whole, not in the middle of the row.
+  expect(
+    list.querySelector('[role="tab"]')!.getBoundingClientRect().left
+  ).toBeGreaterThanOrEqual(list.getBoundingClientRect().left)
   expect(style(list).overflowX).toBe("auto")
   // No name is squeezed onto two lines to fit.
   for (const tab of tabs()) expect(box(tab).height).toBe(box(tabs()[0]!).height)

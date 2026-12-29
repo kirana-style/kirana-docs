@@ -12,8 +12,13 @@
  * (`demoCode`): its first lines under a button that shows all of it, scrolling in a room of its
  * own, with a link that opens the framed page alone. `code="false"` leaves it out, and a whole
  * page (`block`) has none.
+ *
+ * A site that asks more of its framed page draws the preview itself and gives it the rest: what
+ * the address says (`query`), a choice of its own beside the picker (`beside`) or over the frame
+ * (`bar`), the frame to write to (`frameRef`), and a word over the code (`codeNote`).
  */
 import { useState } from "react"
+import type { ReactNode, Ref } from "react"
 import {
   combinationName,
   groupCombinations,
@@ -63,6 +68,10 @@ const HEIGHT = 360
 const FOLDED_LINES = 3
 
 const icon = { "aria-hidden": true, ...styleProps(preview.icon) } as const
+
+/** An address with more asked of it, whether or not it asks for something already. */
+const asking = (address: string, query: string | undefined) =>
+  query ? `${address}${address.includes("?") ? "&" : "?"}${query}` : address
 
 /**
  * The picker of framework and base: each framework a group of its bases. Nothing with fewer than
@@ -121,6 +130,7 @@ function DemoCode({
   item,
   combination,
   alone,
+  note,
   said,
 }: {
   item: string
@@ -128,6 +138,8 @@ function DemoCode({
   combination: string | undefined
   /** The framed page's address, opened alone. */
   alone: string | undefined
+  /** Said over the code once it is all shown. */
+  note: ReactNode
   said: typeof WORDS
 }) {
   const { status, files, highlight } = useDemoCode(item, combination)
@@ -145,6 +157,7 @@ function DemoCode({
   }
   return (
     <div sx={preview.code} aria-busy={status === "loading"}>
+      {open && note ? <div sx={preview.note}>{note}</div> : null}
       <div sx={open ? preview.all : preview.folded}>
         <CodeSource
           html={highlight(
@@ -233,6 +246,13 @@ export function Preview({
   wide,
   code,
   caption,
+  direction,
+  query,
+  framedQuery,
+  frameRef,
+  beside,
+  bar,
+  codeNote,
   words,
   sx,
 }: {
@@ -249,6 +269,20 @@ export function Preview({
   /** `false`: no code under the frame. */
   code?: string
   caption?: string
+  /** `rtl`: an item read from right to left, whose whole page (`block`) is cut at its left. */
+  direction?: string
+  /** What this preview asks of the item's page, added to its address: `theme=dusk&size=lg`. */
+  query?: string
+  /** The same, for the frame and not for the page a reader opens alone. */
+  framedQuery?: string
+  /** The frame, for a site that writes to the page in it. */
+  frameRef?: Ref<HTMLIFrameElement>
+  /** A site's own choice in the picker's row, at its far end. */
+  beside?: ReactNode
+  /** A site's own row over the item, in the frame's box. */
+  bar?: ReactNode
+  /** Said over the demo's code once it is all shown. */
+  codeNote?: ReactNode
   /** The preview's words, each in place of the default's. */
   words?: Words
   sx?: Sx
@@ -261,17 +295,32 @@ export function Preview({
 
   const isBlock = block === "true"
   const isWide = wide === "true" && !isBlock
+  const alone = src === undefined ? undefined : asking(src, query)
+  const address = alone === undefined ? undefined : asking(alone, framedQuery)
   const tall = `${Number(height) || HEIGHT}px`
   return (
     <figure sx={[preview.root, sx]}>
-      <CombinationPicker
-        available={available}
-        current={current}
-        onChoose={choose}
-        label={said.picker}
-        sx={preview.picker}
-      />
+      {beside ? (
+        <div sx={preview.choices}>
+          <CombinationPicker
+            available={available}
+            current={current}
+            onChoose={choose}
+            label={said.picker}
+          />
+          <div sx={preview.beside}>{beside}</div>
+        </div>
+      ) : (
+        <CombinationPicker
+          available={available}
+          current={current}
+          onChoose={choose}
+          label={said.picker}
+          sx={preview.picker}
+        />
+      )}
       <div sx={preview.box}>
+        {bar ? <div sx={preview.bar}>{bar}</div> : null}
         <div
           sx={[
             preview.stage,
@@ -288,19 +337,21 @@ export function Preview({
             </span>
           ) : null}
           {/* No frame on a page made ahead: its first address is then its final one. */}
-          {src === undefined ? null : (
+          {address === undefined ? null : (
             <iframe
+              {...(frameRef ? { ref: frameRef } : {})}
               // A new frame for a new address: moving one frame on would be a step in the
               // reader's history, and Back would undo the choice before it left the page.
-              key={src}
+              key={address}
               title={said.frame(item)}
-              src={src}
+              src={address}
               loading="lazy"
               onLoad={loaded}
               style={isBlock || isWide ? undefined : { height: tall }}
               sx={[
                 preview.frame,
                 isBlock ? preview.blockFrame : null,
+                isBlock && direction === "rtl" ? preview.blockFromRight : null,
                 isWide ? preview.wideFrame : null,
               ]}
             />
@@ -310,7 +361,8 @@ export function Preview({
           <DemoCode
             item={item}
             combination={current?.id}
-            alone={src}
+            alone={alone}
+            note={codeNote}
             said={said}
           />
         )}

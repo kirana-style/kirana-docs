@@ -64,8 +64,8 @@
     "files": "sha256-uTANlMNDe3lRIDiUv5uiJyCgU30Jn8nGi1vkUoIVghU="
   },
   "preview": {
-    "version": "0.2.0",
-    "files": "sha256-a0rkH1f50zMmBvy/mfRTg5LRII8Ou23BQzQN0d6MyWQ="
+    "version": "0.3.0",
+    "files": "sha256-vGd4I6eTPkDYYhsIg3aie2sG2OH/B7LeqT4o+Z5EFx0="
   },
   "demo-source": {
     "version": "0.1.0",
@@ -96,8 +96,8 @@
     "files": "sha256-f1F/OAr5nxY8E3xOj1jVvj9iRs0Y7qtX8pCM0f3yMBQ="
   },
   "variant-switch": {
-    "version": "0.1.0",
-    "files": "sha256-mX7RJLjGTjfYVWtBC10J0L6+e+2NsO5LHGh1nPsqA10="
+    "version": "0.2.0",
+    "files": "sha256-+GbHAfom8hG3rBwGyXYi9WkthynqLDTycuh18qWQtuE="
   },
   "components-list": {
     "version": "0.1.0",
@@ -116,12 +116,12 @@
     "files": "sha256-DJ3zJTWM1WYF1dlPv0Ty3km1BW/KUyolj1Smlm/oIQU="
   },
   "component-code": {
-    "version": "0.1.0",
-    "files": "sha256-P3E3uWY3fU6jZ4Ff2GwgsUkR/io4Il5/qdhG6NAH1Mk="
+    "version": "0.2.0",
+    "files": "sha256-mjsf/ih5/t3YxjEf4SP9Nvyzngje7kg8bxKscoq47j0="
   },
   "installation": {
-    "version": "0.1.0",
-    "files": "sha256-GKIbeUvRLvo5G4DI+j1JxgX+ohaBFDIVL5o9eaHzrMs="
+    "version": "0.2.0",
+    "files": "sha256-xy+ijmSKrQl9jm6aY9OsEEA7OhoVpmRySH8HMLJgSl0="
   },
   "code-block": {
     "version": "0.2.0",
@@ -132,19 +132,19 @@
     "files": "sha256-O70VYqFqinReF24LsRl/7aYVQ3qSP9BNQchahGVa7us="
   },
   "components-matrix": {
-    "version": "0.1.0",
-    "files": "sha256-bcKmN69H5cBMCCcbZUkN1YIgUR7Yj6I7zVhVdyM4z9c="
+    "version": "0.2.0",
+    "files": "sha256-W+RByvn8Xm7giTOmB21krPiABD8+iYro0pF+U0ecMEs="
   },
   "anatomy": {
     "version": "0.2.0",
     "files": "sha256-avE0/oeInt9U1mr+Z5jzCGOg8+xp2yKRjbMBOz9OCPo="
   },
   "markdown-tabs": {
-    "version": "0.3.0",
-    "files": "sha256-Xb4/a6+HdKpD+EbG1dIr9o+399x4NvxGJzjoofK37xk="
+    "version": "0.3.1",
+    "files": "sha256-4XNB0RVT1Lp9rVGAyA/W6hdJICpAv0mUv9xlxFL1WRM="
   },
   "install-tabs": {
-    "version": "0.2.0",
-    "files": "sha256-SQ5zn+9q1mPR5irXtWFXeolmx4xt3sHjAWHzqypvwQw="
+    "version": "0.2.1",
+    "files": "sha256-gUTot2aWsFLc1b7/tk592gcksdl5Gd/LqaRwK+Uw4m0="
   }
 }

@@ -1,3 +1,4 @@
+import { css } from "@kirana-style/core"
 import { afterEach, beforeAll, expect, it, vi } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
@@ -18,6 +19,11 @@ import {
 
 beforeAll(coloured)
 afterEach(() => localStorage.clear())
+
+const looks = {
+  list: css({ backgroundColor: "rgb(240, 240, 255)" }),
+  tab: css({ letterSpacing: "1px" }),
+}
 
 const written = (...lines: string[]) => (
   <Written lines={lines} directives={componentCodeDirectives} />
@@ -217,6 +223,20 @@ it("says its words in a site's own language, in a site's own folders", async () 
   expect(captions()).toEqual(["komponen/button.tsx"])
 })
 
+it("takes a site's own look for its row of files", async () => {
+  registry()
+  await mount(
+    <Site>
+      <ComponentCode name="button" listSx={looks.list} tabSx={looks.tab} />
+    </Site>
+  )
+  await expect.poll(() => tabs().length).toBe(2)
+  expect(
+    style(document.querySelector('[role="tablist"]')!).backgroundColor
+  ).toBe("rgb(240, 240, 255)")
+  for (const tab of tabs()) expect(style(tab).letterSpacing).toBe("1px")
+})
+
 it("keeps a phone's page from scrolling sideways, its files swiped through", async () => {
   await browser.viewport(390, 800)
   registry()
@@ -225,6 +245,10 @@ it("keeps a phone's page from scrolling sideways, its files swiped through", asy
   expect(document.documentElement.scrollWidth).toBe(390)
   const list = document.querySelector<HTMLElement>('[role="tablist"]')!
   expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+  // It starts at its first tab, whole, not in the middle of the row.
+  expect(
+    list.querySelector('[role="tab"]')!.getBoundingClientRect().left
+  ).toBeGreaterThanOrEqual(list.getBoundingClientRect().left)
   expect(style(list).overflowX).toBe("auto")
   // No name is squeezed onto two lines to fit.
   for (const tab of tabs()) expect(box(tab).height).toBe(box(tabs()[0]!).height)
