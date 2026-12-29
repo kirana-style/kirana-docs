@@ -1,6 +1,6 @@
 {
   "name": "@kirana-docs/react",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "The behaviour of Kirana Docs for React: the docs provider and the hooks a frame is drawn on. No styles.",
   "license": "MIT",
   "author": "The Kirana authors",
