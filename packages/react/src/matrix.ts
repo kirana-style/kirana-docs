@@ -9,7 +9,7 @@ import type { NavGroup, PageMeta } from "@kirana-docs/core/types"
 
 import { useComponentDocs } from "./components.tsx"
 import type { Combination } from "./components.tsx"
-import { usePage } from "./document.tsx"
+import { usePage } from "./page.ts"
 import { useDocs } from "./provider.tsx"
 
 /** A framework and base the components are published in: a column of a framework's table. */
