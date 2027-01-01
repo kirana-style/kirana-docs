@@ -24,8 +24,8 @@
     "react-dom": "catalog:"
   },
   "peerDependencies": {
-    "@kirana-docs/core": "^0.1.3",
-    "@kirana-docs/react": "^0.1.3"
+    "@kirana-docs/core": "^0.1.4",
+    "@kirana-docs/react": "^0.1.4"
   },
   "devDependencies": {
     "@kirana-docs/core": "workspace:*",
