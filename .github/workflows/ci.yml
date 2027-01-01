@@ -96,6 +96,11 @@ jobs:
       - name: Registry, installed
         run: vp run test:installed
 
+      # The same on the oldest Kirana release the items' `kirana` names, which a site may still be
+      # on.
+      - name: Registry, installed on the oldest Kirana
+        run: vp run test:installed:oldest
+
       # The packages as they would be published, installed into an empty project: every export
       # loads, the generator runs on a small site, the declarations type-check, and the site
       # the scaffolder starts type-checks and builds.

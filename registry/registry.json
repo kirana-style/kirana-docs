@@ -11,6 +11,7 @@
       "title": "Table of contents",
       "description": "A page's headings, the one being read marked by a mark that slides from entry to entry.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/toc.styles.ts"],
       "frameworks": {
         "react": {
@@ -35,6 +36,7 @@
       "title": "Breadcrumb",
       "description": "Where a page is: its tab, then its section, the last step where the reader is.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/breadcrumb.styles.ts"],
       "frameworks": {
         "react": {
@@ -59,6 +61,7 @@
       "title": "Pager",
       "description": "The pages before and after this one: two cards side by side under an article, and two arrows for a page's tools.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/pager.styles.ts"],
       "frameworks": {
         "react": {
@@ -83,6 +86,7 @@
       "title": "Page source",
       "description": "Where a page comes from: a link to edit its source, and the day it last changed.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/page-source.styles.ts"],
       "frameworks": {
         "react": {
@@ -107,6 +111,7 @@
       "title": "Theme toggle",
       "description": "The colour mode as one button that steps through System, Light and Dark and names the mode it is in.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/theme-toggle.styles.ts"],
       "frameworks": {
         "react": {
@@ -131,6 +136,7 @@
       "title": "Theme menu",
       "description": "The colour mode as an icon button, the sun or the moon the page shows, that opens Light, Dark and System.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "frameworks": {
         "react": {
           "kirana": {
@@ -151,6 +157,7 @@
       "title": "Width toggle",
       "description": "Whether a docs page fills the column: a button that stays pressed while it does.",
       "version": "0.1.1",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/width-toggle.styles.ts"],
       "frameworks": {
         "react": {
@@ -172,6 +179,7 @@
       "title": "Page actions",
       "description": "A page as Markdown: copied with one press, and from the menu beside, read raw or opened in an assistant.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/page-actions.styles.ts"],
       "frameworks": {
         "react": {
@@ -193,6 +201,7 @@
       "title": "Search",
       "description": "What opens search, and its dialog: a command menu over the site's index, the hits grouped by section.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/search.styles.ts"],
       "frameworks": {
         "react": {
@@ -223,6 +232,7 @@
       "title": "Sidebar",
       "description": "The navigation as labelled sections, pages and branches, with a plate behind the page a reader is on and a field that filters pages by title.",
       "version": "0.1.2",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/sidebar.styles.ts"],
       "frameworks": {
         "react": {
@@ -244,6 +254,7 @@
       "title": "Section tabs",
       "description": "The docs' sections as a row of tabs, with a plate under the one a reader is in that slides from tab to tab.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/section-tabs.styles.ts"],
       "frameworks": {
         "react": {
@@ -268,6 +279,7 @@
       "title": "Section switcher",
       "description": "The docs' sections where a row of tabs has no room: the one a reader is in, opening the others as a menu.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "frameworks": {
         "react": {
           "kirana": {
@@ -288,6 +300,7 @@
       "title": "Chrome",
       "description": "The height of what stays at the top of a docs page, for what stands under it.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "files": ["src/components/docs/chrome.ts"]
     },
     {
@@ -296,6 +309,7 @@
       "title": "Banner",
       "description": "One strip above the whole site for a notice, with a link, which a reader dismisses for good.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/banner.styles.ts"],
       "frameworks": {
         "react": {
@@ -320,6 +334,7 @@
       "title": "Page",
       "description": "One docs page: its breadcrumb, tools and neighbours round the article, and the table of contents beside it.",
       "version": "0.4.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/page.styles.ts"],
       "frameworks": {
         "react": {
@@ -341,6 +356,7 @@
       "title": "Layout",
       "description": "The docs frame: a bar kept at the top, a sidebar that folds to a rail, and a menu for the sections and pages on a small screen.",
       "version": "0.2.1",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/layout.styles.ts"],
       "frameworks": {
         "react": {
@@ -362,6 +378,7 @@
       "title": "Preview",
       "description": "A component drawn live in a frame on the page, in the framework and base a reader chooses once for the whole site, with the demo's code under it.",
       "version": "0.3.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/preview.styles.ts"],
       "frameworks": {
         "react": {
@@ -383,6 +400,7 @@
       "title": "Demo source",
       "description": "A demo's whole code as a titled block, read from where the site serves it for the reader's framework and base, or the files the demo imports, a block each.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/demo-source.styles.ts"],
       "frameworks": {
         "react": {
@@ -407,6 +425,7 @@
       "title": "Callout",
       "description": "A note on the page, as a quoted line that names its kind writes it: the site's alert, with a drawing for the kind.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "frameworks": {
         "react": {
           "kirana": {
@@ -430,6 +449,7 @@
       "title": "Details",
       "description": "A part of a page a reader unfolds, its first line the title. It opens for the browser's search and for a link to a heading inside it.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/details.styles.ts"],
       "frameworks": {
         "react": {
@@ -454,6 +474,7 @@
       "title": "Editor window",
       "description": "An editor block of a page: the code in an editor's window with its lines numbered, and what the editor writes after a line where the Markdown notes it. Copying takes the code alone.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/editor-window.styles.ts"],
       "frameworks": {
         "react": {
@@ -478,6 +499,7 @@
       "title": "Prose",
       "description": "What a page's plain Markdown is drawn as: headings that link to themselves, text, lists, tables, callouts and numbered steps.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/prose.styles.ts"],
       "frameworks": {
         "react": {
@@ -499,6 +521,7 @@
       "title": "Section cards",
       "description": "Every page of a section but its index, each a card with its title and what it is about, read from the navigation and the pages.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/section-cards.styles.ts"],
       "frameworks": {
         "react": {
@@ -523,6 +546,7 @@
       "title": "Cards",
       "description": "A list a writer chose as a grid of cards, each its title and what it is about, the whole card one link.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/cards.styles.ts"],
       "frameworks": {
         "react": {
@@ -547,6 +571,7 @@
       "title": "Variant switch",
       "description": "Under the title of a page published once per variant: a switch between the variants it has in its framework, each a real link, the one followed saved as the reader's choice.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/variant-switch.styles.ts"],
       "frameworks": {
         "react": {
@@ -571,6 +596,7 @@
       "title": "Components list",
       "description": "A section's pages as a grid of links, for a library's list of components, with a mark on a page that is new.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/components-list.styles.ts"],
       "frameworks": {
         "react": {
@@ -595,6 +621,7 @@
       "title": "Image zoom",
       "description": "A picture of the text that opens as large as the window allows, where its file is larger than it is drawn.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/image-zoom.styles.ts"],
       "frameworks": {
         "react": {
@@ -619,6 +646,7 @@
       "title": "Figure",
       "description": "A picture as wide as the text, its light or dark file by the site's colour mode, with a caption under it.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/figure.styles.ts"],
       "frameworks": {
         "react": {
@@ -643,6 +671,7 @@
       "title": "File tree",
       "description": "A nested list as a tree of files: folders that fold, an icon for each entry, what is said of it beside its name, and the one the text is about marked.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/file-tree.styles.ts"],
       "frameworks": {
         "react": {
@@ -667,6 +696,7 @@
       "title": "Component code",
       "description": "The files a project gets when it installs an item, a tab each, read from the registry for the reader's framework and base.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/component-code.styles.ts"],
       "frameworks": {
         "react": {
@@ -688,6 +718,7 @@
       "title": "Installation",
       "description": "A component's Installation section: the command that adds it, for each package manager, and the steps to add it by hand, read from the registry.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/installation.styles.ts"],
       "frameworks": {
         "react": {
@@ -709,6 +740,7 @@
       "title": "Code block",
       "description": "A page's code as the engine coloured it: a file under its name, numbered and folded when long; commands in a terminal's window, whose copy takes the commands alone; a rule's two sides.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/code-block.styles.ts"],
       "frameworks": {
         "react": {
@@ -733,6 +765,7 @@
       "title": "Props table",
       "description": "A component's props, one to a row: its name, then its type with its default beside it and what it does below. Rows that cannot be read are said on the page.",
       "version": "0.1.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/props-table.styles.ts"],
       "frameworks": {
         "react": {
@@ -757,6 +790,7 @@
       "title": "Components matrix",
       "description": "Where each component of a library is: a table read one framework at a time, a tick a component's page on a base, and an overview of every framework at once.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/components-matrix.styles.ts"],
       "frameworks": {
         "react": {
@@ -778,6 +812,7 @@
       "title": "Anatomy",
       "description": "A component's parts as an outline, a row each, indented under the part that holds it; a part that draws no element has its name in a dashed pill.",
       "version": "0.2.0",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/anatomy.styles.ts"],
       "frameworks": {
         "react": {
@@ -802,6 +837,7 @@
       "title": "Markdown tabs",
       "description": "A block of a page whose headings are tabs, drawn with the site's own tabs, or as one picker: every panel stays in the page, and the open tab is in the address.",
       "version": "0.3.1",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/markdown-tabs.styles.ts"],
       "frameworks": {
         "react": {
@@ -823,6 +859,7 @@
       "title": "Install tabs",
       "description": "The command that installs or runs a package, for the reader's package manager: a row of the managers over a terminal's window, the choice remembered across the site.",
       "version": "0.2.1",
+      "kirana": ">=0.4.11",
       "styles": ["src/components/docs/install-tabs.styles.ts"],
       "frameworks": {
         "react": {
