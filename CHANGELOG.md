@@ -5,7 +5,7 @@
 
 ### Bug fixes
 
-* items name the oldest kirana they compile on ([#60](https://github.com/kirana-style/kirana-docs/issues/60)) ([048566f](https://github.com/kirana-style/kirana-docs/commit/048566f8f00bad12896491137a2fc86fd0cbc27d))
+* items name the oldest kirana they compile on ([#60](https://github.com/kirana-style/kirana-docs/pull/60)) ([048566f](https://github.com/kirana-style/kirana-docs/commit/048566f8f00bad12896491137a2fc86fd0cbc27d))
 
 ## [0.1.3](https://github.com/kirana-style/kirana-docs/compare/v0.1.2...v0.1.3) (2026-12-29)
 
