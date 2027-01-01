@@ -36,6 +36,10 @@ const { catalog } = json<{
   workspaces: { catalog: Record<string, string> }
 }>(path.join(root, "package.json")).workspaces
 
+/** Whether a package is one of Kirana's own, which are released together at one version. */
+const isKirana = (name: string) =>
+  name === "kirana-style" || name.startsWith("@kirana-style/")
+
 export type RegistryIndex = {
   items: { name: string; frameworks?: { react?: string[] } }[]
 }
@@ -68,21 +72,48 @@ export function run(
   })
 }
 
+/** The Kirana packages a project has at another release than the one it is made to try. */
+function strayKirana(app: string, release: string): string[] {
+  const { dependencies, devDependencies } = json<{
+    dependencies: Record<string, string>
+    devDependencies: Record<string, string>
+  }>(path.join(app, "package.json"))
+  return Object.keys({ ...dependencies, ...devDependencies })
+    .filter(isKirana)
+    .map((name) => {
+      const { version } = json<{ version: string }>(
+        path.join(app, "node_modules", name, "package.json")
+      )
+      return `${name}@${version}`
+    })
+    .filter((installed) => !installed.endsWith(`@${release}`))
+}
+
 /**
- * Makes the project in `folder` with `items` of this registry, and checks it with Kirana. The
- * app's own folder, and what stopped it, with the output that says why.
+ * Makes the project in `folder` with `items` of this registry, and checks it with Kirana: at
+ * `release`, or at this repository's. The app's own folder, and what stopped it, with the output
+ * that says why.
  */
 export async function kiranaProject(
   folder: string,
   base: string,
-  items: readonly string[]
+  items: readonly string[],
+  release?: string
 ): Promise<{ app: string; problem?: string }> {
   registryIndex()
   const app = path.join(folder, "app")
   write(path.join(folder, "package.json"), {
     name: "installed",
     private: true,
-    workspaces: { packages: ["app", "packages/*"], catalog },
+    workspaces: {
+      packages: ["app", "packages/*"],
+      catalog: Object.fromEntries(
+        Object.entries(catalog).map(([name, range]) => [
+          name,
+          release !== undefined && isKirana(name) ? release : range,
+        ])
+      ),
+    },
   })
   for (const name of PACKAGES) {
     const from = path.join(root, "packages", name)
@@ -97,7 +128,11 @@ export async function kiranaProject(
     dependencies: {
       "@kirana-docs/core": "workspace:*",
       "@kirana-docs/react": "workspace:*",
+      // What the design system brings, listed first: `ui add` of an earlier Kirana installs them at
+      // the release the items were built with.
       "@kirana-style/core": "catalog:",
+      "@kirana-style/preset-scales": "catalog:",
+      "@kirana-style/states": "catalog:",
       react: "catalog:",
       "react-dom": "catalog:",
     },
@@ -162,5 +197,8 @@ export async function kiranaProject(
       writeFileSync(config, named)
     }
   }
-  return { app }
+  const mixed = strayKirana(app, release ?? catalog["kirana-style"]!)
+  return mixed.length > 0
+    ? { app, problem: `another Kirana was installed: ${mixed.join(", ")}` }
+    : { app }
 }

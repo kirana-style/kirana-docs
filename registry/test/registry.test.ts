@@ -43,6 +43,27 @@ it("gives every item a version, a title and a description for the index", () => 
   }
 })
 
+/**
+ * `kirana-style ui` writes no item whose `kirana` starts at a later release than the project's. One
+ * range for the whole registry, which `vp run test:installed:oldest` installs every item on.
+ */
+it("says in every item the oldest Kirana its files compile on, one this repository has reached", () => {
+  const { items } = json("registry.json") as { items: { kirana?: string }[] }
+  const ranges = [...new Set(items.map(({ kirana }) => kirana))]
+  expect(ranges).toEqual([expect.stringMatching(/^>=\d+\.\d+\.\d+$/)])
+
+  const { workspaces } = json("../package.json") as {
+    workspaces: { catalog: Record<string, string> }
+  }
+  const [oldest, own] = [
+    ranges[0]!.replace(">=", ""),
+    workspaces.catalog["@kirana-style/core"]!,
+  ]
+  expect(
+    oldest.localeCompare(own, "en", { numeric: true })
+  ).toBeLessThanOrEqual(0)
+})
+
 it("holds every built item to the version and the files recorded for it", () => {
   const now = built()
   // A site's `ui update` refuses files that changed under the version it installed.

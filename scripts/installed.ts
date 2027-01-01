@@ -8,7 +8,12 @@
  *
  *   bun scripts/installed.ts               # every base the built registry lists
  *   bun scripts/installed.ts --base aria   # one base, or a comma list
+ *   … --oldest                             # on the oldest Kirana the items say they compile on
  *   … --keep                               # leave the projects, and print where they are
+ *
+ * `--oldest` (`vp run test:installed:oldest`) holds `kirana` in registry/registry.json: where it
+ * fails, a file needs something a later release added. Write the file so that the oldest compiles
+ * it, or raise the range, which stops every project behind the new one until it updates Kirana.
  *
  * It needs the registry built (`vp run registry`) and the network. How a project is made is in
  * `scripts/kirana-project.ts`.
@@ -17,7 +22,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
-import { kiranaProject, registryIndex, run } from "./kirana-project.ts"
+import { json, kiranaProject, registryIndex, run } from "./kirana-project.ts"
 
 const option = (name: string) => {
   const index = process.argv.indexOf(`--${name}`)
@@ -25,6 +30,13 @@ const option = (name: string) => {
 }
 const keep = process.argv.includes("--keep")
 const index = registryIndex()
+
+/** The release every item's `kirana` starts at: the registry's test holds them to one. */
+const oldest = json<{ items: { kirana: string }[] }>(
+  path.join(import.meta.dirname, "../registry/registry.json")
+).items[0]!.kirana.replace(/^>=/, "")
+const release = process.argv.includes("--oldest") ? oldest : undefined
+const on = release === undefined ? "" : ` on Kirana ${release}`
 
 /** Whether an item installs on a base: one that lists no framework is plain files, for all. */
 const installsOn = (item: (typeof index.items)[number], base: string) =>
@@ -42,7 +54,10 @@ async function install(base: string, folder: string): Promise<string[]> {
   const { app, problem } = await kiranaProject(
     folder,
     base,
-    index.items.filter((item) => installsOn(item, base)).map(({ name }) => name)
+    index.items
+      .filter((item) => installsOn(item, base))
+      .map(({ name }) => name),
+    release
   )
   if (problem) return [problem]
 
@@ -73,11 +88,13 @@ try {
   for (const { base, problems } of results) {
     const items = index.items.filter((item) => installsOn(item, base)).length
     if (problems.length === 0) {
-      console.log(`ok    react/${base}: ${items} item(s) installed and checked`)
+      console.log(
+        `ok    react/${base}: ${items} item(s) installed and checked${on}`
+      )
       continue
     }
     failed = true
-    console.log(`FAIL  react/${base}`)
+    console.log(`FAIL  react/${base}${on}`)
     for (const problem of problems) console.log(problem)
   }
 } finally {
@@ -86,4 +103,4 @@ try {
 }
 
 if (failed) process.exit(1)
-console.log("installed: passed")
+console.log(`installed${on}: passed`)

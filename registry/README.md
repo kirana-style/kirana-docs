@@ -89,6 +89,12 @@ item is written in it as a site will have it.
   registry to it, and `bun run --cwd registry record` writes it again once the version is raised.
   A new item is recorded when it is ready: one recorded and then changed before it is merged has
   its entry taken out of `versions.json` by hand, since nothing installed it.
+- **Every item says the oldest Kirana it compiles on** (`"kirana": ">=0.4.11"`), one range for the
+  whole registry: `kirana-style ui` writes nothing in a project on an earlier release, and says
+  how to update. Taking a new Kirana here does not move it. `vp run test:installed:oldest`
+  installs every item on that release; when it fails, write the file so that the release compiles
+  it, or raise the range in every item, knowing that each site behind the new one must update
+  Kirana before its next `ui add`. It is not a change to an item's files, so no `version` moves.
 
 The docs packages an item imports are this folder's `peerDependencies`: the least release an
 installed item runs on, which the release raises with the packages' own version.
@@ -120,4 +126,5 @@ To run them as CI's four cores do, with nothing cached:
 vp run registry        # build and validate, into apps/site/public/r
 vp run test:registry   # the items in Chromium, every line of the frame's files covered
 vp run test:installed  # every item added to a new project on each base, checked and type-checked
+vp run test:installed:oldest  # the same on the oldest Kirana the items name
 ```

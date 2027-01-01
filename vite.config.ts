@@ -112,6 +112,13 @@ export default defineConfig({
         dependsOn: ["registry"],
         cache: false,
       },
+      // The same on the oldest Kirana release the items say they compile on (`kirana` in
+      // registry/registry.json), which a site may still be on.
+      "test:installed:oldest": {
+        command: "bun scripts/installed.ts --oldest",
+        dependsOn: ["registry"],
+        cache: false,
+      },
       // The packages as they would be published (dist-packages/), the scaffolder's with the frame
       // as the registry is built here, then used from an empty project: installed, every export
       // loaded, the generator run, the declarations type-checked, and a new site started and built.
@@ -138,6 +145,7 @@ export default defineConfig({
           "build",
           "test:built",
           "test:installed",
+          "test:installed:oldest",
           "rehearse",
         ],
         cache: false,
